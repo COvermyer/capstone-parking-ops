@@ -4,7 +4,7 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { PoolConnection } from 'mysql';
+import { OkPacket, PoolConnection } from 'mysql';
 import { getExecutor, executeWithExecutor } from '../../../services/mysql.connector';
 import { UserRoleCode } from './user-role-code.model';
 import { userRoleCodeQueries } from './user-role-code.queries';
@@ -12,8 +12,15 @@ import { userRoleCodeQueries } from './user-role-code.queries';
 // =============================
 //              CREATE
 // =============================
-export const createUserRoleCode = async () => {
-    // TODO:
+/**
+ * 
+ * @param userRoleCode 
+ * @param connection 
+ * @returns 
+ */
+export const createUserRoleCode = async (userRoleCode: UserRoleCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, userRoleCodeQueries.createUserRoleCode, [userRoleCode.role_name]);
 };
 
 // =============================
@@ -41,13 +48,27 @@ export const readUserRoleCodesById = async (role_id: number, connection?: PoolCo
 // =============================
 //              UPDATE
 // =============================
-export const updateUserRoleCode = async () => {
-    // TODO:
+/**
+ * 
+ * @param userRoleCode 
+ * @param connection 
+ * @returns 
+ */
+export const updateUserRoleCode = async (userRoleCode: UserRoleCode,connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, userRoleCodeQueries.updateUserRoleCode, [userRoleCode.role_name]);
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteUserRoleCode = async () => {
-    // TODO:
+/**
+ * 
+ * @param roleCodeId 
+ * @param connection 
+ * @returns 
+ */
+export const deleteUserRoleCode = async (roleCodeId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, userRoleCodeQueries.deleteUserRoleCode, [roleCodeId]);
 };

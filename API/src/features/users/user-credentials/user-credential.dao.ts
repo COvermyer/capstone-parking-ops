@@ -4,11 +4,11 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { getExecutor, executeWithExecutor } from '../../services/mysql.connector';
+import { getExecutor, executeWithExecutor } from '../../../services/mysql.connector';
 import { buildUpdateUserCredentialQuery, userCredentialQueries } from './user-credential.queries';
 import { UpdateUserCredentialRequest, UserCredential } from './user-credential.model';
 import { OkPacket, PoolConnection } from 'mysql';
-import { UpdateQuery } from '../../types/update-query.model';
+import { UpdateQuery } from '../../../types/update-query.model';
 
 // =============================
 //              CREATE
