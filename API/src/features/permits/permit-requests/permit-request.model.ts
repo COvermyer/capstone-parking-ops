@@ -3,6 +3,7 @@
  * Filename: permit-request.model.ts
  * Created: 2026-11-29
  */
+
 export interface PermitRequest {
     request_id: number;
     permit_request_status_code: number;

@@ -3,7 +3,8 @@
  * Filename: permit-request-status-code.queries.ts
  * Created: 2026-11-29
  */
-export const PermitRequestStatusCodeQueries = {
+
+export const permitRequestStatusCodeQueries = {
     // Create
     createPermitRequestStatusCode: `INSERT INTO permit_request_status_codes (status_message) VALUES (?);`,
 
