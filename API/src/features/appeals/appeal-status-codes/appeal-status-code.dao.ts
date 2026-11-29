@@ -12,8 +12,13 @@ import { appealStatusCodeQueries } from './appeal-status-code.queries';
 // =============================
 //              CREATE
 // =============================
-export const createAppealStatusCode = async () => {
-    // TODO:
+export const createAppealStatusCode = async (appealStatusCode: AppealStatusCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor(executor, appealStatusCodeQueries.createAppealStatusCode, 
+        [
+            appealStatusCode.status_message
+        ]
+    );
 };
 
 // =============================
@@ -41,13 +46,20 @@ export const readAppealStatusCodeById = async (appeal_status_code: number, conne
 // =============================
 //              UPDATE
 // =============================
-export const updateAppealStatusCode = async () => {
-    // TODO:
+export const updateAppealStatusCode = async (appealStatusCode: AppealStatusCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor(executor, appealStatusCodeQueries.updateAppealStatusCode, 
+        [
+            appealStatusCode.status_message,
+            appealStatusCode.appeal_status_code
+        ]
+    );
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteAppealStatusCode = async () => {
-    // TODO:
+export const deleteAppealStatusCode = async (appeal_status_code: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor(executor, appealStatusCodeQueries.deleteAppealStatusCode, [appeal_status_code]);
 };
