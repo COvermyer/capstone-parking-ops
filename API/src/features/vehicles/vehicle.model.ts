@@ -35,6 +35,7 @@ export interface CreateVehicleRequest {
  * Defines the contract for an UpdateVehicleRequest, allowing field exclusion for partial/PATCH updates
  */
 export interface UpdateVehicleRequest {
+    vehicle_id: number,
     user_id?: number,
     color_id?: number,
     year?: number,

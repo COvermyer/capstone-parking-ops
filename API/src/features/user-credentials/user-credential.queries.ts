@@ -8,11 +8,19 @@ import { UpdateQuery } from "../../types/update-query.model"
 import { UpdateUserCredentialRequest } from "./user-credential.model"
 
 export const userCredentialQueries = {
+    // Create
     createUserCredential: `INSERT INTO user_credentials (user_id, username, password_hash) VALUES (?, ?, ?);`,
+    
+    // Read
     getAllUserCredentials: `SELECT * FROM user_credentials;`,
     getUserCredentialByUserId: `SELECT * FROM user_credentials WHERE user_id = ?;`,
     getUserCredentialByUsername: `SELECT * FROM user_credentials WHERE username = ?;`,
+    
+    // Update
+    // Replaced by QB
     // updateUserCredential: `UPDATE user_credentials SET username = ?, password_hash = ? WHERE user_id = ?;`,
+    
+    // Delete
     deleteUserCredential: `DELETE FROM user_credentials WHERE user_id = ?;`,
 }
 

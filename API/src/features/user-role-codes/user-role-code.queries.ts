@@ -6,13 +6,16 @@
  */
 export const userRoleCodeQueries = {
     // Create
+    createUserRoleCode: `INSERT INTO user_role_codes (role_name) VALUES (?);`,
 
     // Read
     getAllUserRoles: 'SELECT * FROM user_role_codes',
     getUserRoleById: 'SELECT * FROM user_role_codes WHERE role_id = ?',
 
     // Update
-    // We will never update, only add or delete
+    // Simple update, no QB
+    updateUserRoleCode: `UPDATE user_role_codes SET role_name = ? WHERE role_id = ?;`,
 
     // Delete
+    deleteUserRoleCode: `DELETE FROM user_role_codes WHERE role_id = ?;`,
 };

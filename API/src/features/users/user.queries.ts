@@ -31,7 +31,6 @@ export const userQueries = {
 
 // Builds an UpdateQuery object with the UpdateUserRequest model
 export const buildUpdateUserQuery = (
-    userId: number,
     request: UpdateUserRequest
 ): UpdateQuery => {
     const setClauses: string[] = [];
@@ -71,7 +70,7 @@ export const buildUpdateUserQuery = (
     if (setClauses.length === 0) throw new Error('Empty Update query');
 
     // user_id
-    values.push(userId);
+    values.push(request.user_id);
 
     return ({
         sql: `

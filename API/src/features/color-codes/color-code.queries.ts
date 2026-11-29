@@ -6,6 +6,7 @@
  */
 export const colorCodeQueries = {
     // Create
+    createColorCode: `INSERT INTO color_codes (color_name) VALUES (?);`,
 
     // Read
     getColorCodes: `SELECT * FROM color_codes;`,
@@ -13,6 +14,9 @@ export const colorCodeQueries = {
     getColorCodeByName: `SELECT * FROM color_codes WHERE color_name = ?;`,
 
     // Update
+    // Simple update, no QB
+    updateColorCode: `UPDATE color_codes SET color_name = ? WHERE color_id = ?;`,
 
     // Delete
+    deleteColorCode: `DELETE FROM color_codes WHERE color_id = ?;`
 }

@@ -2,7 +2,6 @@
  * Author: Caleb Overmyer
  * Filename: user.model.ts
  * Created: 07/10/2026
- * Last Updated: 07/10/2026
  */
 
 /**
@@ -40,13 +39,10 @@ export interface CreateUserRequest {
  */
 export interface UpdateUserRequest {
     // User information
+    user_id: number;
     company_id?: number;
     first_name?: string;
     last_name?: string;
     email?: string;
     phone_number?: string;
-
-    // User Credentials
-    // username: string;
-    // password: string;
 };

@@ -6,7 +6,7 @@
  */
 export const stateCodeQueries = {
     // Create
-    createStateCode: ``,
+    createStateCode: `INSERT INTO state_codes (state_name, state_abbreviation) VALUES (?, ?);`,
 
     // Read
     getAllStateCodes: `SELECT * FROM state_codes;`,
