@@ -4,8 +4,8 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { AppError } from '../../common/errors/app.error';
-import { HTTP_STATUS } from '../../common/errors/error-codes';
+import { AppError } from '../../../common/errors/app.error';
+import { HTTP_STATUS } from '../../../common/errors/error-codes';
 import * as userRoleCodeDao from './user-role-code.dao';
 import { UserRoleCode } from './user-role-code.model';
 

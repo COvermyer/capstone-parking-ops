@@ -8,9 +8,9 @@
  */
 import { Request, RequestHandler, Response } from 'express';
 import * as userRoleCodeService from './user-role-code.service';
-import { asyncHandler } from '../../middleware/async-handler.middleware';
-import { HTTP_STATUS } from '../../common/errors/error-codes';
-import { AppError } from '../../common/errors/app.error';
+import { asyncHandler } from '../../../middleware/async-handler.middleware';
+import { HTTP_STATUS } from '../../../common/errors/error-codes';
+import { AppError } from '../../../common/errors/app.error';
 
 /**
  * Controller Method to format response body from Service data

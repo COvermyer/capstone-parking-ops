@@ -1,12 +1,12 @@
 /**
  * Author: Caleb Overmyer
- * Filename: user.model.ts
+ * Filename: user.service.ts
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
 import * as userDAO from './user.dao';
 import * as userRoleAssignmentService from '../user-role-assignments/user-role-assignment.service';
-import * as userCredentialService from '../../user-credentials/user-credential.service';
+import * as userCredentialService from '../user-credentials/user-credential.service';
 import * as passwordService from '../../../services/password.service';
 import lookupService from '../../../services/lookup.service';
 import { User, CreateUserRequest, UpdateUserRequest } from './user.model';

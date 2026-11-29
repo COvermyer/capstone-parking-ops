@@ -6,7 +6,7 @@
  */
 import { Request, RequestHandler, Response, NextFunction } from 'express';
 import * as authService from './auth.service';
-import * as userCredentialService from '../user-credentials/user-credential.service';
+import * as userCredentialService from '../users/user-credentials/user-credential.service';
 import { AuthenticatedRequest } from './authenticated-request';
 import { AppError } from '../../common/errors/app.error';
 import { HTTP_STATUS } from '../../common/errors/error-codes';

@@ -5,7 +5,7 @@
  * Last Updated: 07/10/2026
  */
 // import bcrypt from 'bcrypt';
-import * as userCredentialService from '../user-credentials/user-credential.service';
+import * as userCredentialService from '../users/user-credentials/user-credential.service';
 import * as userService from '../users/users/user.service'
 import * as jwtService from "../../services/jwt.service";
 import { AuthenticatedUser } from './authenticated-user';

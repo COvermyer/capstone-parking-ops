@@ -11,7 +11,7 @@
  * The initialize method populates the lookup tables with predefined values, ensuring that the application has access to necessary reference data at runtime.
  * This file is part of the service layer of the application and serves as a centralized point for managing lookup data.
  */
-import * as userRoleCodeService from '../features/user-role-codes/user-role-code.service';
+import * as userRoleCodeService from '../features/users/user-role-codes/user-role-code.service';
 import * as stateCodeService from '../features/vehicles/state-codes/state-code.service';
 import * as permitStatusCodeService from '../features/permits/permit-status-codes/permit-status-code.service';
 import * as appealStatusCodeService from '../features/appeals/appeal-status-codes/appeal-status-code.service';

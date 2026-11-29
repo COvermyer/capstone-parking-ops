@@ -4,7 +4,7 @@
  * Created: 07/10/2026
  * Last Updated: 07/15/2026
  */
-import { UpdateQuery } from "../../types/update-query.model"
+import { UpdateQuery } from "../../../types/update-query.model"
 import { UpdateUserCredentialRequest } from "./user-credential.model"
 
 export const userCredentialQueries = {

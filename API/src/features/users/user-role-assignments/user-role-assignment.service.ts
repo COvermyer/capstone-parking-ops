@@ -10,7 +10,6 @@ import * as userService from '../users/user.service';
 import { UserRoleAssignment } from './user-role-assignment.model';
 import { HTTP_STATUS } from '../../../common/errors/error-codes';
 import { AppError } from '../../../common/errors/app.error';
-// import { executeWithConnection } from '../../services/mysql.connector';
 
 export const getUserRoleAssignments = async (): Promise<UserRoleAssignment[]> => {
     const assignments = await userRoleAssignmentDAO.readUserRoleAssignments();

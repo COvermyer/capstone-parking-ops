@@ -5,10 +5,9 @@
  * Last Updated: 07/10/2026
  */
 import * as userCredentialDao from './user-credential.dao';
-import { AuthenticatedUser } from '../auth/authenticated-user';
 import { UpdateUserCredentialRequest, UpdateAuthenticatedUserCredentialRequest, UserCredential } from './user-credential.model';
 import { PoolConnection } from 'mysql';
-import * as passwordService from '../../services/password.service';
+import * as passwordService from '../../../services/password.service';
 
 /**
  * Should basically never be needed, should reconsider even having it. 
