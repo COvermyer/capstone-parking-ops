@@ -1,11 +1,11 @@
-import { UpdateQuery } from "../../../types/update-query.model";
-import { UpdatePermitRequestRequest } from "./permit-request.model";
-
 /**
  * Author: Caleb Overmyer
  * Filename: permit-request.queries.ts
  * Created: 2026-11-29
  */
+import { UpdateQuery } from "../../../types/update-query.model";
+import { UpdatePermitRequestRequest } from "./permit-request.model";
+
 export const permitRequestQueries = {
     // Create
     createPermitRequest: `INSERT INTO permit_requests (permit_request_status_code, lot_id, vehicle_id, user_id) VALUES (?, ?, ?, ?);`,

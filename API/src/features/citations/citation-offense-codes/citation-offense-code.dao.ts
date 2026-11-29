@@ -4,16 +4,24 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { PoolConnection } from 'mysql';
+import { OkPacket, PoolConnection } from 'mysql';
 import { getExecutor, executeWithExecutor } from '../../../services/mysql.connector';
-import { CitationOffenseCode } from "./citation-offense-code.model";
-import { citationOffenseCodeQueries } from "./citation-offense-code.queries";
+import { CitationOffenseCode, UpdateCitationOffenseCodeRequest } from "./citation-offense-code.model";
+import { buildUpdateCitationOffenseCodeQuery, citationOffenseCodeQueries } from "./citation-offense-code.queries";
 
 // =============================
 //              CREATE
 // =============================
-export const createCitationOffenseCode = async () => {
-    // TODO:
+export const createCitationOffenseCode = async (citationOffenseCode: CitationOffenseCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, citationOffenseCodeQueries.createCitationOffenseCode, 
+        [
+            citationOffenseCode.offense_code,
+            citationOffenseCode.offense_name,
+            citationOffenseCode.charge,
+            citationOffenseCode.appealable
+        ]
+    );
 };
 
 // =============================
@@ -41,13 +49,16 @@ export const readCitationOffenseCodeById = async (offense_code_id: number, conne
 // =============================
 //              UPDATE
 // =============================
-export const updateCitationOffenseCode = async () => {
-    // TODO:
+export const updateCitationOffenseCode = async (updateRequest: UpdateCitationOffenseCodeRequest, connection?: PoolConnection) => {
+    const updateQuery = buildUpdateCitationOffenseCodeQuery(updateRequest);
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, updateQuery.sql, updateQuery.values);
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteCitationOffenseCode = async () => {
-    // TODO:
+export const deleteCitationOffenseCode = async (offenseCodeId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, citationOffenseCodeQueries.deleteCitationOffenseCode, [offenseCodeId]);
 };
