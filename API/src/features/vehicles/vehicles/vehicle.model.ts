@@ -19,19 +19,6 @@ export interface Vehicle {
 };
 
 /**
- * Defines the contract for a CreateVehicleRequest
- */
-export interface CreateVehicleRequest {
-    user_id?: number | null,
-    color_id: number,
-    year: number,
-    make_id: number,
-    state_id: number,
-    plate_number: string,
-    vin?: string | null
-};
-
-/**
  * Defines the contract for an UpdateVehicleRequest, allowing field exclusion for partial/PATCH updates
  */
 export interface UpdateVehicleRequest {

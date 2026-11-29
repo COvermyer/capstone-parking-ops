@@ -1,7 +1,7 @@
-import { PoolConnection } from 'mysql';
+import { OkPacket, PoolConnection } from 'mysql';
 import { executeWithExecutor, getExecutor } from '../../../services/mysql.connector';
-import { Vehicle } from './vehicle.model';
-import { vehicleQueries } from './vehicle.queries';
+import { Vehicle, UpdateVehicleRequest } from './vehicle.model';
+import { buildUpdateVehicleQuery, vehicleQueries } from './vehicle.queries';
 
 // =============================
 //              CREATE
@@ -14,37 +14,45 @@ export const createVehicle = async (vehicle: Vehicle, connection?: PoolConnectio
 // =============================
 //              READ
 // =============================
-export const getAllVehicles = async () => {
-    // TODO:
+export const getAllVehicles = async (connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<Vehicle[]>(executor, vehicleQueries.getAllVehicles, []);
 };
 
-export const getVehiclesByUserId = async () => {
-    // TODO:
+export const getVehiclesByUserId = async (userId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<Vehicle[]>(executor, vehicleQueries.getVehiclesByUserId, [userId]);
 };
 
-export const getVehiclesById = async () => {
-    // TODO:
+export const getVehiclesById = async (vehicleId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<Vehicle[]>(executor, vehicleQueries.getVehiclesById, [vehicleId]);
 };
 
-export const getVehiclesByPlate = async () => {
-    // TODO:
+export const getVehiclesByPlate = async (plateNumber: string, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<Vehicle[]>(executor, vehicleQueries.getVehiclesByPlate, [plateNumber]);
 }
 
-export const getVehiclesByVin = async () => {
-    // TODO:
+export const getVehiclesByVin = async (vin: string, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<Vehicle[]>(executor, vehicleQueries.getVehiclesByVin, [vin]);
 };
 
 // =============================
 //              UPDATE
 // =============================
-export const updateVehicle = async () => {
-    // TODO:
+export const updateVehicle = async (updateRequest: UpdateVehicleRequest, connection?: PoolConnection) => {
+    const updateQuery = buildUpdateVehicleQuery(updateRequest);
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, updateQuery.sql, updateQuery.values);
 };
 
 
 // =============================
 //              DELETE
 // =============================
-export const deleteVehicles = async () => {
-    // TODO:
+export const deleteVehicles = async (vehicleId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, vehicleQueries.deleteVehicle, [vehicleId]);
 };

@@ -16,7 +16,7 @@ export const stateCodeQueries = {
     
     // Update
     // No need for query builder since we can reliably expect all values
-    updateStateCode: `UPDATE state_codes SET state_code = ?, state_abbreviation= ? WHERE state_id = ?`,
+    updateStateCode: `UPDATE state_codes SET state_name = ?, state_abbreviation = ? WHERE state_id = ?`,
 
     // Delete
     deleteStateCodeByStateId: `DELETE FROM state_codes WHERE state_id = ?`,

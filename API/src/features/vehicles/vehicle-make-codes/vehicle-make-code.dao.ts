@@ -4,16 +4,25 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { PoolConnection } from "mysql";
+import { OkPacket, PoolConnection } from "mysql";
 import { getExecutor, executeWithExecutor } from "../../../services/mysql.connector";
 import { VehicleMakeCode } from "./vehicle-make-code.model";
 import { vehicleMakeCodeQueries } from "./vehicle-make-code.queries";
+import { ColorCode } from "../color-codes/color-code.model";
+import { colorCodeQueries } from "../color-codes/color-code.queries";
 
 // =============================
 //              CREATE
 // =============================
-export const createVehicleMakeCode = async () => {
-    // TODO:
+/**
+ * Creates a color code
+ * @param colorCode 
+ * @param connection 
+ * @returns 
+ */
+export const createVehicleMakeCode = async (colorCode: ColorCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, colorCodeQueries.createColorCode, [colorCode.color_name]);
 };
 
 // =============================
@@ -51,13 +60,27 @@ export const readVehicleMakeCodeByName = async (make_name: string, connection?: 
 // =============================
 //              UPDATE
 // =============================
-export const updateVehicleMakeCode = async () => {
-    // TODO:
+/**
+ * Updates a Vehicle make code
+ * @param updateRequest 
+ * @param connection 
+ * @returns 
+ */
+export const updateVehicleMakeCode = async (updateRequest: VehicleMakeCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, vehicleMakeCodeQueries.updateVehicleMakeCode, [updateRequest.make_name, updateRequest.vehicle_make_id]);
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteVehicleMakeCode = async () => {
-    // TODO:
+/**
+ * Deletes a Vehicle Make Code
+ * @param make_id 
+ * @param connection 
+ * @returns 
+ */
+export const deleteVehicleMakeCode = async (make_id: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor(executor, vehicleMakeCodeQueries.deleteVehicleMakeCode, [make_id]);
 };

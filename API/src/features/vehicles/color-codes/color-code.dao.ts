@@ -4,7 +4,7 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { PoolConnection } from 'mysql';
+import { OkPacket, PoolConnection } from 'mysql';
 import { getExecutor, executeWithExecutor } from '../../../services/mysql.connector';
 import { ColorCode } from './color-code.model';
 import { colorCodeQueries } from './color-code.queries';
@@ -12,8 +12,9 @@ import { colorCodeQueries } from './color-code.queries';
 // =============================
 //              CREATE
 // =============================
-export const createColorCode = async () => {
-    // TODO:
+export const createColorCode = async (colorCode: ColorCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, colorCodeQueries.createColorCode, [colorCode.color_name])
 };
 
 // =============================
@@ -50,13 +51,15 @@ export const readColorCodeByName = async (color_name: string, connection?: PoolC
 // =============================
 //              UPDATE
 // =============================
-export const updateColorCode = async () => {
-    // TODO: 
+export const updateColorCode = async (colorCode: ColorCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, colorCodeQueries.updateColorCode, [colorCode.color_name, colorCode.color_id]);
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteColorCode = async () => {
-    // TODO:
+export const deleteColorCode = async (colorId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, colorCodeQueries.deleteColorCode, [colorId]);
 };

@@ -4,7 +4,7 @@
  * Created: 07/10/2026
  * Last Updated: 07/10/2026
  */
-import { PoolConnection } from 'mysql';
+import { OkPacket, PoolConnection } from 'mysql';
 import { getExecutor, executeWithExecutor } from '../../../services/mysql.connector';
 import { StateCode } from './state-code.model';
 import { stateCodeQueries } from './state-code.queries';
@@ -12,8 +12,15 @@ import { stateCodeQueries } from './state-code.queries';
 // =============================
 //              CREATE
 // =============================
-export const createStateCode = async () => {
-    // TODO:
+/**
+ * Create a state code
+ * @param stateCode 
+ * @param connection 
+ * @returns 
+ */
+export const createStateCode = async (stateCode: StateCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor(executor, stateCodeQueries.createStateCode, [stateCode.state_name, stateCode.state_abbreviation]);
 };
 
 // =============================
@@ -61,13 +68,27 @@ export const readStateCodeByStateAbbreviation = async (state_abbreviation: strin
 // =============================
 //              UPDATE
 // =============================
-export const updateStateCode = async () => {
-    // TODO:
+/**
+ * Update state code
+ * @param stateCode 
+ * @param connection 
+ * @returns 
+ */
+export const updateStateCode = async (stateCode: StateCode, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, stateCodeQueries.updateStateCode, [stateCode.state_name, stateCode.state_abbreviation, stateCode.state_id]);
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deleteStateCode = async () => {
-    // TODO:
+/**
+ * Delete delete state code
+ * @param stateId 
+ * @param connection 
+ * @returns 
+ */
+export const deleteStateCode = async (stateId: number, connection?: PoolConnection) => {
+    const executor = getExecutor(connection);
+    return executeWithExecutor<OkPacket>(executor, stateCodeQueries.deleteStateCodeByStateId, [stateId]);
 };
