@@ -1,10 +1,10 @@
-import { UpdateQuery } from "../../../types/update-query.model";
-import { UpdateLotRequest } from "./lot.model";
-
 /**
  * Author: Caleb Overmyer
  * Created: 2026-11-29
  */
+import { UpdateQuery } from "../../../types/update-query.model";
+import { UpdateLotRequest } from "./lot.model";
+
 export const lotQueries = {
     // Create
     createLot: `INSERT INTO lots (lot_name, total_spaces, lot_code) VALUES (?, ?, ?);`,
