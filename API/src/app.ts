@@ -18,7 +18,7 @@ import path from 'path';
 import logger from './middleware/logger.middleware';
 // import { AuthenticatedRequest } from './types/authenticated-request';
 import lookupService from './services/lookup.service';
-import userRoutes from './features/users/user.routes';
+import userRoutes from './features/users/users/user.routes';
 // import userRoleCodeRoutes from './features/user-role-codes/user-role-codes.routes';
 // import stateCodeRoutes from './features/state-codes/state-code.routes';
 // import appealStatusCodeRoutes from './features/appeal-status-codes/appeal-status-code.routes';

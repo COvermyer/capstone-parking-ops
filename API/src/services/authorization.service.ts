@@ -9,7 +9,7 @@
 
 // import { AuthenticatedUser } from "../features/auth/authenticated-user";
 import { JwtPayload } from '../types/jwt-payload';
-import * as UserRoleAssignmentService from '../features/user-role-assignments/user-role-assignment.service';
+import * as UserRoleAssignmentService from '../features/users/user-role-assignments/user-role-assignment.service';
 import lookupService from "./lookup.service";
 
 /**

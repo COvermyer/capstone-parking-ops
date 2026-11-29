@@ -12,13 +12,13 @@
  * This file is part of the service layer of the application and serves as a centralized point for managing lookup data.
  */
 import * as userRoleCodeService from '../features/user-role-codes/user-role-code.service';
-import * as stateCodeService from '../features/state-codes/state-code.service';
-import * as permitStatusCodeService from '../features/permit-status-codes/permit-status-code.service';
-import * as appealStatusCodeService from '../features/appeal-status-codes/appeal-status-code.service';
-import * as colorCodeService from '../features/color-codes/color-code.service';
-import * as citationOffenseCodeService from '../features/citation-offense-codes/citation-offense-code.service';
-import { CitationOffenseCode } from '../features/citation-offense-codes/citation-offense-code.model';
-import * as citationStatusCodeService from '../features/citation-status-codes/citation-status-code.service';
+import * as stateCodeService from '../features/vehicles/state-codes/state-code.service';
+import * as permitStatusCodeService from '../features/permits/permit-status-codes/permit-status-code.service';
+import * as appealStatusCodeService from '../features/appeals/appeal-status-codes/appeal-status-code.service';
+import * as colorCodeService from '../features/vehicles/color-codes/color-code.service';
+import * as citationOffenseCodeService from '../features/citations/citation-offense-codes/citation-offense-code.service';
+import { CitationOffenseCode } from '../features/citations/citation-offense-codes/citation-offense-code.model';
+import * as citationStatusCodeService from '../features/citations/citation-status-codes/citation-status-code.service';
 
 /**
  * Acts as a registry of all lookup tables to eliminate repeated database queries/excessive pool usage for static data

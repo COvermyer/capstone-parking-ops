@@ -6,7 +6,7 @@
  */
 // import bcrypt from 'bcrypt';
 import * as userCredentialService from '../user-credentials/user-credential.service';
-import * as userService from '../users/user.service'
+import * as userService from '../users/users/user.service'
 import * as jwtService from "../../services/jwt.service";
 import { AuthenticatedUser } from './authenticated-user';
 import * as passwordService from '../../services/password.service'
