@@ -1,0 +1,135 @@
+
+.poms-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  width: fit-content;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Native input */
+
+.poms-checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Visual indicator */
+
+.poms-checkbox__indicator {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* Sizes */
+
+.poms-checkbox--sm .poms-checkbox__indicator {
+  width: 14px;
+  height: 14px;
+}
+
+.poms-checkbox--md .poms-checkbox__indicator {
+  width: 18px;
+  height: 18px;
+}
+
+.poms-checkbox--lg .poms-checkbox__indicator {
+  width: 22px;
+  height: 22px;
+}
+
+/* Checked state */
+
+.poms-checkbox__input:checked + .poms-checkbox__indicator {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.poms-checkbox__input:checked + .poms-checkbox__indicator::after {
+  content: '';
+
+  width: 5px;
+  height: 9px;
+
+  border: solid white;
+  border-width: 0 2px 2px 0;
+
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+
+/* Indeterminate state */
+
+.poms-checkbox__input:indeterminate + .poms-checkbox__indicator {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.poms-checkbox__input:indeterminate + .poms-checkbox__indicator::after {
+  content: '';
+
+  width: 9px;
+  height: 2px;
+
+  background: white;
+  border-radius: 1px;
+}
+
+/* Focus */
+
+.poms-checkbox__input:focus-visible + .poms-checkbox__indicator {
+  outline: 3px solid rgba(37, 99, 166, 0.25);
+  outline-offset: 2px;
+}
+
+/* Hover */
+
+.poms-checkbox:hover:not(.poms-checkbox--disabled)
+.poms-checkbox__indicator {
+  border-color: var(--color-accent);
+}
+
+/* Validation */
+
+.poms-checkbox--invalid .poms-checkbox__indicator {
+  border-color: var(--color-danger);
+}
+
+/* Disabled */
+
+.poms-checkbox--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.poms-checkbox--disabled .poms-checkbox__indicator {
+  background: var(--color-surface-secondary);
+}
+
+.poms-checkbox__label {
+  line-height: 1.5;
+}

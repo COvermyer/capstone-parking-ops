@@ -1,0 +1,147 @@
+
+.poms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--spacing-4);
+
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.poms-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-height: min(85vh, 800px);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.poms-modal--sm {
+  max-width: 400px;
+}
+
+.poms-modal--md {
+  max-width: 560px;
+}
+
+.poms-modal--lg {
+  max-width: 760px;
+}
+
+.poms-modal--xl {
+  max-width: 1000px;
+}
+
+/* Header */
+
+.poms-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+
+  padding: var(--spacing-5) var(--spacing-6);
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.poms-modal__heading {
+  min-width: 0;
+}
+
+.poms-modal__title {
+  margin: 0;
+
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.poms-modal__description {
+  margin-top: var(--spacing-2);
+
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.poms-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+
+  color: var(--color-text-secondary);
+  font-size: 24px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.poms-modal__close:hover {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Body */
+
+.poms-modal__body {
+  padding: var(--spacing-6);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Footer */
+
+.poms-modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-3);
+
+  padding: var(--spacing-4) var(--spacing-6);
+
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-secondary);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .poms-modal-backdrop {
+    padding: var(--spacing-2);
+  }
+
+  .poms-modal {
+    max-height: 90vh;
+  }
+
+  .poms-modal__header,
+  .poms-modal__body {
+    padding: var(--spacing-4);
+  }
+
+  .poms-modal__footer {
+    padding: var(--spacing-3) var(--spacing-4);
+  }
+}

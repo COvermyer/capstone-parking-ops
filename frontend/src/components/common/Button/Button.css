@@ -1,0 +1,135 @@
+
+.poms-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  font-weight: 500;
+  white-space: nowrap;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  cursor: pointer;
+}
+
+.poms-button:focus-visible {
+  outline: 3px solid rgba(37, 99, 166, 0.3);
+  outline-offset: 2px;
+}
+
+.poms-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Sizes */
+
+.poms-button--sm {
+  min-height: var(--input-height-sm);
+  padding: 0 var(--spacing-3);
+  font-size: var(--font-size-sm);
+}
+
+.poms-button--md {
+  min-height: var(--input-height-md);
+  padding: 0 var(--spacing-4);
+  font-size: var(--font-size-sm);
+}
+
+.poms-button--lg {
+  min-height: var(--input-height-lg);
+  padding: 0 var(--spacing-6);
+  font-size: var(--font-size-md);
+}
+
+/* Variants */
+
+.poms-button--primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.poms-button--primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.poms-button--secondary {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.poms-button--secondary:hover:not(:disabled) {
+  background: #edf1f5;
+}
+
+.poms-button--outline {
+  background: transparent;
+  color: var(--color-primary);
+  border-color: var(--color-border);
+}
+
+.poms-button--outline:hover:not(:disabled) {
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border-hover);
+}
+
+.poms-button--danger {
+  background: var(--color-danger);
+  color: white;
+}
+
+.poms-button--danger:hover:not(:disabled) {
+  background: #a82f2f;
+}
+
+.poms-button--ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.poms-button--ghost:hover:not(:disabled) {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+}
+
+/* Layout */
+
+.poms-button--full-width {
+  width: 100%;
+}
+
+.poms-button__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poms-button__label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Loading */
+
+.poms-button__spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: poms-spin 0.7s linear infinite;
+}
+
+@keyframes poms-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

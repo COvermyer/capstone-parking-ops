@@ -5,6 +5,12 @@ import UserSearchFilter from '../components/users/UserSearchFilter';
 import SearchBar from "../components/search/SearchBar";
 import type { User } from "../models/user.model";
 
+import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import TextArea from '../components/common/TextArea';
+import Select from '../components/common/Select';
+import FormField from '../components/common/FormField';
+
 const Test = () => {
     const testUsers: User[] = [
         {
@@ -49,6 +55,61 @@ const Test = () => {
 
             <h1>Users</h1>
             <UserList users={testUsers} />
+
+            <hr />
+
+            <Button 
+                variant="primary"
+                onClick={() => console.log('Button clicked!')}
+            >
+                Click Me
+            </Button>
+            <Button 
+                variant="secondary"
+                onClick={() => console.log('Button clicked!')}
+            >
+                Click Me
+            </Button>
+            <Button 
+                variant="outline"
+                onClick={() => console.log('Button clicked!')}
+            >
+                Click Me
+            </Button>
+            <Button 
+                variant="danger"
+                onClick={() => console.log('Button clicked!')}
+            >
+                Click Me
+            </Button>
+            <Button 
+                variant="ghost"
+                onClick={() => console.log('Button clicked!')}
+            >
+                Click Me
+            </Button>
+
+            <hr />
+            <Input />
+
+            <hr />
+            <TextArea />
+
+            <FormField
+              id="permitType"
+              label="Permit Type"
+              required
+              description="Select the permit you wish to purchase."
+            >
+              <Select
+                id="permitType"
+                name="permitType"
+                placeholder="Select a permit type"
+                // options={"Permit Type 1", "Permit Type 2", "Permit Type 3"}
+                value={""}
+                required
+              />
+            </FormField>
         </div>
     )
 };

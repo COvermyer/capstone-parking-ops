@@ -1,0 +1,112 @@
+
+.poms-input-wrapper {
+  display: flex;
+  align-items: center;
+
+  width: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.poms-input-wrapper--full-width {
+  width: 100%;
+}
+
+.poms-input-wrapper:focus-within {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+}
+
+/* Sizes */
+
+.poms-input-wrapper--sm {
+  min-height: var(--input-height-sm);
+}
+
+.poms-input-wrapper--md {
+  min-height: var(--input-height-md);
+}
+
+.poms-input-wrapper--lg {
+  min-height: var(--input-height-lg);
+}
+
+/* Input element */
+
+.poms-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+
+  padding: var(--spacing-2) var(--spacing-3);
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.poms-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.poms-input:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+.poms-input:read-only {
+  cursor: default;
+}
+
+/* Input elements */
+
+.poms-input__element {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  padding: 0 var(--spacing-3);
+  color: var(--color-text-secondary);
+}
+
+.poms-input__element--left {
+  padding-right: 0;
+}
+
+.poms-input__element--right {
+  padding-left: 0;
+}
+
+/* Validation */
+
+.poms-input-wrapper--invalid {
+  border-color: var(--color-danger);
+}
+
+.poms-input-wrapper--invalid:focus-within {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(192, 57, 57, 0.12);
+}
+
+/* Disabled */
+
+.poms-input-wrapper--disabled {
+  background: var(--color-surface-secondary);
+  cursor: not-allowed;
+}
+
+.poms-input-wrapper--disabled:focus-within {
+  border-color: var(--color-border);
+  box-shadow: none;
+}

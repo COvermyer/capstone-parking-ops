@@ -5,6 +5,7 @@ import Default from "../pages/Default";
 import ProtectedRoute from "../components/ProtectedRoute";
 import Unauthorized from "../pages/Unauthorized";
 import Test from "../pages/Test";
+import '../styles/global.css';
 
 const App = () => {
 	return(

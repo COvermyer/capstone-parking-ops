@@ -1,0 +1,83 @@
+
+.poms-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+
+  width: fit-content;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Sizes */
+
+.poms-status-badge--sm {
+  min-height: 22px;
+  padding: 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
+}
+
+.poms-status-badge--md {
+  min-height: 26px;
+  padding: 0 var(--spacing-3);
+  font-size: var(--font-size-sm);
+}
+
+/* Variants */
+
+.poms-status-badge--success {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+
+.poms-status-badge--warning {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+
+.poms-status-badge--danger {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.poms-status-badge--info {
+  color: #1e40af;
+  background: #dbeafe;
+  border-color: #bfdbfe;
+}
+
+.poms-status-badge--neutral {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+/* Status indicator */
+
+.poms-status-badge__dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.poms-status-badge--sm .poms-status-badge__dot {
+  width: 6px;
+  height: 6px;
+}
+
+.poms-status-badge__label {
+  display: inline-flex;
+  align-items: center;
+}
