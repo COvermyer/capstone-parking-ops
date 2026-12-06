@@ -1,0 +1,91 @@
+
+.poms-data-table {
+    width: 100%;
+    min-width: 0;
+    background-color: var(--color-surface, #FFFFFF);
+}
+
+.poms-data-table__scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.poms-data-table table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 13px;
+    text-align: left;
+}
+
+.poms-data-table thead {
+    background-color: #F8FAFC;
+}
+
+.poms-data-table th {
+    padding: 12px 16px;
+    color: var(--color-text-secondary, #64748B);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border, #DCE2E9);
+}
+
+.poms-data-table td {
+    padding: 14px 16px;
+    color: var(--color-text, #172B4D);
+    border-bottom: 1px solid var(--color-border, #DCE2E9);
+    vertical-align: middle;
+}
+
+.poms-data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.poms-data-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+.poms-data-table--clickable tbody tr {
+    cursor: pointer;
+}
+
+.poms-data-table--clickable tbody tr:focus-visible {
+    outline: 2px solid var(--color-accent, #2563A6);
+    outline-offset: -2px;
+}
+
+.poms-data-table__sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.poms-data-table__sort-button:hover {
+    color: var(--color-text, #172B4D);
+}
+
+.poms-data-table__sort-button:focus-visible {
+    outline: 2px solid var(--color-accent, #2563A6);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.poms-data-table__sort-indicator {
+    color: var(--color-text-muted, #94A3B8);
+    font-size: 10px;
+}
+
+@media (max-width: 640px) {
+    .poms-data-table table {
+        min-width: 600px;
+    }
+}
