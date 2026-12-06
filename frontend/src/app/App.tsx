@@ -1,10 +1,10 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import LoginPage from './pages/LoginPage';
-import Default from "./pages/Default";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Unauthorized from "./pages/Unauthorized";
-import Test from "./pages/Test";
+import LoginPage from '../pages/LoginPage';
+import Default from "../pages/Default";
+import ProtectedRoute from "../components/ProtectedRoute";
+import Unauthorized from "../pages/Unauthorized";
+import Test from "../pages/Test";
 
 const App = () => {
 	return(
@@ -25,6 +25,11 @@ const App = () => {
 				<Route 
 					path='/unauthorized'
 					element={<Unauthorized />}
+				/>
+
+				<Route 
+					path='/users'
+					element={<h1>Users</h1>}
 				/>
 
 				<Route element={<ProtectedRoute allowedRoles={['ADMIN']}/>}>
