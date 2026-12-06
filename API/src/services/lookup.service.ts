@@ -19,19 +19,32 @@ import * as colorCodeService from '../features/vehicles/color-codes/color-code.s
 import * as citationOffenseCodeService from '../features/citations/citation-offense-codes/citation-offense-code.service';
 import { CitationOffenseCode } from '../features/citations/citation-offense-codes/citation-offense-code.model';
 import * as citationStatusCodeService from '../features/citations/citation-status-codes/citation-status-code.service';
+import * as vehicleMakeCodeService from '../features/vehicles/vehicle-make-codes/vehicle-make-code.service';
 
 /**
  * Acts as a registry of all lookup tables to eliminate repeated database queries/excessive pool usage for static data
  */
 class LookupService {
     // Static lookup tables stored in memory
-    public userRoles: Map<number, string> = new Map<number, string>();
-    public stateCodes: Map<number, string[]> = new Map<number, string[]>();
-    public permitStatusCodes: Map<number, string> = new Map<number, string>();
-    public appealStatusCodes: Map<number, string> = new Map<number, string>();
-    public colorCodes: Map<number, string> = new Map<number, string>();
-    public citationOffenseCodes: Map<number, CitationOffenseCode> = new Map<number, CitationOffenseCode>();
-    public citationStatusCodes: Map<number, string> = new Map<number, string>();
+
+    // User Role lookup table
+    private userRoles: Map<number, string> = new Map<number, string>();
+    
+    // Permit lookup tables
+    private permitRequestStatusCodes: Map<number, string> = new Map<number, string>();
+    private permitStatusCodes: Map<number, string> = new Map<number, string>();
+    
+    // Appeal lookup table
+    private appealStatusCodes: Map<number, string> = new Map<number, string>();
+
+    // Vehicle lookup tables
+    private stateCodes: Map<number, string[]> = new Map<number, string[]>();
+    private colorCodes: Map<number, string> = new Map<number, string>();
+    private makeCodes: Map<number, string> = new Map<number, string>();
+
+    // Citation lookup tables
+    private citationOffenseCodes: Map<number, CitationOffenseCode> = new Map<number, CitationOffenseCode>();
+    private citationStatusCodes: Map<number, string> = new Map<number, string>();
 
     async initialize() {
         // Use lookup table DAOs to populate static lookup tables in memory
@@ -42,22 +55,25 @@ class LookupService {
                 this.userRoles.set(role.role_id, role.role_name);
             });
 
-            // State Codes
-            let stateCodeEntities = await stateCodeService.getAllStateCodes();
-            stateCodeEntities.forEach(state => {
-                this.stateCodes.set(state.state_id, [state.state_name, state.state_abbreviation]);
-            });
-
+            
             // Permit Status Codes
             let permitStatusCodeEntities = await permitStatusCodeService.getPermitStatusCodes();
             permitStatusCodeEntities.forEach(status => {
                 this.permitStatusCodes.set(status.status_code, status.status_message);
             });
-
+            
             // appeal status codes
             let appealStatusCodeEntities = await appealStatusCodeService.getAppealStatusCodes();
             appealStatusCodeEntities.forEach(status => {
                 this.appealStatusCodes.set(status.appeal_status_code, status.status_message);
+            });
+            
+
+
+            // State Codes
+            let stateCodeEntities = await stateCodeService.getAllStateCodes();
+            stateCodeEntities.forEach(state => {
+                this.stateCodes.set(state.state_id, [state.state_name, state.state_abbreviation]);
             });
 
             // color codes
@@ -65,6 +81,14 @@ class LookupService {
             colorCodeEntities.forEach(color => {
                 this.colorCodes.set(color.color_id, color.color_name);
             });
+
+            // vehicle make codes
+            let vehicleMakeCodeEntities = await vehicleMakeCodeService.getVehicleMakeCodes();
+            vehicleMakeCodeEntities.forEach(make => {
+                this.makeCodes.set(make.vehicle_make_id, make.make_name);
+            });
+
+
 
             // Citation Offense codes
             let citationOffenseCodeEntities = await citationOffenseCodeService.getCitationOffenseCodes();
@@ -81,10 +105,11 @@ class LookupService {
 
             // Log the number of entries in each lookup table
             console.log(`[lookup.service][initialize][Success]: Initialized userRoles lookup table with ${this.userRoles.size} entries`);
-            console.log(`[lookup.service][initialize][Success]: Initialized stateCodes lookup table with ${this.stateCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized permitStatusCodes lookup table with ${this.permitStatusCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized appealStatusCodes lookup table with ${this.appealStatusCodes.size} entries`);
+            console.log(`[lookup.service][initialize][Success]: Initialized stateCodes lookup table with ${this.stateCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized colorCodes lookup table with ${this.colorCodes.size} entries`);
+            console.log(`[lookup.service][initialize][Success]: Initialized vehicleMakeCodes lookup table with ${this.makeCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized citationOffenseCodes lookup table with ${this.citationOffenseCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized citationStatusCodes lookup table with ${this.citationStatusCodes.size} entries`);
             // console.log('[lookup.service][initialize][Success]: Lookup tables initialized');
@@ -109,14 +134,48 @@ class LookupService {
         return this.userRoles;
     }
 
+
+
     // Getters for StateCode
     getStateCode(id: number): string[] | undefined {
         return this.stateCodes.get(id);
     }
-
     getAllStateCodes(): Map<number, string[]> {
         return this.stateCodes;
     }
+    getStateIdByCode(stateCode: string): number | undefined {
+        for (const [key, value] of this.stateCodes) {
+            if (value[0] === stateCode) return key;
+        }
+        return undefined;
+    }
+
+    
+    // Getters for ColorCode
+    getColorById(id: number): string | undefined {
+        return this.colorCodes.get(id);
+    }
+    getColorIdByName(colorName: string): number | undefined {
+        for (const [key, value] of this.colorCodes) {
+            if (value === colorName) return key;
+        }
+        return undefined;
+    }
+
+    
+    // Getters for Make
+    getMakeById(id: number): string | undefined {
+        // Placeholder for future implementation
+        return this.makeCodes.get(id);
+    }
+    getMakeIdByName(makeName: string): number | undefined {
+        for (const [key, value] of this.makeCodes) {
+            if (value === makeName) return key;
+        }
+        return undefined;
+    }
+
+    // Getters for State
 }
 
 export default new LookupService();
