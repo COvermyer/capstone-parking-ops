@@ -1,0 +1,101 @@
+
+.poms-date-range-picker {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    min-width: 0;
+}
+
+.poms-date-range-picker--full-width {
+    width: 100%;
+}
+
+.poms-date-range-picker__field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.poms-date-range-picker__label {
+    color: var(--color-text-secondary, #64748B);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.poms-date-range-picker__required {
+    margin-left: 3px;
+    color: var(--color-danger, #C03939);
+}
+
+.poms-date-range-picker__input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: var(--color-text, #172B4D);
+    font-family: inherit;
+    background-color: var(--color-surface, #FFFFFF);
+    border: 1px solid var(--color-border, #DCE2E9);
+    border-radius: 6px;
+    outline: none;
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.poms-date-range-picker--sm .poms-date-range-picker__input {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+.poms-date-range-picker--md .poms-date-range-picker__input {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+.poms-date-range-picker--lg .poms-date-range-picker__input {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 14px;
+}
+
+.poms-date-range-picker__input:focus {
+    border-color: var(--color-accent, #2563A6);
+    box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+}
+
+.poms-date-range-picker--invalid .poms-date-range-picker__input {
+    border-color: var(--color-danger, #C03939);
+}
+
+.poms-date-range-picker--invalid .poms-date-range-picker__input:focus {
+    box-shadow: 0 0 0 3px rgba(192, 57, 57, 0.12);
+}
+
+.poms-date-range-picker--disabled .poms-date-range-picker__input {
+    color: var(--color-text-muted, #94A3B8);
+    background-color: #F3F5F8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.poms-date-range-picker__separator {
+    padding-bottom: 10px;
+    color: var(--color-text-muted, #94A3B8);
+    font-size: 13px;
+}
+
+@media (max-width: 640px) {
+    .poms-date-range-picker {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .poms-date-range-picker__separator {
+        display: none;
+    }
+}

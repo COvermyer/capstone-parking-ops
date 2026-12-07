@@ -1,135 +1,131 @@
 
 .poms-checkbox {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
-
-  width: fit-content;
-
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-
-  cursor: pointer;
-  user-select: none;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 9px;
+    width: fit-content;
+    color: var(--color-text, #172B4D);
+    font-family: inherit;
+    cursor: pointer;
 }
-
-/* Native input */
 
 .poms-checkbox__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
 }
 
-/* Visual indicator */
-
-.poms-checkbox__indicator {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 18px;
-  height: 18px;
-
-  border: 1px solid var(--color-border-hover);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-
-  transition:
-    background var(--transition-fast),
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+.poms-checkbox__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: #FFFFFF;
+    background-color: var(--color-surface, #FFFFFF);
+    border: 1px solid var(--color-border, #DCE2E9);
+    border-radius: 4px;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
-/* Sizes */
-
-.poms-checkbox--sm .poms-checkbox__indicator {
-  width: 14px;
-  height: 14px;
+.poms-checkbox__check {
+    display: none;
+    width: 14px;
+    height: 14px;
 }
 
-.poms-checkbox--md .poms-checkbox__indicator {
-  width: 18px;
-  height: 18px;
+.poms-checkbox__indeterminate {
+    display: none;
+    width: 8px;
+    height: 2px;
+    background-color: #FFFFFF;
+    border-radius: 2px;
 }
 
-.poms-checkbox--lg .poms-checkbox__indicator {
-  width: 22px;
-  height: 22px;
+.poms-checkbox__input:checked + .poms-checkbox__control,
+.poms-checkbox__input:indeterminate + .poms-checkbox__control {
+    background-color: var(--color-primary, #172B4D);
+    border-color: var(--color-primary, #172B4D);
 }
 
-/* Checked state */
-
-.poms-checkbox__input:checked + .poms-checkbox__indicator {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+.poms-checkbox__input:checked + .poms-checkbox__control .poms-checkbox__check {
+    display: block;
 }
 
-.poms-checkbox__input:checked + .poms-checkbox__indicator::after {
-  content: '';
-
-  width: 5px;
-  height: 9px;
-
-  border: solid white;
-  border-width: 0 2px 2px 0;
-
-  transform: rotate(45deg);
-  margin-top: -2px;
+.poms-checkbox__input:indeterminate + .poms-checkbox__control .poms-checkbox__indeterminate {
+    display: block;
 }
 
-/* Indeterminate state */
-
-.poms-checkbox__input:indeterminate + .poms-checkbox__indicator {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+.poms-checkbox__input:focus-visible + .poms-checkbox__control {
+    outline: 2px solid var(--color-accent, #2563A6);
+    outline-offset: 2px;
 }
 
-.poms-checkbox__input:indeterminate + .poms-checkbox__indicator::after {
-  content: '';
-
-  width: 9px;
-  height: 2px;
-
-  background: white;
-  border-radius: 1px;
-}
-
-/* Focus */
-
-.poms-checkbox__input:focus-visible + .poms-checkbox__indicator {
-  outline: 3px solid rgba(37, 99, 166, 0.25);
-  outline-offset: 2px;
-}
-
-/* Hover */
-
-.poms-checkbox:hover:not(.poms-checkbox--disabled)
-.poms-checkbox__indicator {
-  border-color: var(--color-accent);
-}
-
-/* Validation */
-
-.poms-checkbox--invalid .poms-checkbox__indicator {
-  border-color: var(--color-danger);
-}
-
-/* Disabled */
-
-.poms-checkbox--disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.poms-checkbox--disabled .poms-checkbox__indicator {
-  background: var(--color-surface-secondary);
+.poms-checkbox__content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
 }
 
 .poms-checkbox__label {
-  line-height: 1.5;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.poms-checkbox__description {
+    color: var(--color-text-secondary, #64748B);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.poms-checkbox--sm .poms-checkbox__control {
+    width: 15px;
+    height: 15px;
+}
+
+.poms-checkbox--sm .poms-checkbox__label {
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.poms-checkbox--lg .poms-checkbox__control {
+    width: 21px;
+    height: 21px;
+}
+
+.poms-checkbox--lg .poms-checkbox__label {
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.poms-checkbox--invalid .poms-checkbox__control {
+    border-color: var(--color-danger, #C03939);
+}
+
+.poms-checkbox--disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.poms-checkbox--disabled .poms-checkbox__control {
+    background-color: #F3F5F8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-checkbox__control {
+        transition: none;
+    }
 }

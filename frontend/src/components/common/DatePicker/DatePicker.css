@@ -1,0 +1,57 @@
+
+.poms-date-picker {
+    display: block;
+    min-width: 0;
+    color: var(--color-text, #172B4D);
+    font-family: inherit;
+    background-color: var(--color-surface, #FFFFFF);
+    border: 1px solid var(--color-border, #DCE2E9);
+    border-radius: 6px;
+    outline: none;
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.poms-date-picker--sm {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+
+.poms-date-picker--md {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+.poms-date-picker--lg {
+    min-height: 44px;
+    padding: 9px 12px;
+    font-size: 14px;
+}
+
+.poms-date-picker--full-width {
+    width: 100%;
+}
+
+.poms-date-picker:focus {
+    border-color: var(--color-accent, #2563A6);
+    box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+}
+
+.poms-date-picker--invalid {
+    border-color: var(--color-danger, #C03939);
+}
+
+.poms-date-picker--invalid:focus {
+    border-color: var(--color-danger, #C03939);
+    box-shadow: 0 0 0 3px rgba(192, 57, 57, 0.12);
+}
+
+.poms-date-picker--disabled {
+    color: var(--color-text-muted, #94A3B8);
+    background-color: #F3F5F8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}

@@ -1,0 +1,63 @@
+
+.poms-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.poms-checkbox-group__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.poms-checkbox-group__label {
+    color: var(--color-text, #172B4D);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.poms-checkbox-group__required {
+    margin-left: 3px;
+    color: var(--color-danger, #C03939);
+}
+
+.poms-checkbox-group__description {
+    color: var(--color-text-secondary, #64748B);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.poms-checkbox-group__options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.poms-checkbox-group--horizontal .poms-checkbox-group__options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 12px;
+}
+
+.poms-checkbox-group__select-all {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border, #DCE2E9);
+}
+
+.poms-checkbox-group__error {
+    color: var(--color-danger, #C03939);
+    font-size: 12px;
+}
+
+.poms-checkbox-group--disabled {
+    opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-checkbox-group * {
+        scroll-behavior: auto;
+    }
+}

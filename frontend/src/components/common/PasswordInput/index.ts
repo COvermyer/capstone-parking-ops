@@ -1,0 +1,5 @@
+export { default } from './PasswordInput';
+export type {
+    PasswordInputProps,
+    PasswordInputSize,
+} from './PasswordInput.types';

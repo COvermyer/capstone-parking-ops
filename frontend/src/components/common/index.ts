@@ -11,6 +11,13 @@ export type { ButtonProps, ButtonVariant, ButtonSize } from './Button/Button.typ
 export { default as Input } from './Input';
 export type { InputProps, InputSize } from './Input/Input.types';
 
+// PasswordInput
+export { default as PasswordInput } from './PasswordInput';
+export type {
+    PasswordInputProps,
+    PasswordInputSize,
+} from './PasswordInput/PasswordInput.types';
+
 // FormField
 export { default as FormField } from './FormField';
 export type { FormFieldProps } from './FormField/FormField.types';
@@ -19,6 +26,10 @@ export type { FormFieldProps } from './FormField/FormField.types';
 export { default as Select } from './Select';
 export type { SelectProps, SelectOption, SelectSize } from './Select/Select.types';
 
+// MultiSelect
+export { default as MultiSelect } from './MultiSelect';
+export type { MultiSelectProps } from './MultiSelect/MultiSelect.types';
+
 // TextArea
 export { default as TextArea } from './TextArea';
 export type { TextAreaProps, TextAreaSize, TextAreaResize } from './TextArea/TextArea.types';
@@ -26,6 +37,14 @@ export type { TextAreaProps, TextAreaSize, TextAreaResize } from './TextArea/Tex
 // Checkbox
 export { default as Checkbox } from './Checkbox';
 export type { CheckboxProps, CheckboxSize } from './Checkbox/Checkbox.types';
+
+// CheckboxGroup
+export { default as CheckboxGroup } from './CheckboxGroup/CheckboxGroup';
+export type {
+    CheckboxGroupProps,
+    CheckboxGroupOption,
+    CheckboxGroupOrientation,
+} from './CheckboxGroup/CheckboxGroup.types';
 
 // RadioGroup
 export { default as RadioGroup } from './RadioGroup';
@@ -80,3 +99,37 @@ export type {
 // Pagination
 export { default as Pagination } from './Pagination';
 export type { PaginationProps } from './Pagination/Pagination.types';
+
+// SearchInput
+export { default as SearchInput } from './SearchInput';
+export type {
+    SearchInputProps,
+    SearchInputSize,
+} from './SearchInput/SearchInput.types';
+
+// FilterBar
+export { default as FilterBar } from './FilterBar';
+export type { FilterBarProps } from './FilterBar/FilterBar.types';
+
+// ConfirmDialog
+export { default as ConfirmDialog } from './ConfirmDialog';
+export type {
+    ConfirmDialogProps,
+    ConfirmDialogVariant,
+} from './ConfirmDialog/ConfirmDialog.types';
+
+// DatePicker
+export { default as DatePicker } from './DatePicker';
+export type {
+    DatePickerProps,
+    DatePickerSize,
+} from './DatePicker/DatePicker.types';
+
+// DateRangePicker
+export { default as DateRangePicker } from './DateRangePicker';
+export type {
+    DateRangePickerProps,
+    DateRangePickerSize,
+    DateRangeValue,
+} from './DateRangePicker/DateRangePicker.types';
+

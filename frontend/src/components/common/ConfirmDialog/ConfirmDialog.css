@@ -1,0 +1,33 @@
+
+.poms-confirm-dialog {
+    width: 100%;
+}
+
+.poms-confirm-dialog__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.poms-confirm-dialog__message {
+    color: var(--color-text-secondary, #64748B);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.poms-confirm-dialog__warning {
+    padding: 12px 14px;
+    color: #8A5A13;
+    font-size: 13px;
+    line-height: 1.5;
+    background-color: #FFF8E8;
+    border: 1px solid #F0D9A7;
+    border-radius: 6px;
+}
+
+.poms-confirm-dialog__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
