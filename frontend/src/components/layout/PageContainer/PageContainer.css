@@ -1,0 +1,110 @@
+
+/* ============================================
+   POMS - Page Container
+   ============================================ */
+
+.poms-page-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 1800px;
+    margin-left: auto;
+    margin-right: auto;
+
+    padding-top: var(--poms-spacing-6);
+    padding-bottom: var(--poms-spacing-6);
+    padding-left: 24px;
+    padding-right: 24px;
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------
+   Maximum Width
+   -------------------------------------------- */
+
+.poms-page-container--narrow {
+    max-width: 1200px;
+}
+
+.poms-page-container--default {
+    max-width: 1440px;
+}
+
+.poms-page-container--wide {
+    max-width: 1800px;
+}
+
+.poms-page-container--full {
+    max-width: none;
+}
+
+/* --------------------------------------------
+   Vertical Spacing
+   -------------------------------------------- */
+
+.poms-page-container--compact {
+    gap: var(--poms-spacing-4);
+}
+
+.poms-page-container--comfortable {
+    gap: var(--poms-spacing-6);
+}
+
+.poms-page-container--spacious {
+    gap: var(--poms-spacing-8);
+}
+
+/* --------------------------------------------
+   Tablet
+   -------------------------------------------- */
+
+@media (max-width: 1100px) {
+    .poms-page-container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+}
+
+/* --------------------------------------------
+   Mobile
+   -------------------------------------------- */
+
+@media (max-width: 767px) {
+    .poms-page-container {
+        padding-top: var(--poms-spacing-4);
+        padding-bottom: var(--poms-spacing-4);
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .poms-page-container--spacious {
+        gap: var(--poms-spacing-6);
+    }
+
+    .poms-page-container--comfortable {
+        gap: var(--poms-spacing-5);
+    }
+}
+
+/* --------------------------------------------
+   Small Mobile
+   -------------------------------------------- */
+
+@media (max-width: 480px) {
+    .poms-page-container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .poms-page-container--compact {
+        gap: var(--poms-spacing-3);
+    }
+
+    .poms-page-container--comfortable,
+    .poms-page-container--spacious {
+        gap: var(--poms-spacing-4);
+    }
+}

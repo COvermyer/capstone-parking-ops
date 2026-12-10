@@ -1,0 +1,289 @@
+.poms-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    height: 100dvh;
+    background: #172b4d;
+    color: #ffffff;
+    transition: width 200ms ease, transform 200ms ease;
+}
+
+.poms-sidebar--collapsed {
+    width: 76px;
+}
+
+.poms-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 72px;
+    padding: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.poms-sidebar__logo {
+    display: flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #2563a6;
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.poms-sidebar__brand-text,
+.poms-sidebar__user-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.poms-sidebar__brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.poms-sidebar__brand-subtitle {
+    margin-top: 3px;
+    color: #b9c6d8;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.poms-sidebar__navigation {
+    flex: 1;
+    padding: 16px 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.poms-sidebar__group {
+    margin-bottom: 22px;
+}
+
+.poms-sidebar__group-label {
+    padding: 8px 10px;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.poms-sidebar__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 42px;
+    margin: 3px 0;
+    padding: 9px 11px;
+    border-radius: 6px;
+    color: #d5deeb;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.poms-sidebar__item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+
+.poms-sidebar__item--active {
+    background: #2563a6;
+    color: #ffffff;
+}
+
+.poms-sidebar__item--disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.poms-sidebar__item-icon {
+    display: flex;
+    flex: 0 0 22px;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    font-size: 18px;
+}
+
+.poms-sidebar__item-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.poms-sidebar__item-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.poms-sidebar__footer {
+    padding: 14px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.poms-sidebar__user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 4px;
+}
+
+.poms-sidebar__avatar {
+    display: flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #dce7f5;
+    color: #172b4d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.poms-sidebar__user-name {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.poms-sidebar__user-role {
+    margin-top: 3px;
+    color: #b9c6d8;
+    font-size: 10px;
+}
+
+.poms-sidebar__logout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #d5deeb;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+}
+
+.poms-sidebar__logout:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+
+.poms-sidebar--collapsed .poms-sidebar__brand-text,
+.poms-sidebar--collapsed .poms-sidebar__group-label,
+.poms-sidebar--collapsed .poms-sidebar__item-label,
+.poms-sidebar--collapsed .poms-sidebar__item-badge,
+.poms-sidebar--collapsed .poms-sidebar__user-details {
+    display: none;
+}
+
+.poms-sidebar--collapsed .poms-sidebar__brand {
+    justify-content: center;
+    padding: 12px;
+}
+
+.poms-sidebar--collapsed .poms-sidebar__item,
+.poms-sidebar--collapsed .poms-sidebar__user,
+.poms-sidebar--collapsed .poms-sidebar__logout {
+    justify-content: center;
+}
+
+.poms-sidebar__mobile-close {
+    display: none;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 26px;
+}
+
+.poms-sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .poms-sidebar,
+    .poms-sidebar--collapsed {
+        width: 280px;
+        transform: translateX(-100%);
+    }
+
+    .poms-sidebar--mobile-open {
+        transform: translateX(0);
+    }
+
+    .poms-sidebar--collapsed .poms-sidebar__brand-text,
+    .poms-sidebar--collapsed .poms-sidebar__group-label,
+    .poms-sidebar--collapsed .poms-sidebar__item-label,
+    .poms-sidebar--collapsed .poms-sidebar__item-badge,
+    .poms-sidebar--collapsed .poms-sidebar__user-details {
+        display: flex;
+    }
+
+    .poms-sidebar--collapsed .poms-sidebar__group-label {
+        display: block;
+    }
+
+    .poms-sidebar--collapsed .poms-sidebar__brand {
+        justify-content: flex-start;
+        padding: 16px;
+    }
+
+    .poms-sidebar--collapsed .poms-sidebar__item,
+    .poms-sidebar--collapsed .poms-sidebar__user,
+    .poms-sidebar--collapsed .poms-sidebar__logout {
+        justify-content: flex-start;
+    }
+
+    .poms-sidebar__mobile-close {
+        display: block;
+    }
+
+    .poms-sidebar-backdrop--visible {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: block;
+        background: rgba(15, 23, 42, 0.48);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-sidebar,
+    .poms-sidebar__item {
+        transition: none;
+    }
+}

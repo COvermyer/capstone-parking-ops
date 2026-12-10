@@ -1,0 +1,147 @@
+
+/* ============================================
+   POMS - Page Layout Test
+   ============================================ */
+
+.poms-page-test__filters {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--poms-spacing-4);
+}
+
+.poms-page-test__search {
+    flex: 1;
+    min-width: 240px;
+}
+
+.poms-page-test__status-filter {
+    width: 220px;
+    flex: 0 0 auto;
+}
+
+.poms-page-test__filter-action {
+    flex: 0 0 auto;
+}
+
+/* --------------------------------------------
+   Headerless Section
+   -------------------------------------------- */
+
+.poms-page-test__notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--poms-spacing-4);
+}
+
+.poms-page-test__notice h3 {
+    margin: 0 0 var(--poms-spacing-1);
+    color: var(--poms-color-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.poms-page-test__notice p {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------
+   Example Cards
+   -------------------------------------------- */
+
+.poms-page-test__example-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--poms-spacing-4);
+}
+
+.poms-page-test__example {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--poms-spacing-3);
+}
+
+.poms-page-test__example-label {
+    color: var(--poms-color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.poms-page-test__example h3 {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.poms-page-test__example p {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------
+   Component Behavior
+   -------------------------------------------- */
+
+.poms-page-test__behavior {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--poms-spacing-6);
+}
+
+.poms-page-test__behavior strong {
+    display: block;
+    margin-bottom: var(--poms-spacing-2);
+    color: var(--poms-color-text);
+    font-size: 0.9375rem;
+}
+
+.poms-page-test__behavior p {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------
+   Responsive
+   -------------------------------------------- */
+
+@media (max-width: 767px) {
+    .poms-page-test__filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .poms-page-test__search,
+    .poms-page-test__status-filter {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .poms-page-test__filter-action {
+        width: 100%;
+    }
+
+    .poms-page-test__notice {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .poms-page-test__example-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .poms-page-test__behavior {
+        grid-template-columns: 1fr;
+        gap: var(--poms-spacing-4);
+    }
+}

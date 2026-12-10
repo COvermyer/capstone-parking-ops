@@ -1,0 +1,497 @@
+
+/* ============================================
+   POMS - Reusable Utility Classes
+   ============================================ */
+
+/* --------------------------------------------
+   Layout
+   -------------------------------------------- */
+
+.poms-container {
+    width: 100%;
+    max-width: 1800px;
+    margin-inline: auto;
+}
+
+.poms-container--narrow {
+    max-width: 1200px;
+}
+
+.poms-container--wide {
+    max-width: 1800px;
+}
+
+.poms-flex {
+    display: flex;
+}
+
+.poms-inline-flex {
+    display: inline-flex;
+}
+
+.poms-flex-wrap {
+    flex-wrap: wrap;
+}
+
+.poms-flex-nowrap {
+    flex-wrap: nowrap;
+}
+
+.poms-flex-1 {
+    flex: 1;
+    min-width: 0;
+}
+
+.poms-flex-auto {
+    flex: 0 0 auto;
+}
+
+.poms-flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.poms-flex-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.poms-flex-start {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.poms-flex-end {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.poms-flex-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.poms-flex-column-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.poms-align-center {
+    align-items: center;
+}
+
+.poms-align-start {
+    align-items: flex-start;
+}
+
+.poms-align-end {
+    align-items: flex-end;
+}
+
+.poms-justify-center {
+    justify-content: center;
+}
+
+.poms-justify-between {
+    justify-content: space-between;
+}
+
+.poms-justify-end {
+    justify-content: flex-end;
+}
+
+/* --------------------------------------------
+   Grid
+   -------------------------------------------- */
+
+.poms-grid {
+    display: grid;
+}
+
+.poms-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.poms-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.poms-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.poms-grid-auto {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, 240px), 1fr)
+    );
+}
+
+/* --------------------------------------------
+   Gap
+   -------------------------------------------- */
+
+.poms-gap-1 {
+    gap: var(--poms-spacing-1);
+}
+
+.poms-gap-2 {
+    gap: var(--poms-spacing-2);
+}
+
+.poms-gap-3 {
+    gap: var(--poms-spacing-3);
+}
+
+.poms-gap-4 {
+    gap: var(--poms-spacing-4);
+}
+
+.poms-gap-5 {
+    gap: var(--poms-spacing-5);
+}
+
+.poms-gap-6 {
+    gap: var(--poms-spacing-6);
+}
+
+.poms-gap-8 {
+    gap: var(--poms-spacing-8);
+}
+
+/* --------------------------------------------
+   Spacing
+   -------------------------------------------- */
+
+.poms-m-0 {
+    margin: 0;
+}
+
+.poms-mt-1 {
+    margin-top: var(--poms-spacing-1);
+}
+
+.poms-mt-2 {
+    margin-top: var(--poms-spacing-2);
+}
+
+.poms-mt-3 {
+    margin-top: var(--poms-spacing-3);
+}
+
+.poms-mt-4 {
+    margin-top: var(--poms-spacing-4);
+}
+
+.poms-mt-6 {
+    margin-top: var(--poms-spacing-6);
+}
+
+.poms-mb-1 {
+    margin-bottom: var(--poms-spacing-1);
+}
+
+.poms-mb-2 {
+    margin-bottom: var(--poms-spacing-2);
+}
+
+.poms-mb-3 {
+    margin-bottom: var(--poms-spacing-3);
+}
+
+.poms-mb-4 {
+    margin-bottom: var(--poms-spacing-4);
+}
+
+.poms-mb-6 {
+    margin-bottom: var(--poms-spacing-6);
+}
+
+.poms-p-0 {
+    padding: 0;
+}
+
+.poms-p-2 {
+    padding: var(--poms-spacing-2);
+}
+
+.poms-p-3 {
+    padding: var(--poms-spacing-3);
+}
+
+.poms-p-4 {
+    padding: var(--poms-spacing-4);
+}
+
+.poms-p-6 {
+    padding: var(--poms-spacing-6);
+}
+
+/* --------------------------------------------
+   Typography
+   -------------------------------------------- */
+
+.poms-text-primary {
+    color: var(--poms-color-text);
+}
+
+.poms-text-secondary {
+    color: var(--poms-color-text-secondary);
+}
+
+.poms-text-muted {
+    color: var(--poms-color-text-muted);
+}
+
+.poms-text-success {
+    color: var(--poms-color-success);
+}
+
+.poms-text-warning {
+    color: var(--poms-color-warning);
+}
+
+.poms-text-danger {
+    color: var(--poms-color-danger);
+}
+
+.poms-text-info {
+    color: var(--poms-color-info);
+}
+
+.poms-text-xs {
+    font-size: 0.75rem;
+}
+
+.poms-text-sm {
+    font-size: 0.875rem;
+}
+
+.poms-text-base {
+    font-size: 1rem;
+}
+
+.poms-text-lg {
+    font-size: 1.125rem;
+}
+
+.poms-text-xl {
+    font-size: 1.25rem;
+}
+
+.poms-font-normal {
+    font-weight: 400;
+}
+
+.poms-font-medium {
+    font-weight: 500;
+}
+
+.poms-font-semibold {
+    font-weight: 600;
+}
+
+.poms-font-bold {
+    font-weight: 700;
+}
+
+.poms-text-left {
+    text-align: left;
+}
+
+.poms-text-center {
+    text-align: center;
+}
+
+.poms-text-right {
+    text-align: right;
+}
+
+.poms-text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.poms-text-wrap {
+    overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------
+   Surfaces and Borders
+   -------------------------------------------- */
+
+.poms-bg-surface {
+    background-color: var(--poms-color-surface);
+}
+
+.poms-bg-background {
+    background-color: var(--poms-color-background);
+}
+
+.poms-border {
+    border: 1px solid var(--poms-color-border);
+}
+
+.poms-border-top {
+    border-top: 1px solid var(--poms-color-border);
+}
+
+.poms-border-bottom {
+    border-bottom: 1px solid var(--poms-color-border);
+}
+
+.poms-radius-sm {
+    border-radius: var(--poms-radius-sm);
+}
+
+.poms-radius-md {
+    border-radius: var(--poms-radius-md);
+}
+
+.poms-radius-lg {
+    border-radius: var(--poms-radius-lg);
+}
+
+.poms-shadow-sm {
+    box-shadow: var(--poms-shadow-sm);
+}
+
+.poms-shadow-md {
+    box-shadow: var(--poms-shadow-md);
+}
+
+/* --------------------------------------------
+   Sizing
+   -------------------------------------------- */
+
+.poms-w-full {
+    width: 100%;
+}
+
+.poms-h-full {
+    height: 100%;
+}
+
+.poms-min-w-0 {
+    min-width: 0;
+}
+
+.poms-min-h-0 {
+    min-height: 0;
+}
+
+/* --------------------------------------------
+   Positioning
+   -------------------------------------------- */
+
+.poms-relative {
+    position: relative;
+}
+
+.poms-absolute {
+    position: absolute;
+}
+
+.poms-sticky {
+    position: sticky;
+}
+
+.poms-overflow-hidden {
+    overflow: hidden;
+}
+
+.poms-overflow-auto {
+    overflow: auto;
+}
+
+/* --------------------------------------------
+   Visibility
+   -------------------------------------------- */
+
+.poms-hidden {
+    display: none !important;
+}
+
+.poms-visible {
+    visibility: visible;
+}
+
+.poms-invisible {
+    visibility: hidden;
+}
+
+/* --------------------------------------------
+   Accessibility
+   -------------------------------------------- */
+
+.poms-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --------------------------------------------
+   Responsive Utilities
+   -------------------------------------------- */
+
+@media (max-width: 1100px) {
+    .poms-lg-hidden {
+        display: none !important;
+    }
+
+    .poms-lg-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .poms-md-hidden {
+        display: none !important;
+    }
+
+    .poms-md-block {
+        display: block !important;
+    }
+
+    .poms-md-flex-column {
+        flex-direction: column;
+    }
+
+    .poms-md-grid-1 {
+        grid-template-columns: 1fr;
+    }
+
+    .poms-md-w-full {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .poms-sm-hidden {
+        display: none !important;
+    }
+
+    .poms-sm-grid-1 {
+        grid-template-columns: 1fr;
+    }
+
+    .poms-sm-flex-column {
+        flex-direction: column;
+    }
+}

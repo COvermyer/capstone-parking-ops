@@ -1,0 +1,40 @@
+.poms-app-layout {
+    min-height: 100vh;
+    background: #f3f5f8;
+}
+
+.poms-app-layout__main {
+    min-height: 100vh;
+    margin-left: 260px;
+    transition: margin-left 200ms ease;
+}
+
+.poms-app-layout--collapsed .poms-app-layout__main {
+    margin-left: 76px;
+}
+
+.poms-app-layout__content {
+    width: 100%;
+    max-width: 1800px;
+    min-height: calc(100vh - 72px);
+    margin: 0 auto;
+    padding: 28px;
+}
+
+@media (max-width: 767px) {
+    .poms-app-layout__main,
+    .poms-app-layout--collapsed .poms-app-layout__main {
+        margin-left: 0;
+    }
+
+    .poms-app-layout__content {
+        min-height: calc(100vh - 64px);
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-app-layout__main {
+        transition: none;
+    }
+}

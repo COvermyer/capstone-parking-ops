@@ -4,7 +4,7 @@ import LoginPage from '../pages/LoginPage';
 import Default from "../pages/Default";
 import ProtectedRoute from "../components/ProtectedRoute";
 import Unauthorized from "../pages/Unauthorized";
-import Test from "../pages/Test";
+import { ComponentTest, LayoutTest, PageLayoutTest } from "../pages";
 import '../styles/global.css';
 
 const App = () => {
@@ -16,8 +16,16 @@ const App = () => {
 					element={<Default />}
 				/>
 				<Route 
-					path="/test"
-					element={<Test />}
+					path="/test/layout"
+					element={<LayoutTest />}
+				/>
+				<Route 
+					path="/test/page-layout"
+					element={<PageLayoutTest />}
+				/>
+				<Route 
+					path="/test/components"
+					element={<ComponentTest />}
 				/>
 				<Route 
 					path='/login'

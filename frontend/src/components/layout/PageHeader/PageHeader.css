@@ -1,0 +1,108 @@
+/* ============================================
+   POMS - Page Header
+   ============================================ */
+
+.poms-page-header {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--poms-spacing-4);
+}
+
+/* --------------------------------------------
+   Breadcrumbs
+   -------------------------------------------- */
+
+.poms-page-header__breadcrumbs {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.875rem;
+}
+
+/* --------------------------------------------
+   Header Content
+   -------------------------------------------- */
+
+.poms-page-header__content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--poms-spacing-6);
+}
+
+.poms-page-header__heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--poms-spacing-2);
+}
+
+.poms-page-header__eyebrow {
+    color: var(--poms-color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.poms-page-header__title {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.poms-page-header__description {
+    margin: 0;
+    max-width: 760px;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------
+   Actions
+   -------------------------------------------- */
+
+.poms-page-header__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--poms-spacing-2);
+}
+
+/* --------------------------------------------
+   Responsive
+   -------------------------------------------- */
+
+@media (max-width: 767px) {
+    .poms-page-header__content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--poms-spacing-4);
+    }
+
+    .poms-page-header__title {
+        font-size: 1.5rem;
+    }
+
+    .poms-page-header__actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .poms-page-header__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .poms-page-header__actions > * {
+        width: 100%;
+    }
+}

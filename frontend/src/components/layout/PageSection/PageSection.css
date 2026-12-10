@@ -1,0 +1,101 @@
+/* ============================================
+   POMS - Page Section
+   ============================================ */
+
+.poms-page-section {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--poms-spacing-4);
+}
+
+/* --------------------------------------------
+   Section Header
+   -------------------------------------------- */
+
+.poms-page-section__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--poms-spacing-4);
+}
+
+.poms-page-section__heading {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--poms-spacing-1);
+}
+
+.poms-page-section__title {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.poms-page-section__description {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------
+   Section Actions
+   -------------------------------------------- */
+
+.poms-page-section__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--poms-spacing-2);
+}
+
+/* --------------------------------------------
+   Section Content
+   -------------------------------------------- */
+
+.poms-page-section__content {
+    width: 100%;
+    min-width: 0;
+}
+
+/* --------------------------------------------
+   Divider
+   -------------------------------------------- */
+
+.poms-page-section--divider {
+    padding-bottom: var(--poms-spacing-6);
+    border-bottom: 1px solid var(--poms-color-border);
+}
+
+/* --------------------------------------------
+   Responsive
+   -------------------------------------------- */
+
+@media (max-width: 767px) {
+    .poms-page-section__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .poms-page-section__actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .poms-page-section__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .poms-page-section__actions > * {
+        width: 100%;
+    }
+}

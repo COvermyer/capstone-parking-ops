@@ -1,0 +1,137 @@
+.poms-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 72px;
+    padding: 12px 28px;
+    border-bottom: 1px solid #dce2e9;
+    background: #ffffff;
+}
+
+.poms-topbar__left,
+.poms-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.poms-topbar__menu-button {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dce2e9;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #172b4d;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.poms-topbar__menu-button:hover {
+    background: #f3f5f8;
+}
+
+.poms-topbar__heading {
+    min-width: 0;
+}
+
+.poms-topbar__breadcrumbs {
+    margin-bottom: 3px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.poms-topbar__title {
+    margin: 0;
+    color: #172b4d;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.poms-topbar__subtitle {
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.poms-topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.poms-topbar__account {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-left: 16px;
+    border-left: 1px solid #dce2e9;
+}
+
+.poms-topbar__account-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: right;
+}
+
+.poms-topbar__user-name {
+    color: #172b4d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.poms-topbar__user-role {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.poms-topbar__logout {
+    padding: 7px 10px;
+    border: 1px solid #dce2e9;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #172b4d;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.poms-topbar__logout:hover {
+    background: #f3f5f8;
+}
+
+@media (max-width: 767px) {
+    .poms-topbar {
+        min-height: 64px;
+        padding: 10px 14px;
+    }
+
+    .poms-topbar__title {
+        font-size: 16px;
+    }
+
+    .poms-topbar__subtitle,
+    .poms-topbar__account-details,
+    .poms-topbar__logout {
+        display: none;
+    }
+
+    .poms-topbar__account {
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .poms-topbar__right {
+        gap: 8px;
+    }
+}
