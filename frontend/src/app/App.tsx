@@ -20,6 +20,8 @@ import {
 
 import CreateUserPage from '../pages/CreateUserPage/CreateUserPage';
 
+import UserSummaryPage from "../pages/UserSummaryPage";
+
 import '../styles/global.css';
 
 const App = () => (
@@ -33,7 +35,7 @@ const App = () => (
                 {/* Authenticated application */}
                 <Route element={<AppLayout />}>
                     <Route element={<ProtectedRoute />}>
-                        <Route path="/" element={<Default />} />
+                        <Route path="/" element={<UserSummaryPage />} />
 
                         <Route
                             path="/test/layout"

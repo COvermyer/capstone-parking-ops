@@ -5,9 +5,16 @@
  * Created: 2026-12-26
  */
 
-import { Vehicle, VehicleResponse, UpdateVehicleRequest, CreateVehicleRequest } from "./vehicle.model";
+import {
+    Vehicle,
+    VehicleResponse,
+    UpdateVehicleRequest,
+    CreateVehicleRequest
+} from "./vehicle.model";
+
 import * as vehicleMapper from "./vehicle.mapper";
 import * as vehicleDAO from "./vehicle.dao";
+
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 
@@ -34,16 +41,14 @@ export const createVehicle = async (
 //              READ
 // =============================
 
+// Retrieve all vehicles.
 export const getAllVehicles = async (): Promise<VehicleResponse[]> => {
     const vehicles: Vehicle[] = await vehicleDAO.getAllVehicles();
-
-    if (vehicles.length === 0) {
-        throw new AppError("No vehicles found", HTTP_STATUS.NOT_FOUND);
-    }
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
+// Retrieve a vehicle by ID.
 export const getVehicleById = async (
     vehicle_id: number
 ): Promise<VehicleResponse> => {
@@ -60,50 +65,32 @@ export const getVehicleById = async (
     return vehicleMapper.toVehicleResponse(vehicle);
 };
 
+// Retrieve vehicles belonging to a specific user.
 export const getVehiclesByUserId = async (
     user_id: number
 ): Promise<VehicleResponse[]> => {
     const vehicles: Vehicle[] =
         await vehicleDAO.getVehiclesByUserId(user_id);
 
-    if (vehicles.length === 0) {
-        throw new AppError(
-            `No vehicles found for user with ID ${user_id}`,
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
-
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
+// Retrieve vehicles by license plate.
 export const getVehiclesByPlate = async (
     plate_number: string
 ): Promise<VehicleResponse[]> => {
     const vehicles: Vehicle[] =
         await vehicleDAO.getVehiclesByPlate(plate_number);
 
-    if (vehicles.length === 0) {
-        throw new AppError(
-            `No vehicles found with plate number ${plate_number}`,
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
-
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
+// Retrieve vehicles by VIN.
 export const getVehiclesByVin = async (
     vin: string
 ): Promise<VehicleResponse[]> => {
     const vehicles: Vehicle[] =
         await vehicleDAO.getVehiclesByVin(vin);
-
-    if (vehicles.length === 0) {
-        throw new AppError(
-            `No vehicles found with VIN ${vin}`,
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };

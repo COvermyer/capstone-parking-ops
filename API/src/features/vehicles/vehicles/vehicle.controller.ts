@@ -6,11 +6,12 @@
  */
 
 import { RequestHandler } from "express";
-import { asyncHandler } from '../../../middleware/async-handler.middleware';
+import { asyncHandler } from "../../../middleware/async-handler.middleware";
 import * as vehicleService from "./vehicle.service";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 import { Vehicle, UpdateVehicleRequest } from "./vehicle.model";
+import { AuthenticatedRequest } from "../../auth/authenticated-request";
 
 // =============================
 //              CREATE
@@ -34,6 +35,7 @@ export const createVehicle: RequestHandler = asyncHandler(
 //              READ
 // =============================
 
+// Retrieve all vehicles.
 export const getAllVehicles: RequestHandler = asyncHandler(
     async (_req, res) => {
         const vehicles = await vehicleService.getAllVehicles();
@@ -45,6 +47,7 @@ export const getAllVehicles: RequestHandler = asyncHandler(
     }
 );
 
+// Retrieve a vehicle by ID.
 export const getVehicleById: RequestHandler = asyncHandler(
     async (req, res) => {
         const vehicle_id = Number(req.params.vehicle_id);
@@ -65,6 +68,22 @@ export const getVehicleById: RequestHandler = asyncHandler(
     }
 );
 
+// Retrieve vehicles belonging to the authenticated user.
+export const getMyVehicles: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const authenticatedRequest = req as AuthenticatedRequest;
+        const user_id = authenticatedRequest.user!.user_id;
+
+        const vehicles = await vehicleService.getVehiclesByUserId(user_id);
+
+        return res.json({
+            success: true,
+            vehicles
+        });
+    }
+);
+
+// Retrieve vehicles by user ID.
 export const getVehiclesByUserId: RequestHandler = asyncHandler(
     async (req, res) => {
         const user_id = Number(req.params.user_id);
@@ -85,6 +104,7 @@ export const getVehiclesByUserId: RequestHandler = asyncHandler(
     }
 );
 
+// Retrieve vehicles by license plate.
 export const getVehiclesByPlate: RequestHandler = asyncHandler(
     async (req, res) => {
         const plate_number = (req.params.plate_number as string)?.trim();
@@ -107,6 +127,7 @@ export const getVehiclesByPlate: RequestHandler = asyncHandler(
     }
 );
 
+// Retrieve vehicles by VIN.
 export const getVehiclesByVin: RequestHandler = asyncHandler(
     async (req, res) => {
         const vin = (req.params.vin as string)?.trim();
