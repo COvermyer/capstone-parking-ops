@@ -18,6 +18,11 @@ export interface Vehicle {
     created?: string;
 };
 
+export type CreateVehicleRequest = Omit<
+    Vehicle,
+    "vehicle_id" | "created"
+>;
+
 /**
  * Defines the contract for an UpdateVehicleRequest, allowing field exclusion for partial/PATCH updates
  */

@@ -19,6 +19,8 @@ import logger from './middleware/logger.middleware';
 // import { AuthenticatedRequest } from './types/authenticated-request';
 import lookupService from './services/lookup.service';
 import userRoutes from './features/users/users/user.routes';
+import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
+import citationRoutes from './features/citations/citations/citation.router';
 // import userRoleCodeRoutes from './features/user-role-codes/user-role-codes.routes';
 // import stateCodeRoutes from './features/state-codes/state-code.routes';
 // import appealStatusCodeRoutes from './features/appeal-status-codes/appeal-status-code.routes';
@@ -47,10 +49,10 @@ app.use(apiRateLimiter); // Limit api requests to 100 per minute per user
 
 // Add routers
 app.use('/api', userRoutes);
-// app.use('/api', userRoleCodeRoutes);
-// app.use('/api', stateCodeRoutes);
-// app.use('/api', appealStatusCodeRoutes);
-// app.use('/api', colorCodeRoutes);
+app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/citations', citationRoutes);
+
+// Authentication
 app.use('/auth', authRoutes);
 
 // health check endpoint

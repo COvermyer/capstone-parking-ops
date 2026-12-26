@@ -1,14 +1,14 @@
 import { OkPacket, PoolConnection } from 'mysql';
 import { executeWithExecutor, getExecutor } from '../../../services/mysql.connector';
-import { Vehicle, UpdateVehicleRequest } from './vehicle.model';
+import { Vehicle, UpdateVehicleRequest, CreateVehicleRequest } from './vehicle.model';
 import { buildUpdateVehicleQuery, vehicleQueries } from './vehicle.queries';
 
 // =============================
 //              CREATE
 // =============================
-export const createVehicle = async (vehicle: Vehicle, connection?: PoolConnection) => {
+export const createVehicle = async (vehicle: CreateVehicleRequest, connection?: PoolConnection) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor(executor, vehicleQueries.createVehicle, [vehicle.user_id, vehicle.color_id, vehicle.year, vehicle.make_id, vehicle.state_id, vehicle.plate_number, vehicle.vin]);
+    return executeWithExecutor<OkPacket>(executor, vehicleQueries.createVehicle, [vehicle.user_id, vehicle.color_id, vehicle.year, vehicle.make_id, vehicle.state_id, vehicle.plate_number, vehicle.vin]);
 }
 
 // =============================

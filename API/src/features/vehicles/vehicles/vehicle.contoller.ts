@@ -1,0 +1,181 @@
+
+/**
+ * Author: Caleb Overmyer
+ * Filename: vehicle.controller.ts
+ * Created: 2026-12-26
+ */
+
+import { RequestHandler } from "express";
+import { asyncHandler } from '../../../middleware/async-handler.middleware';
+import * as vehicleService from "./vehicle.service";
+import { HTTP_STATUS } from "../../../common/errors/error-codes";
+import { AppError } from "../../../common/errors/app.error";
+import { Vehicle, UpdateVehicleRequest } from "./vehicle.model";
+
+// =============================
+//              CREATE
+// =============================
+
+export const createVehicle: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const vehicle: Vehicle = req.body;
+
+        const createdVehicle = await vehicleService.createVehicle(vehicle);
+
+        return res.status(HTTP_STATUS.CREATED).json({
+            success: true,
+            message: "Vehicle created successfully",
+            vehicle: createdVehicle
+        });
+    }
+);
+
+// =============================
+//              READ
+// =============================
+
+export const getAllVehicles: RequestHandler = asyncHandler(
+    async (_req, res) => {
+        const vehicles = await vehicleService.getAllVehicles();
+
+        return res.json({
+            success: true,
+            vehicles
+        });
+    }
+);
+
+export const getVehicleById: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const vehicle_id = Number(req.params.vehicle_id);
+
+        if (Number.isNaN(vehicle_id) || vehicle_id <= 0) {
+            throw new AppError(
+                "Invalid vehicle ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const vehicle = await vehicleService.getVehicleById(vehicle_id);
+
+        return res.json({
+            success: true,
+            vehicle
+        });
+    }
+);
+
+export const getVehiclesByUserId: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const user_id = Number(req.params.user_id);
+
+        if (Number.isNaN(user_id) || user_id <= 0) {
+            throw new AppError(
+                "Invalid user ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const vehicles = await vehicleService.getVehiclesByUserId(user_id);
+
+        return res.json({
+            success: true,
+            vehicles
+        });
+    }
+);
+
+export const getVehiclesByPlate: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const plate_number = (req.params.plate_number as string)?.trim();
+
+        if (!plate_number) {
+            throw new AppError(
+                "A plate number must be provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const vehicles = await vehicleService.getVehiclesByPlate(
+            plate_number
+        );
+
+        return res.json({
+            success: true,
+            vehicles
+        });
+    }
+);
+
+export const getVehiclesByVin: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const vin = (req.params.vin as string)?.trim();
+
+        if (!vin) {
+            throw new AppError(
+                "A VIN must be provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const vehicles = await vehicleService.getVehiclesByVin(vin);
+
+        return res.json({
+            success: true,
+            vehicles
+        });
+    }
+);
+
+// =============================
+//              UPDATE
+// =============================
+
+export const updateVehicle: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const vehicle_id = Number(req.params.vehicle_id);
+
+        if (Number.isNaN(vehicle_id) || vehicle_id <= 0) {
+            throw new AppError(
+                "Invalid vehicle ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const updateRequest: UpdateVehicleRequest = {
+            ...req.body,
+            vehicle_id
+        };
+
+        const updatedVehicle = await vehicleService.updateVehicle(
+            updateRequest
+        );
+
+        return res.json({
+            success: true,
+            message: "Vehicle updated successfully",
+            vehicle: updatedVehicle
+        });
+    }
+);
+
+// =============================
+//              DELETE
+// =============================
+
+export const deleteVehicle: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const vehicle_id = Number(req.params.vehicle_id);
+
+        if (Number.isNaN(vehicle_id) || vehicle_id <= 0) {
+            throw new AppError(
+                "Invalid vehicle ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        await vehicleService.deleteVehicle(vehicle_id);
+
+        return res.status(HTTP_STATUS.NO_CONTENT).send();
+    }
+);

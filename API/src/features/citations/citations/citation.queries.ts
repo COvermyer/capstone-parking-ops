@@ -9,7 +9,19 @@ import { UpdateCitationRequest } from "./citation.model";
 
 export const citationQueries = {
     // Create
-    createCitation: `INSERT INTO citations (barcode, citation_status_code, user_id, appeal_id, appeal_status_code, location_id) VALUES (?, ?, ?, ?, ?, ?);`,
+    createCitation: `
+        INSERT INTO citations
+        (
+            barcode,
+            citation_status_code,
+            vehicle_id,
+            user_id,
+            appeal_id,
+            appeal_status_code,
+            location_id
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?);
+    `,
 
     // Read
     getAllCitations: `SELECT * FROM citations;`,
@@ -63,6 +75,12 @@ export const buildUpdateCitationQuery = (
     if (request.location_id !== undefined) {
         setClauses.push('location_id = ?');
         values.push(request.location_id);
+    }
+
+    // vehicle_id?: number;
+    if (request.vehicle_id !== undefined) {
+        setClauses.push('vehicle_id = ?');
+        values.push(request.vehicle_id);
     }
 
     // citation id
