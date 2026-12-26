@@ -1,37 +1,57 @@
+
+/* ============================================
+   POMS - Application Layout
+   ============================================ */
+
 .poms-app-layout {
+    display: flex;
+    width: 100%;
     min-height: 100vh;
-    background: #f3f5f8;
+    background: var(--poms-color-background);
 }
 
+/* Main Application Area */
 .poms-app-layout__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+
+    min-width: 0;
     min-height: 100vh;
+
     margin-left: 260px;
+
     transition: margin-left 200ms ease;
 }
 
+/* Collapsed Sidebar */
 .poms-app-layout--collapsed .poms-app-layout__main {
     margin-left: 76px;
 }
 
+/* Page Content */
 .poms-app-layout__content {
+    flex: 1;
     width: 100%;
-    max-width: 1800px;
-    min-height: calc(100vh - 72px);
-    margin: 0 auto;
-    padding: 28px;
+    min-width: 0;
+
+    background: var(--poms-color-background);
 }
+
+/* ============================================
+   Responsive Layout
+   ============================================ */
 
 @media (max-width: 767px) {
     .poms-app-layout__main,
     .poms-app-layout--collapsed .poms-app-layout__main {
         margin-left: 0;
     }
-
-    .poms-app-layout__content {
-        min-height: calc(100vh - 64px);
-        padding: 16px;
-    }
 }
+
+/* ============================================
+   Accessibility
+   ============================================ */
 
 @media (prefers-reduced-motion: reduce) {
     .poms-app-layout__main {

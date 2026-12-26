@@ -1,13 +1,24 @@
 import api from './api';
 
-const getUsers = async () => {
-    const response = await api.get('/api/users');
+import { CreateUserRequest } from '../models/create-user-request.model';
+import { CreateUserResponse } from '../models/create-user-response.model';
+import { User } from '../models/user.model';
 
-    return response;
+const register = async (
+    request: CreateUserRequest
+): Promise<CreateUserResponse> => {
+    const response = await api.post<CreateUserResponse>('/api/users', request);
+    return response.data;
+};
+
+const getCurrentUser = async (): Promise<User> => {
+    const response = await api.get<User>('/api/users/me');
+    return response.data;
 };
 
 const userService = {
-    getUsers
-}
+    register,
+    getCurrentUser,
+};
 
 export default userService;

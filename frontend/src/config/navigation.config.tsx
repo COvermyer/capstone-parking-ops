@@ -1,0 +1,46 @@
+// Import your existing navigation types.
+import { Icon } from '../components/common';
+import { NavigationGroup } from '../components/layout/Sidebar/Sidebar.types';
+
+export const APP_NAVIGATION: NavigationGroup[] = [
+    {
+        label: 'Overview',
+        items: [
+            {
+                label: 'Dashboard',
+                path: '/dashboard',
+                icon: <Icon name="dashboard" />,
+            },
+        ],
+    },
+    {
+        label: 'Administration',
+        items: [
+            {
+                label: 'Users',
+                path: '/users',
+                icon: <Icon name="users" />,
+            },
+        ],
+    },
+    {
+        label: 'Parking Management',
+        items: [
+            {
+                label: 'Parking Lots',
+                path: '/parking-lots',
+                icon: <Icon name="parking" />,
+            },
+        ],
+    },
+    {
+        label: 'Tests',
+        items: [
+            {
+                label: 'Test Items',
+                path: '/test/components',
+                icon: <Icon name="settings" />,
+            },
+        ],
+    }
+];

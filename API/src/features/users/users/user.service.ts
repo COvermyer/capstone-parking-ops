@@ -113,77 +113,147 @@ export const getUserByUsername = async (username: string): Promise<User> => {
 }
 
 /**
- * Creates a User with a CreateUserRequest object. This transactional method handles User creation, Role assignments, and user credential creation
- * @param user Creates a user
- * @returns 
+ * Creates a user, their credentials, and their default role assignment.
+ *
+ * If a connection is supplied, the operation participates in the
+ * existing transaction. Otherwise, a new transaction is created.
  */
 export const createUser = async (
     request: CreateUserRequest,
     connection?: PoolConnection
-) : Promise<OkPacket> => {
-    // if a connection is provided as part of an existing transaction, use it; otherwise, create a new transaction
+): Promise<OkPacket> => {
+
+    // console.log('[user.service][createUser] Starting user creation');
+
+    // An existing transaction owns this connection.
     if (connection) {
+        // console.log('[user.service][createUser] Using existing transaction');
+
         return createUserInternal(request, connection);
     }
 
-    return transaction(async (connection) => {
-        return createUserInternal(request, connection);
-    })
-}
+    // Otherwise, create and manage a new transaction.
+    // console.log('[user.service][createUser] Requesting new transaction');
+
+    try {
+        const result = await transaction(async (transactionConnection) => {
+
+            // console.log('[user.service][createUser] Transaction acquired');
+
+            return createUserInternal(
+                request,
+                transactionConnection
+            );
+        });
+
+        // console.log('[user.service][createUser] Transaction completed');
+
+        return result;
+
+    } catch (error) {
+        console.error(
+            '[user.service][createUser] Transaction failed:',
+            error instanceof Error ? error.message : error
+        );
+
+        throw error;
+    }
+};
+
 
 /**
- * Internal helper method to perform create operation for a user separately from transaction logic
- * 
- * Since this method requires a transaction, this allows it to be run as part of a previous transaction without
- * having to open its own transaction, basically telling the previous transaction to perform these operations as part of
- * the original transaction.
- * 
- * I hate transactional logic
- * 
- * @param request 
- * @param connection 
- * @returns 
+ * Performs user creation using an existing database connection.
+ *
+ * This method does not begin, commit, roll back, or release transactions.
+ * Transaction management belongs to the calling method.
  */
 const createUserInternal = async (
     request: CreateUserRequest,
     connection: PoolConnection
-) : Promise<OkPacket> => {
-    let user: User = {
-        user_id: -1, // Throwaway value
+): Promise<OkPacket> => {
+
+    const defaultRoles = ['USER'];
+
+    // Prepare user record.
+    const user: User = {
+        user_id: -1,
         company_id: request.company_id,
         first_name: request.first_name,
         last_name: request.last_name,
         email: request.email,
         phone_number: request.phone_number,
-        roles: [ 'USER' ], // DEFAULT ROLE
-    }
-    const userResult = await userDAO.createUser({
-        user_id: -1, // Throwaway value
-        company_id: request.company_id,
-        first_name: request.first_name,
-        last_name: request.last_name,
-        email: request.email,
-        phone_number: request.phone_number,
-        roles: [ 'USER' ], // DEFAULT ROLE
-        created: '' // Throwaway value
-    }, connection)
+        roles: defaultRoles,
+    };
+
+    // console.log('[user.service][createUserInternal] Creating user record');
+
+    // Create user.
+    const userResult = await userDAO.createUser(
+        {
+            ...user,
+            created: '',
+        },
+        connection
+    );
+
     const userId = userResult.insertId;
-    if (!userId) { // 500 response if user creation fails // FIXME: may have a better status code for this, but 500 is a safe fallback
-        throw new AppError("Failed to create user", HTTP_STATUS.INTERNAL_SERVER_ERROR);
+
+    if (!userId) {
+        throw new AppError(
+            'Failed to create user',
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
     }
-    // handle user-credentials
-    await userCredentialService.createUserCredential(userId, request.username, request.password, connection);
-    // handle role assignments
-    for (const role of user.roles) {
-        let roleId = lookupService.getRoleId(role);
+
+    // console.log(
+    //     `[user.service][createUserInternal] User record created: ${userId}`
+    // );
+
+    // Create credentials.
+    // console.log(
+    //     `[user.service][createUserInternal] Creating credentials for user: ${userId}`
+    // );
+
+    await userCredentialService.createUserCredential(
+        userId,
+        request.username,
+        request.password,
+        connection
+    );
+
+    // console.log(
+    //     '[user.service][createUserInternal] Credentials created'
+    // );
+
+    // Assign default roles.
+    for (const role of defaultRoles) {
+
+        // console.log(
+        //     `[user.service][createUserInternal] Resolving role: ${role}`
+        // );
+
+        const roleId = lookupService.getRoleId(role);
+
+        // console.log(
+        //     `[user.service][createUserInternal] Assigning role ${roleId} to user ${userId}`
+        // );
+
         await userRoleAssignmentService.createUserRoleAssignment(
             {
                 user_id: userId,
-                role_id: roleId
+                role_id: roleId,
             },
             connection
         );
+
+        // console.log(
+        //     `[user.service][createUserInternal] Role assigned: ${role}`
+        // );
     }
+
+    // console.log(
+    //     `[user.service][createUserInternal] User creation completed: ${userId}`
+    // );
 
     return userResult;
 };

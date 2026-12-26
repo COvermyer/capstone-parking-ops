@@ -1,0 +1,196 @@
+
+.poms-login {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    padding: 32px 20px;
+    overflow: hidden;
+    background: #f3f5f8;
+}
+
+.poms-login__background {
+    position: absolute;
+    top: -240px;
+    right: -180px;
+    width: 650px;
+    height: 650px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(37, 99, 166, 0.10) 0%,
+        rgba(37, 99, 166, 0.03) 45%,
+        transparent 70%
+    );
+    pointer-events: none;
+}
+
+.poms-login__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+}
+
+.poms-login__card {
+    width: 100%;
+    padding: 40px;
+    border: 1px solid #dce2e9;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow:
+        0 4px 6px rgba(23, 43, 77, 0.03),
+        0 12px 32px rgba(23, 43, 77, 0.06);
+}
+
+.poms-login__branding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 36px;
+    text-align: center;
+}
+
+.poms-login__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    background: #172b4d;
+    color: #ffffff;
+}
+
+.poms-login__brand-name {
+    margin: 0;
+    color: #172b4d;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.poms-login__brand-subtitle {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+.poms-login__heading {
+    margin-bottom: 28px;
+}
+
+.poms-login__heading h2 {
+    margin: 0 0 8px;
+    color: #172b4d;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.poms-login__heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.poms-login__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.poms-login__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #f0caca;
+    border-radius: 6px;
+    background: #fdf2f2;
+    color: #c03939;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.poms-login__error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.poms-login__footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e8edf2;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.poms-login__copyright {
+    margin-top: 24px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: center;
+}
+
+.poms-login__form > button {
+    width: 100%;
+}
+
+.poms-login__register {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 24px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.poms-login__register a {
+    color: #2563a6;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.poms-login__register a:hover {
+    color: #172b4d;
+    text-decoration: underline;
+}
+
+.poms-login__register a:focus-visible {
+    outline: 2px solid #2563a6;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+@media (max-width: 480px) {
+    .poms-login {
+        padding: 20px 16px;
+    }
+
+    .poms-login__card {
+        padding: 28px 22px;
+    }
+
+    .poms-login__branding {
+        margin-bottom: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-login * {
+        transition: none !important;
+    }
+}

@@ -1,0 +1,16 @@
+
+/* ============================================
+   POMS - Icon
+   ============================================ */
+
+.poms-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+/* Inherit parent text color by default */
+.poms-icon {
+    color: inherit;
+}

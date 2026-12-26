@@ -1,0 +1,225 @@
+.poms-register {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background: #F3F5F8;
+}
+
+.poms-register__card {
+    width: 100%;
+    max-width: 680px;
+    padding: 36px;
+    background: #FFFFFF;
+    border: 1px solid #DCE2E9;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(23, 43, 77, 0.06);
+}
+
+.poms-register__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.poms-register__logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: #FFFFFF;
+    background: #172B4D;
+    border-radius: 8px;
+}
+
+.poms-register__brand h1 {
+    margin: 0;
+    color: #172B4D;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.poms-register__brand span {
+    display: block;
+    margin-top: 3px;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.poms-register__heading {
+    margin-bottom: 28px;
+}
+
+.poms-register__heading h2 {
+    margin: 0 0 7px;
+    color: #172B4D;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.poms-register__heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.poms-register__form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.poms-register__section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.poms-register__section-heading {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #DCE2E9;
+}
+
+.poms-register__section-heading h3 {
+    margin: 0 0 5px;
+    color: #172B4D;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.poms-register__section-heading p {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.poms-register__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+
+.poms-register__credentials {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.poms-register__actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+}
+
+.poms-register__actions > button {
+    min-width: 180px;
+}
+
+.poms-register__login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 28px;
+    color: #64748B;
+    font-size: 13px;
+}
+
+.poms-register__login a {
+    color: #2563A6;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.poms-register__login a:hover {
+    color: #172B4D;
+    text-decoration: underline;
+}
+
+.poms-register__login a:focus-visible {
+    outline: 2px solid #2563A6;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.poms-register__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    color: #C03939;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.poms-register__error svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.poms-register__success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 480px;
+    padding: 48px 36px;
+    text-align: center;
+}
+
+.poms-register__success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+    color: #16804A;
+    background: #E8F5ED;
+    border-radius: 50%;
+}
+
+.poms-register__success h1 {
+    margin: 0 0 10px;
+    color: #172B4D;
+    font-size: 24px;
+}
+
+.poms-register__success p {
+    margin: 0 0 26px;
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.poms-register__success button {
+    min-width: 200px;
+}
+
+@media (max-width: 600px) {
+    .poms-register {
+        align-items: flex-start;
+        padding: 20px 12px;
+    }
+
+    .poms-register__card {
+        padding: 24px 20px;
+    }
+
+    .poms-register__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .poms-register__actions > button {
+        width: 100%;
+    }
+}

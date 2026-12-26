@@ -190,13 +190,37 @@ export const transaction = async <T>(
 /**
  * Executes a callback-based MySQL operation as a Promise
  */
+/**
+ * Acquires a connection from the MySQL connection pool.
+ */
 const acquireConnection = (): Promise<PoolConnection> => {
     return new Promise((resolve, reject) => {
-        pool!.getConnection((error, connection) => {
+
+        if (!pool) {
+            reject(new Error('MySQL connection pool has not been initialized'));
+            return;
+        }
+
+        // console.log('[mysql.connector][acquireConnection] Requesting connection');
+
+        pool.getConnection((error, connection) => {
+
             if (error) {
+                console.error(
+                    '[mysql.connector][acquireConnection] Failed:',
+                    error
+                );
+
                 reject(error);
                 return;
             }
+
+            if (!connection) {
+                reject(new Error('MySQL returned an empty connection'));
+                return;
+            }
+
+            resolve(connection);
         });
     });
 };

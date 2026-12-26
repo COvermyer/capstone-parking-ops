@@ -1,0 +1,190 @@
+
+/* ============================================
+   POMS - User Form
+   ============================================ */
+
+.poms-user-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+}
+
+/* ============================================
+   Sections
+   ============================================ */
+
+.poms-user-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--poms-spacing-4);
+
+    padding: 24px 0;
+
+    border-bottom: 1px solid var(--poms-color-border);
+}
+
+.poms-user-form__section:first-child {
+    padding-top: 0;
+}
+
+.poms-user-form__section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.poms-user-form__section-title {
+    margin: 0;
+
+    color: var(--poms-color-text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.poms-user-form__section-description {
+    margin: 0;
+
+    color: var(--poms-color-text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ============================================
+   Field Layout
+   ============================================ */
+
+.poms-user-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+    width: 100%;
+}
+
+.poms-user-form__grid > * {
+    min-width: 0;
+}
+
+.poms-user-form__field--full {
+    grid-column: 1 / -1;
+}
+
+/* ============================================
+   Roles
+   ============================================ */
+
+.poms-user-form__section--roles {
+    padding-bottom: 24px;
+}
+
+.poms-user-form__roles-field {
+    width: 100%;
+    max-width: 560px;
+}
+
+/* ============================================
+   Form Actions
+   ============================================ */
+
+.poms-user-form__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    padding-top: 20px;
+}
+
+.poms-user-form__cancel-button,
+.poms-user-form__submit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 110px;
+    min-height: 38px;
+    padding: 0 16px;
+
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        opacity 150ms ease;
+}
+
+.poms-user-form__cancel-button {
+    color: var(--poms-color-text);
+    background: var(--poms-color-surface);
+    border: 1px solid var(--poms-color-border);
+}
+
+.poms-user-form__cancel-button:hover:not(:disabled) {
+    background: var(--poms-color-background);
+    border-color: var(--poms-color-text-muted);
+}
+
+.poms-user-form__submit-button {
+    color: #FFFFFF;
+    background: var(--poms-color-primary);
+    border: 1px solid var(--poms-color-primary);
+}
+
+.poms-user-form__submit-button:hover:not(:disabled) {
+    background: var(--poms-color-primary-hover);
+    border-color: var(--poms-color-primary-hover);
+}
+
+.poms-user-form__cancel-button:disabled,
+.poms-user-form__submit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+
+@media (max-width: 767px) {
+    .poms-user-form__section {
+        padding: 20px 0;
+    }
+
+    .poms-user-form__grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .poms-user-form__field--full {
+        grid-column: auto;
+    }
+
+    .poms-user-form__roles-field {
+        max-width: none;
+    }
+
+    .poms-user-form__actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .poms-user-form__cancel-button,
+    .poms-user-form__submit-button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-user-form__cancel-button,
+    .poms-user-form__submit-button {
+        transition: none;
+    }
+}

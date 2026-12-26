@@ -1,0 +1,89 @@
+
+.poms-create-user-page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 24px;
+}
+
+.poms-create-user-page__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    width: 100%;
+    align-items: start;
+}
+
+.poms-create-user-page__main {
+    min-width: 0;
+    width: 100%;
+    max-width: 900px;
+}
+
+.poms-create-user-page__card {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 28px;
+    background: var(--poms-color-surface);
+    border: 1px solid var(--poms-color-border);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.poms-create-user-page__aside {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    min-width: 0;
+}
+
+.poms-create-user-page__info-card {
+    padding: 20px;
+    background: var(--poms-color-surface);
+    border: 1px solid var(--poms-color-border);
+    border-radius: 8px;
+}
+
+.poms-create-user-page__info-title {
+    margin: 0 0 8px;
+    color: var(--poms-color-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.poms-create-user-page__info-text {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Larger desktop screens */
+@media (min-width: 1400px) {
+    .poms-create-user-page__content {
+        grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .poms-create-user-page__aside {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+/* Tablets and smaller screens */
+@media (max-width: 767px) {
+    .poms-create-user-page {
+        gap: 16px;
+    }
+
+    .poms-create-user-page__card {
+        padding: 18px;
+    }
+
+    .poms-create-user-page__aside {
+        grid-template-columns: 1fr;
+    }
+}
+

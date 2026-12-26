@@ -17,8 +17,14 @@ import { HTTP_STATUS } from '../../../common/errors/error-codes';
  * POST /users
  */
 export const createUser: RequestHandler = asyncHandler(async (req, res) => {
+
+    console.log('[REGISTER] Request received');
+    console.log('[REGISTER] Request body:', {
+        ...req.body,
+        password: '[REDACTED]',
+    });
     const okPacket = await userService.createUser(req.body);
-    // console.log(`[user.controller][createUser][Success] User created successfully: ${okPacket.insertId}`);
+    console.log(`[user.controller][createUser][Success] User created successfully: ${okPacket.insertId}`);
     return res.status(HTTP_STATUS.CREATED).json({ 
         success: true, 
         message: 'User created successfully', 

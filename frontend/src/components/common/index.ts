@@ -133,3 +133,7 @@ export type {
     DateRangeValue,
 } from './DateRangePicker/DateRangePicker.types';
 
+// Icon
+export { default as Icon } from './Icon';
+export type { IconProps, IconName, IconSize } from './Icon';
+
