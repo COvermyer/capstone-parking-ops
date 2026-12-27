@@ -86,3 +86,16 @@ export const getPermitAssignmentById: RequestHandler = asyncHandler(
         });
     }
 );
+
+export const getMyPermitAssignments: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const assignments = await permitAssignmentService.getMyPermitAssignments(
+            req.user
+        );
+
+        res.status(HTTP_STATUS.OK).json({
+            success: true,
+            permit_assignments: assignments
+        });
+    }
+);

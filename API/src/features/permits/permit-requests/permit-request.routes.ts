@@ -32,6 +32,12 @@ router.get(
     permitRequestController.getAllPermitRequests
 );
 
+router.get(
+    "/me",
+    requireAuthentication,
+    permitRequestController.getMyPermitRequests
+);
+
 // Approve a pending permit request (ADMIN / SYSADMIN only)
 router.patch(
     "/:request_id/approve",

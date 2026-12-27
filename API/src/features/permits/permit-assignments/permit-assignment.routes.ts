@@ -25,6 +25,12 @@ router.get(
     permitAssignmentController.getAllPermitAssignments
 );
 
+router.get(
+    "/me",
+    requireAuthentication,
+    permitAssignmentController.getMyPermitAssignments
+);
+
 // Get a permit assignment by ID (ADMIN / SYSADMIN only)
 router.get(
     "/:permit_id",

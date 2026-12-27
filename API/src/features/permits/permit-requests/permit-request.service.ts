@@ -30,6 +30,7 @@ import { transaction } from "../../../services/mysql.connector";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
+import { AuthenticatedRequest } from "../../auth/authenticated-request";
 
 // =============================
 //          INTERNAL HELPERS
@@ -259,6 +260,21 @@ export const getPermitRequestsByUserId = async (
     }
 
     return permitRequestDAO.getPermitRequestsByUserId(userId);
+};
+
+export const getMyPermitRequests = async (
+    actor: AuthenticatedRequest["user"]
+): Promise<PermitRequest[]> => {
+    if (!actor?.user_id) {
+        throw new AppError(
+            "Authentication required.",
+            HTTP_STATUS.UNAUTHORIZED
+        );
+    }
+
+    return await permitRequestDAO.getPermitRequestsByUserId(
+        actor.user_id
+    );
 };
 
 // =============================

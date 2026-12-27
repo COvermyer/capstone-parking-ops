@@ -4,72 +4,120 @@
  * Created: 07/06/2026
  * Last Updated: 07/13/2026
  */
-// external package imports
+// =============================
+//       EXTERNAL IMPORTS
+// =============================
+
 import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
-import "dotenv/config";
+// Load environment variables early since some imports depend on them, apparently. idk why but this fixes the problem.
+dotenv.config({ quiet: true });
+
 import cors from 'cors';
 import helmet from 'helmet';
 import https from 'https';
 import fs from 'fs';
 import path from 'path';
 
-// internal imports
+// =============================
+//       INTERNAL IMPORTS
+// =============================
+
+// Middleware
 import logger from './middleware/logger.middleware';
-// import { AuthenticatedRequest } from './types/authenticated-request';
+import { apiRateLimiter } from './middleware/rate-limit.middleware';
+import { errorHandler } from './middleware/error-handler.middleware';
+
+// Services
 import lookupService from './services/lookup.service';
+
+// Routes
+import authRoutes from './features/auth/auth.routes';
+
 import userRoutes from './features/users/users/user.routes';
 import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
 import citationRoutes from './features/citations/citations/citation.router';
-import permitRequestRoutes from "./features/permits/permit-requests/permit-request.routes";
-import permitAssignmentRoutes from "./features/permits/permit-assignments/permit-assignment.routes";
+
+import lotRoutes from './features/permits/lots/lot.routes';
+import permitRequestRoutes from './features/permits/permit-requests/permit-request.routes';
+import permitAssignmentRoutes from './features/permits/permit-assignments/permit-assignment.routes';
+
+// =============================
+//       CONFIGURATION
+// =============================
 
 
-// import userRoleCodeRoutes from './features/user-role-codes/user-role-codes.routes';
-// import stateCodeRoutes from './features/state-codes/state-code.routes';
-// import appealStatusCodeRoutes from './features/appeal-status-codes/appeal-status-code.routes';
-// import colorCodeRoutes from './features/color-codes/color-code.routes';
-import authRoutes from './features/auth/auth.routes';
-import { apiRateLimiter } from './middleware/rate-limit.middleware';
-import { errorHandler } from './middleware/error-handler.middleware';
-// import { authenticatedRequest } from './middleware/request-auth.middleware';
-
-dotenv.config({ quiet: true }); // Load environment variables from .env file
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Use all cors
-app.use(cors());
-// Parse incoming JSON requests
-app.use(express.json());
-// Parse URL-encoded bodies
-app.use(express.urlencoded({ extended: true }));
-// Helmet security middleware
+// Trust reverse proxy for client IP resolution
+app.set('trust proxy', 1);
+
+// =============================
+//       GLOBAL MIDDLEWARE
+// =============================
+
+// Development logging
+if (process.env.NODE_ENV === 'development') {
+    app.use(logger);
+}
+
+// Security headers
 app.use(helmet());
 
-// Rate limiting
-app.set('trust proxy', 1); // trust the proxy to receive client IP
-app.use(apiRateLimiter); // Limit api requests to 100 per minute per user
+// Cross-Origin Resource Sharing
+app.use(cors());
 
-// Add routers
-app.use('/api/users', userRoutes);
-app.use('/api/vehicles', vehicleRoutes);
-app.use('/api/citations', citationRoutes);
-app.use("/api/permit-requests", permitRequestRoutes);
-app.use("/api/permit-assignments", permitAssignmentRoutes);
+// Parse incoming JSON requests
+app.use(express.json());
+
+// Parse URL-encoded request bodies
+app.use(express.urlencoded({ extended: true }));
+
+// Global API rate limiting
+app.use(apiRateLimiter);
+
+// =============================
+//          API ROUTES
+// =============================
 
 // Authentication
 app.use('/auth', authRoutes);
 
-// health check endpoint
-app.get('/health', (req, res) => {
+// Users
+app.use('/api/users', userRoutes);
+
+// Vehicles
+app.use('/api/vehicles', vehicleRoutes);
+
+// Citations
+app.use('/api/citations', citationRoutes);
+
+// Parking lots
+app.use('/api/lots', lotRoutes);
+
+// Permit requests
+app.use('/api/permit-requests', permitRequestRoutes);
+
+// Permit assignments
+app.use('/api/permit-assignments', permitAssignmentRoutes);
+
+// =============================
+//         HEALTH CHECK
+// =============================
+
+app.get('/health', (_req: Request, res: Response) => {
     res.json({
-        status: "OK",
+        status: 'OK',
         timestamp: new Date()
     });
 });
 
-// Error Handling middleware
+// =============================
+//       ERROR HANDLING
+// =============================
+
+// Keep error handling after all routes
 app.use(errorHandler);
 
 

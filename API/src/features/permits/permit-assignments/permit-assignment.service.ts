@@ -279,3 +279,18 @@ export const getPermitAssignmentById = async (
 
     return assignments[0];
 };
+
+export const getMyPermitAssignments = async (
+    actor: AuthenticatedRequest["user"]
+): Promise<PermitAssignment[]> => {
+    if (!actor?.user_id) {
+        throw new AppError(
+            "Authentication required.",
+            HTTP_STATUS.UNAUTHORIZED
+        );
+    }
+
+    return await permitAssignmentDAO.getPermitAssignmentsByUserId(
+        actor.user_id
+    );
+};
