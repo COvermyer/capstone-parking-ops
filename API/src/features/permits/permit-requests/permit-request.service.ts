@@ -2,7 +2,6 @@
 /**
  * Author: Caleb Overmyer
  * Filename: permit-request.service.ts
- * Created: 2026-12-26
  */
 
 import { PoolConnection } from "mysql";
@@ -32,16 +31,45 @@ import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
 
-// =============================
-//          INTERNAL HELPERS
-// =============================
+type Actor = NonNullable<AuthenticatedRequest["user"]>;
 
-interface PermitRequestActor {
-    user_id: number;
+export interface ApprovePermitRequestResult {
+    permitRequest: PermitRequest;
+    permitAssignment: PermitAssignment;
 }
 
 /**
- * Retrieves a permit request by ID using an optional transaction connection.
+ * Validate that an ID is a positive integer.
+ */
+const validateId = (id: number, fieldName: string): void => {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(
+            `Invalid ${fieldName}.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+};
+
+/**
+ * Ensure the actor has an administrative role.
+ * Roles are checked against the database.
+ */
+const ensureAdmin = async (actor: Actor): Promise<void> => {
+    const isAdmin = await authorizationService.hasRoles(
+        actor,
+        ["ADMIN", "SYSADMIN"]
+    );
+
+    if (!isAdmin) {
+        throw new AppError(
+            "You are not authorized to perform this action.",
+            HTTP_STATUS.FORBIDDEN
+        );
+    }
+};
+
+/**
+ * Retrieve a single permit request or throw 404.
  */
 const getPermitRequestRecord = async (
     requestId: number,
@@ -54,7 +82,7 @@ const getPermitRequestRecord = async (
 
     if (requests.length === 0) {
         throw new AppError(
-            `Permit request with ID ${requestId} not found`,
+            "Permit request not found.",
             HTTP_STATUS.NOT_FOUND
         );
     }
@@ -63,85 +91,64 @@ const getPermitRequestRecord = async (
 };
 
 /**
- * Verifies that the supplied user has an administrative role.
+ * Resolve a permit request status by its message.
  */
-const ensureAdmin = async (
-    actor: PermitRequestActor
-): Promise<void> => {
-    const authorized = await authorizationService.hasRoles(
-        actor,
-        ["ADMIN", "SYSADMIN"]
-    );
-
-    if (!authorized) {
-        throw new AppError(
-            "You are not authorized to perform this action",
-            HTTP_STATUS.FORBIDDEN
-        );
-    }
-};
-
-/**
- * Retrieves a permit request status ID by its message.
- */
-const getRequestStatusId = (status: string): number => {
+const getRequestStatusCode = (status: string): number => {
     try {
         return lookupService.getPermitRequestStatusCodeIdByMessage(status);
     } catch {
         throw new AppError(
-            `Permit request status '${status}' is not configured`,
+            `Permit request status '${status}' is not configured.`,
             HTTP_STATUS.INTERNAL_SERVER_ERROR
         );
     }
 };
 
 /**
- * Retrieves a permit assignment status ID by its message.
+ * Resolve a permit assignment status by its message.
  */
-const getAssignmentStatusId = (status: string): number => {
+const getAssignmentStatusCode = (status: string): number => {
     try {
         return lookupService.getPermitStatusCodeIdByMessage(status);
     } catch {
         throw new AppError(
-            `Permit assignment status '${status}' is not configured`,
+            `Permit assignment status '${status}' is not configured.`,
             HTTP_STATUS.INTERNAL_SERVER_ERROR
         );
     }
 };
 
 /**
- * Ensures the request is currently pending.
+ * Ensure the request is currently pending.
  */
-const ensurePendingRequest = (
-    request: PermitRequest
-): void => {
-    const pendingStatusId = getRequestStatusId("pending");
+const ensurePendingRequest = (request: PermitRequest): void => {
+    const pendingStatus = getRequestStatusCode("pending");
 
-    if (request.permit_request_status_code !== pendingStatusId) {
+    if (request.permit_request_status_code !== pendingStatus) {
         throw new AppError(
-            "Only pending permit requests can be processed",
+            "Only pending permit requests can be processed.",
             HTTP_STATUS.CONFLICT
         );
     }
 };
 
 /**
- * Generates a permit barcode in the format PER-YYYY-XXXXX.
+ * Generate a unique permit barcode.
  *
- * Checks existing assignments before returning the barcode.
+ * A unique database index on permit_assignments.barcode is still
+ * recommended to protect against concurrent barcode generation.
  */
 const generatePermitBarcode = async (
     connection?: PoolConnection
 ): Promise<string> => {
-    const year = new Date().getFullYear();
+    const currentYear = new Date().getFullYear();
 
-    // Retry in the unlikely event of a barcode collision.
     for (let attempt = 0; attempt < 10; attempt++) {
-        const number = randomInt(0, 100000)
+        const randomNumber = randomInt(0, 100000)
             .toString()
             .padStart(5, "0");
 
-        const barcode = `PER-${year}-${number}`;
+        const barcode = `PER-${currentYear}-${randomNumber}`;
 
         const existing =
             await permitAssignmentDAO.getPermitAssignmentByBarcode(
@@ -155,116 +162,21 @@ const generatePermitBarcode = async (
     }
 
     throw new AppError(
-        "Unable to generate a unique permit barcode",
+        "Unable to generate a unique permit barcode. Please try again.",
         HTTP_STATUS.INTERNAL_SERVER_ERROR
     );
 };
 
-// =============================
-//              CREATE
-// =============================
-
 /**
- * Creates a permit request for the authenticated user.
+ * Create a permit request for the authenticated user.
  *
- * The user ID and initial status are determined by the backend.
+ * The user ID and initial status are assigned by the backend.
  */
 export const createPermitRequest = async (
     request: CreatePermitRequestRequest,
-    userId: number
+    actor: Actor,
+    connection?: PoolConnection
 ): Promise<PermitRequest> => {
-
-    // Validate vehicle existence.
-    const vehicle = await vehicleService.getVehicleById(
-        request.vehicle_id
-    );
-
-    // Ensure the vehicle belongs to the authenticated user.
-    if (vehicle.user_id !== userId) {
-        throw new AppError(
-            "You can only request permits for vehicles assigned to your account",
-            HTTP_STATUS.FORBIDDEN
-        );
-    }
-
-    const pendingStatusId = getRequestStatusId("pending");
-
-    const createRecord: CreatePermitRequestRecord = {
-        permit_request_status_code: pendingStatusId,
-        lot_id: request.lot_id,
-        vehicle_id: request.vehicle_id,
-        user_id: userId
-    };
-
-    const result = await permitRequestDAO.createPermitRequest(
-        createRecord
-    );
-
-    if (!result.insertId) {
-        throw new AppError(
-            "Failed to create permit request",
-            HTTP_STATUS.INTERNAL_SERVER_ERROR
-        );
-    }
-
-    return getPermitRequestRecord(result.insertId);
-};
-
-// =============================
-//              READ
-// =============================
-
-/**
- * Retrieves all permit requests.
- * Restricted to ADMIN and SYSADMIN.
- */
-export const getAllPermitRequests = async (
-    actor: PermitRequestActor
-): Promise<PermitRequest[]> => {
-    await ensureAdmin(actor);
-
-    return permitRequestDAO.getAllPermitRequests();
-};
-
-/**
- * Retrieves a permit request by ID.
- *
- * Users may view their own requests.
- * ADMIN and SYSADMIN may view any request.
- */
-export const getPermitRequestById = async (
-    requestId: number,
-    actor: PermitRequestActor
-): Promise<PermitRequest> => {
-    const request = await getPermitRequestRecord(requestId);
-
-    if (request.user_id !== actor.user_id) {
-        await ensureAdmin(actor);
-    }
-
-    return request;
-};
-
-/**
- * Retrieves permit requests belonging to a user.
- *
- * Users may only retrieve their own requests.
- * ADMIN and SYSADMIN may retrieve any user's requests.
- */
-export const getPermitRequestsByUserId = async (
-    userId: number,
-    actor: PermitRequestActor
-): Promise<PermitRequest[]> => {
-    if (userId !== actor.user_id) {
-        await ensureAdmin(actor);
-    }
-
-    return permitRequestDAO.getPermitRequestsByUserId(userId);
-};
-
-export const getMyPermitRequests = async (
-    actor: AuthenticatedRequest["user"]
-): Promise<PermitRequest[]> => {
     if (!actor?.user_id) {
         throw new AppError(
             "Authentication required.",
@@ -272,197 +184,253 @@ export const getMyPermitRequests = async (
         );
     }
 
-    return await permitRequestDAO.getPermitRequestsByUserId(
-        actor.user_id
+    validateId(request.lot_id, "lot ID");
+    validateId(request.vehicle_id, "vehicle ID");
+
+    const vehicle = await vehicleService.getVehicleById(
+        request.vehicle_id
     );
+
+    if (vehicle.user_id !== actor.user_id) {
+        throw new AppError(
+            "You can only request permits for vehicles assigned to your account.",
+            HTTP_STATUS.FORBIDDEN
+        );
+    }
+
+    const record: CreatePermitRequestRecord = {
+        permit_request_status_code: getRequestStatusCode("pending"),
+        lot_id: request.lot_id,
+        vehicle_id: request.vehicle_id,
+        user_id: actor.user_id
+    };
+
+    const result = await permitRequestDAO.createPermitRequest(
+        record,
+        connection
+    );
+
+    return await getPermitRequestRecord(result.insertId, connection);
 };
 
-// =============================
-//             APPROVE
-// =============================
+/**
+ * Retrieve all permit requests.
+ * Administrative access only.
+ */
+export const getAllPermitRequests = async (
+    actor: Actor
+): Promise<PermitRequest[]> => {
+    await ensureAdmin(actor);
+
+    return await permitRequestDAO.getAllPermitRequests();
+};
 
 /**
- * Approves a pending permit request and creates its permit assignment.
+ * Retrieve a permit request by ID.
+ * Users may retrieve their own requests; administrators may retrieve any.
+ */
+export const getPermitRequestById = async (
+    requestId: number,
+    actor: Actor
+): Promise<PermitRequest> => {
+    validateId(requestId, "request ID");
+
+    const request = await getPermitRequestRecord(requestId);
+
+    if (
+        request.user_id !== actor.user_id &&
+        !(await authorizationService.hasRoles(
+            actor,
+            ["ADMIN", "SYSADMIN"]
+        ))
+    ) {
+        throw new AppError(
+            "You are not authorized to view this permit request.",
+            HTTP_STATUS.FORBIDDEN
+        );
+    }
+
+    return request;
+};
+
+/**
+ * Retrieve permit requests for a specific user.
+ * Users may retrieve their own requests; administrators may retrieve any.
+ */
+export const getPermitRequestsByUserId = async (
+    userId: number,
+    actor: Actor
+): Promise<PermitRequest[]> => {
+    validateId(userId, "user ID");
+
+    if (userId !== actor.user_id) {
+        await ensureAdmin(actor);
+    }
+
+    return await permitRequestDAO.getPermitRequestsByUserId(userId);
+};
+
+/**
+ * Approve a pending permit request and create its permit assignment.
  *
- * Both operations occur within the same transaction.
- * If assignment creation fails, the request status update is rolled back.
+ * Both operations occur in the same transaction. If assignment creation
+ * fails, the request status update is rolled back as well.
  */
 export const approvePermitRequest = async (
     requestId: number,
-    actor: PermitRequestActor,
-    expirationDate?: string | null
-): Promise<PermitAssignment> => {
-
+    actor: Actor,
+    expirationDate?: string | null,
+    connection?: PoolConnection
+): Promise<ApprovePermitRequestResult> => {
     await ensureAdmin(actor);
+    validateId(requestId, "request ID");
 
-    try {
-        return await transaction(async (connection) => {
-
-            // Retrieve and validate the request.
-            const request = await getPermitRequestRecord(
-                requestId,
-                connection
-            );
-
-            ensurePendingRequest(request);
-
-            // Determine new request and assignment statuses.
-            const acceptedStatusId = getRequestStatusId("accepted");
-            const activeStatusId = getAssignmentStatusId("active");
-
-            // Generate a unique permit barcode.
-            const barcode = await generatePermitBarcode(connection);
-
-            // Update request status.
-            const updateRequest: UpdatePermitRequestRequest = {
-                request_id: requestId,
-                permit_request_status_code: acceptedStatusId
-            };
-
-            const updateResult =
-                await permitRequestDAO.updatePermitRequest(
-                    updateRequest,
-                    connection
-                );
-
-            if (updateResult.affectedRows === 0) {
-                throw new AppError(
-                    "Failed to approve permit request",
-                    HTTP_STATUS.INTERNAL_SERVER_ERROR
-                );
-            }
-
-            // Build the permit assignment.
-            const assignment: CreatePermitAssignmentRequest = {
-                barcode,
-                vehicle_id: request.vehicle_id,
-                user_id: request.user_id,
-                lot_id: request.lot_id,
-                permit_status_code: activeStatusId,
-                expiration_date: expirationDate ?? null
-            };
-
-            // Create the permit assignment.
-            const assignmentResult =
-                await permitAssignmentDAO.createPermitAssignment(
-                    assignment,
-                    connection
-                );
-
-            if (!assignmentResult.insertId) {
-                throw new AppError(
-                    "Failed to create permit assignment",
-                    HTTP_STATUS.INTERNAL_SERVER_ERROR
-                );
-            }
-
-            // Retrieve and return the newly created assignment.
-            const assignments =
-                await permitAssignmentDAO.getPermitAssignmentsById(
-                    assignmentResult.insertId,
-                    connection
-                );
-
-            if (assignments.length === 0) {
-                throw new AppError(
-                    "Failed to retrieve newly created permit assignment",
-                    HTTP_STATUS.INTERNAL_SERVER_ERROR
-                );
-            }
-
-            return assignments[0];
-        });
-    } catch (error) {
-        console.error(
-            "[permit-request.service][approvePermitRequest] Transaction failed:",
-            error instanceof Error ? error.message : error
+    const approve = async (
+        transactionConnection: PoolConnection
+    ): Promise<ApprovePermitRequestResult> => {
+        const request = await getPermitRequestRecord(
+            requestId,
+            transactionConnection
         );
 
-        throw error;
+        ensurePendingRequest(request);
+
+        const acceptedStatus = getRequestStatusCode("accepted");
+        const activeStatus = getAssignmentStatusCode("active");
+
+        const barcode = await generatePermitBarcode(
+            transactionConnection
+        );
+
+        const updateRequest: UpdatePermitRequestRequest = {
+            request_id: requestId,
+            permit_request_status_code: acceptedStatus
+        };
+
+        await permitRequestDAO.updatePermitRequest(
+            updateRequest,
+            transactionConnection
+        );
+
+        const assignment: CreatePermitAssignmentRequest = {
+            barcode,
+            vehicle_id: request.vehicle_id,
+            user_id: request.user_id,
+            lot_id: request.lot_id,
+            permit_status_code: activeStatus,
+            expiration_date: expirationDate ?? null
+        };
+
+        const assignmentResult =
+            await permitAssignmentDAO.createPermitAssignment(
+                assignment,
+                transactionConnection
+            );
+
+        const updatedRequest = await getPermitRequestRecord(
+            requestId,
+            transactionConnection
+        );
+
+        const createdAssignments =
+            await permitAssignmentDAO.getPermitAssignmentsById(
+                assignmentResult.insertId,
+                transactionConnection
+            );
+
+        if (createdAssignments.length === 0) {
+            throw new AppError(
+                "The permit assignment could not be retrieved after creation.",
+                HTTP_STATUS.INTERNAL_SERVER_ERROR
+            );
+        }
+
+        return {
+            permitRequest: updatedRequest,
+            permitAssignment: createdAssignments[0]
+        };
+    };
+
+    // If the caller supplied a connection, the caller owns its transaction.
+    if (connection) {
+        return await approve(connection);
     }
+
+    // Otherwise, this service owns the transaction.
+    return await transaction(approve);
 };
 
-// =============================
-//              DENY
-// =============================
-
 /**
- * Denies a pending permit request.
- * Restricted to ADMIN and SYSADMIN.
+ * Deny a pending permit request.
  */
 export const denyPermitRequest = async (
     requestId: number,
-    actor: PermitRequestActor
+    actor: Actor,
+    connection?: PoolConnection
 ): Promise<PermitRequest> => {
-
     await ensureAdmin(actor);
+    validateId(requestId, "request ID");
 
-    const request = await getPermitRequestRecord(requestId);
+    const request = await getPermitRequestRecord(
+        requestId,
+        connection
+    );
 
     ensurePendingRequest(request);
 
-    const deniedStatusId = getRequestStatusId("denied");
-
     const updateRequest: UpdatePermitRequestRequest = {
         request_id: requestId,
-        permit_request_status_code: deniedStatusId
+        permit_request_status_code: getRequestStatusCode("denied")
     };
 
-    const result = await permitRequestDAO.updatePermitRequest(
-        updateRequest
+    await permitRequestDAO.updatePermitRequest(
+        updateRequest,
+        connection
     );
 
-    if (result.affectedRows === 0) {
-        throw new AppError(
-            "Failed to deny permit request",
-            HTTP_STATUS.INTERNAL_SERVER_ERROR
-        );
-    }
-
-    return getPermitRequestRecord(requestId);
+    return await getPermitRequestRecord(requestId, connection);
 };
 
-// =============================
-//            WITHDRAW
-// =============================
-
 /**
- * Allows a user to withdraw their own pending permit request.
+ * Withdraw the authenticated user's pending permit request.
  */
 export const withdrawPermitRequest = async (
     requestId: number,
-    actor: PermitRequestActor
+    actor: Actor,
+    connection?: PoolConnection
 ): Promise<PermitRequest> => {
+    if (!actor?.user_id) {
+        throw new AppError(
+            "Authentication required.",
+            HTTP_STATUS.UNAUTHORIZED
+        );
+    }
 
-    const request = await getPermitRequestRecord(requestId);
+    validateId(requestId, "request ID");
 
-    // Ensure the request belongs to the authenticated user.
+    const request = await getPermitRequestRecord(
+        requestId,
+        connection
+    );
+
     if (request.user_id !== actor.user_id) {
         throw new AppError(
-            "You can only withdraw your own permit requests",
+            "You can only withdraw your own permit requests.",
             HTTP_STATUS.FORBIDDEN
         );
     }
 
     ensurePendingRequest(request);
 
-    const withdrawnStatusId = getRequestStatusId("withdrawn");
-
     const updateRequest: UpdatePermitRequestRequest = {
         request_id: requestId,
-        permit_request_status_code: withdrawnStatusId
+        permit_request_status_code: getRequestStatusCode("withdrawn")
     };
 
-    const result = await permitRequestDAO.updatePermitRequest(
-        updateRequest
+    await permitRequestDAO.updatePermitRequest(
+        updateRequest,
+        connection
     );
 
-    if (result.affectedRows === 0) {
-        throw new AppError(
-            "Failed to withdraw permit request",
-            HTTP_STATUS.INTERNAL_SERVER_ERROR
-        );
-    }
-
-    return getPermitRequestRecord(requestId);
+    return await getPermitRequestRecord(requestId, connection);
 };

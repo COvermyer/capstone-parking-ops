@@ -63,19 +63,17 @@ export const getPermitAssignmentByBarcode = (
     );
 };
 
-export const getPermitAssignmentsByUserId = async (
+export const getPermitAssignmentsByUserId = (
     userId: number,
     connection?: PoolConnection
-): Promise<PermitAssignment[]> => {
+) => {
     const executor = getExecutor(connection);
 
-    const rows = await executeWithExecutor<PermitAssignment[]>(
+    return executeWithExecutor<PermitAssignment[]>(
         executor,
         PermitAssignmentQueries.getPermitAssignmentsByUserId,
         [userId]
     );
-
-    return rows;
 };
 
 // =============================

@@ -6,6 +6,7 @@
  */
 
 import { Router } from "express";
+
 import * as permitRequestController from "./permit-request.controller";
 import { requireAuthentication } from "../../../middleware/request-auth.middleware";
 
@@ -20,7 +21,7 @@ router.post(
 
 // Get permit requests belonging to the authenticated user
 router.get(
-    "/my-requests",
+    "/me",
     requireAuthentication,
     permitRequestController.getMyPermitRequests
 );
@@ -32,10 +33,11 @@ router.get(
     permitRequestController.getAllPermitRequests
 );
 
+// Get permit requests belonging to a specific user
 router.get(
-    "/me",
+    "/user/:user_id",
     requireAuthentication,
-    permitRequestController.getMyPermitRequests
+    permitRequestController.getPermitRequestsByUserId
 );
 
 // Approve a pending permit request (ADMIN / SYSADMIN only)

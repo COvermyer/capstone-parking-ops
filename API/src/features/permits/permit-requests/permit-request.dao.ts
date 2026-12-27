@@ -1,32 +1,34 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: permit-request.dao.ts
- * Created: 2026-11-29
  */
 
 import { OkPacket, PoolConnection } from "mysql";
-import { executeWithExecutor, getExecutor } from "../../../services/mysql.connector";
+
 import {
-    buildUpdatePermitRequestQuery,
-    permitRequestQueries
-} from "./permit-request.queries";
-import {
-    CreatePermitRequestRecord,
     PermitRequest,
+    CreatePermitRequestRecord,
     UpdatePermitRequestRequest
 } from "./permit-request.model";
 
-// =============================
-//              CREATE
-// =============================
+import {
+    executeWithExecutor,
+    getExecutor
+} from "../../../services/mysql.connector";
 
-export const createPermitRequest = (
+import { permitRequestQueries, buildUpdatePermitRequestQuery } from "./permit-request.queries";
+
+/**
+ * Create a permit request.
+ */
+export const createPermitRequest = async (
     permitRequest: CreatePermitRequestRecord,
     connection?: PoolConnection
-) => {
+): Promise<OkPacket> => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<OkPacket>(
+    return await executeWithExecutor<OkPacket>(
         executor,
         permitRequestQueries.createPermitRequest,
         [
@@ -38,75 +40,85 @@ export const createPermitRequest = (
     );
 };
 
-// =============================
-//              READ
-// =============================
-
-export const getAllPermitRequests = (connection?: PoolConnection) => {
+/**
+ * Retrieve all permit requests.
+ * Returns an empty array when no records exist.
+ */
+export const getAllPermitRequests = async (
+    connection?: PoolConnection
+): Promise<PermitRequest[]> => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<PermitRequest[]>(
+    return await executeWithExecutor<PermitRequest[]>(
         executor,
         permitRequestQueries.getAllPermitRequests,
         []
     );
 };
 
-export const getPermitRequestById = (
+/**
+ * Retrieve a permit request by its ID.
+ * Returns an empty array when no matching record exists.
+ */
+export const getPermitRequestById = async (
     requestId: number,
     connection?: PoolConnection
-) => {
+): Promise<PermitRequest[]> => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<PermitRequest[]>(
+    return await executeWithExecutor<PermitRequest[]>(
         executor,
         permitRequestQueries.getPermitRequestById,
         [requestId]
     );
 };
 
-export const getPermitRequestsByUserId = (
+/**
+ * Retrieve permit requests belonging to a user.
+ * Returns an empty array when the user has no requests.
+ */
+export const getPermitRequestsByUserId = async (
     userId: number,
     connection?: PoolConnection
-) => {
+): Promise<PermitRequest[]> => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<PermitRequest[]>(
+    return await executeWithExecutor<PermitRequest[]>(
         executor,
         permitRequestQueries.getPermitRequestsByUserId,
         [userId]
     );
 };
 
-// =============================
-//              UPDATE
-// =============================
-
-export const updatePermitRequest = (
-    updatePermitRequestRequest: UpdatePermitRequestRequest,
+/**
+ * Update a permit request.
+ */
+export const updatePermitRequest = async (
+    updateRequest: UpdatePermitRequestRequest,
     connection?: PoolConnection
-) => {
-    const updateQuery = buildUpdatePermitRequestQuery(updatePermitRequestRequest);
+): Promise<OkPacket> => {
+    const { sql, values } =
+        buildUpdatePermitRequestQuery(updateRequest);
+
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<OkPacket>(
+    return await executeWithExecutor<OkPacket>(
         executor,
-        updateQuery.sql,
-        updateQuery.values
+        sql,
+        values
     );
 };
 
-// =============================
-//              DELETE
-// =============================
-
-export const deletePermitRequest = (
+/**
+ * Delete a permit request.
+ */
+export const deletePermitRequest = async (
     requestId: number,
     connection?: PoolConnection
-) => {
+): Promise<OkPacket> => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<OkPacket>(
+    return await executeWithExecutor<OkPacket>(
         executor,
         permitRequestQueries.deletePermitRequest,
         [requestId]

@@ -6,8 +6,8 @@
  */
 
 import { randomInt } from "crypto";
+
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
-import { JwtPayload } from "../../../types/jwt-payload";
 
 import {
     PermitAssignment,
@@ -25,24 +25,25 @@ import lookupService from "../../../services/lookup.service";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 
+type Actor = NonNullable<AuthenticatedRequest["user"]>;
+
 // =============================
 //          AUTHORIZATION
 // =============================
 
-type PermitAssignmentActor = AuthenticatedRequest["user"];
-
 /**
  * Ensure the requesting user has administrator privileges.
+ * Roles are checked against the database.
  */
-const ensureAdmin = async (actor: PermitAssignmentActor): Promise<void> => {
+const ensureAdmin = async (actor: Actor): Promise<void> => {
     const authorized = await authorizationService.hasRoles(
-        actor as JwtPayload,
+        actor,
         ["ADMIN", "SYSADMIN"]
     );
 
     if (!authorized) {
         throw new AppError(
-            "You are not authorized to manage permit assignments",
+            "You are not authorized to manage permit assignments.",
             HTTP_STATUS.FORBIDDEN
         );
     }
@@ -58,7 +59,7 @@ const ensureAdmin = async (actor: PermitAssignmentActor): Promise<void> => {
 const validateId = (id: number, fieldName: string): void => {
     if (!Number.isInteger(id) || id <= 0) {
         throw new AppError(
-            `Invalid ${fieldName}`,
+            `Invalid ${fieldName}.`,
             HTTP_STATUS.BAD_REQUEST
         );
     }
@@ -72,7 +73,7 @@ const validateLot = async (lotId: number): Promise<void> => {
 
     if (lots.length === 0) {
         throw new AppError(
-            "The specified parking lot does not exist",
+            "The specified parking lot does not exist.",
             HTTP_STATUS.NOT_FOUND
         );
     }
@@ -89,7 +90,7 @@ const validateVehicleOwnership = async (
 
     if (vehicle.user_id === null || vehicle.user_id !== userId) {
         throw new AppError(
-            "The specified vehicle is not assigned to the selected user",
+            "The specified vehicle is not assigned to the selected user.",
             HTTP_STATUS.BAD_REQUEST
         );
     }
@@ -110,7 +111,7 @@ const validateExpirationDate = (
         Number.isNaN(Date.parse(expirationDate))
     ) {
         throw new AppError(
-            "Invalid permit expiration date",
+            "Invalid permit expiration date.",
             HTTP_STATUS.BAD_REQUEST
         );
     }
@@ -128,7 +129,7 @@ const getActivePermitStatusId = (): number => {
         return lookupService.getPermitStatusCodeIdByMessage("active");
     } catch {
         throw new AppError(
-            "Unable to retrieve the active permit status",
+            "Unable to retrieve the active permit status.",
             HTTP_STATUS.INTERNAL_SERVER_ERROR
         );
     }
@@ -143,7 +144,8 @@ const getActivePermitStatusId = (): number => {
  *
  * Format: PER-YYYY-XXXXX
  *
- * Checks the database for an existing barcode before returning.
+ * A unique database index on barcode is recommended to protect
+ * against concurrent barcode generation.
  */
 const generatePermitBarcode = async (): Promise<string> => {
     const currentYear = new Date().getFullYear();
@@ -156,7 +158,9 @@ const generatePermitBarcode = async (): Promise<string> => {
         const barcode = `PER-${currentYear}-${barcodeNumber}`;
 
         const existing =
-            await permitAssignmentDAO.getPermitAssignmentByBarcode(barcode);
+            await permitAssignmentDAO.getPermitAssignmentByBarcode(
+                barcode
+            );
 
         if (existing.length === 0) {
             return barcode;
@@ -164,7 +168,7 @@ const generatePermitBarcode = async (): Promise<string> => {
     }
 
     throw new AppError(
-        "Unable to generate a unique permit barcode",
+        "Unable to generate a unique permit barcode.",
         HTTP_STATUS.INTERNAL_SERVER_ERROR
     );
 };
@@ -180,7 +184,7 @@ const generatePermitBarcode = async (): Promise<string> => {
  */
 export const issuePermitAssignment = async (
     request: IssuePermitAssignmentRequest,
-    actor: PermitAssignmentActor
+    actor: Actor
 ): Promise<PermitAssignment> => {
     await ensureAdmin(actor);
 
@@ -190,16 +194,13 @@ export const issuePermitAssignment = async (
 
     validateExpirationDate(request.expiration_date);
 
-    // Validate that the selected lot exists.
     await validateLot(request.lot_id);
 
-    // Validate that the vehicle belongs to the selected user.
     await validateVehicleOwnership(
         request.vehicle_id,
         request.user_id
     );
 
-    // Generate backend-controlled assignment values.
     const barcode = await generatePermitBarcode();
     const activeStatusId = getActivePermitStatusId();
 
@@ -218,18 +219,19 @@ export const issuePermitAssignment = async (
 
     if (!result.insertId) {
         throw new AppError(
-            "Failed to issue permit assignment",
+            "Failed to issue permit assignment.",
             HTTP_STATUS.INTERNAL_SERVER_ERROR
         );
     }
 
-    const assignments = await permitAssignmentDAO.getPermitAssignmentsById(
-        result.insertId
-    );
+    const assignments =
+        await permitAssignmentDAO.getPermitAssignmentsById(
+            result.insertId
+        );
 
     if (assignments.length === 0) {
         throw new AppError(
-            "Permit was issued but could not be retrieved",
+            "Permit was issued but could not be retrieved.",
             HTTP_STATUS.INTERNAL_SERVER_ERROR
         );
     }
@@ -247,11 +249,11 @@ export const issuePermitAssignment = async (
  * ADMIN / SYSADMIN only.
  */
 export const getAllPermitAssignments = async (
-    actor: PermitAssignmentActor
+    actor: Actor
 ): Promise<PermitAssignment[]> => {
     await ensureAdmin(actor);
 
-    return permitAssignmentDAO.getAllPermitAssignments();
+    return await permitAssignmentDAO.getAllPermitAssignments();
 };
 
 /**
@@ -261,7 +263,7 @@ export const getAllPermitAssignments = async (
  */
 export const getPermitAssignmentById = async (
     permitId: number,
-    actor: PermitAssignmentActor
+    actor: Actor
 ): Promise<PermitAssignment> => {
     await ensureAdmin(actor);
 
@@ -272,7 +274,7 @@ export const getPermitAssignmentById = async (
 
     if (assignments.length === 0) {
         throw new AppError(
-            "Permit assignment not found",
+            "Permit assignment not found.",
             HTTP_STATUS.NOT_FOUND
         );
     }
@@ -280,8 +282,34 @@ export const getPermitAssignmentById = async (
     return assignments[0];
 };
 
+/**
+ * Retrieve permit assignments belonging to a specific user.
+ *
+ * Users may retrieve their own assignments.
+ * ADMIN / SYSADMIN may retrieve any user's assignments.
+ *
+ * Returns an empty array when no assignments exist.
+ */
+export const getPermitAssignmentsByUserId = async (
+    userId: number,
+    actor: Actor
+): Promise<PermitAssignment[]> => {
+    validateId(userId, "user ID");
+
+    if (userId !== actor.user_id) {
+        await ensureAdmin(actor);
+    }
+
+    return await permitAssignmentDAO.getPermitAssignmentsByUserId(
+        userId
+    );
+};
+
+/**
+ * Retrieve permit assignments belonging to the authenticated user.
+ */
 export const getMyPermitAssignments = async (
-    actor: AuthenticatedRequest["user"]
+    actor: Actor
 ): Promise<PermitAssignment[]> => {
     if (!actor?.user_id) {
         throw new AppError(
@@ -290,7 +318,8 @@ export const getMyPermitAssignments = async (
         );
     }
 
-    return await permitAssignmentDAO.getPermitAssignmentsByUserId(
-        actor.user_id
+    return await getPermitAssignmentsByUserId(
+        actor.user_id,
+        actor
     );
 };

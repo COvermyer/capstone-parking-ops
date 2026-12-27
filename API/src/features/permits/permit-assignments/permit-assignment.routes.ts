@@ -6,6 +6,7 @@
  */
 
 import { Router } from "express";
+
 import * as permitAssignmentController from "./permit-assignment.controller";
 import { requireAuthentication } from "../../../middleware/request-auth.middleware";
 
@@ -25,10 +26,18 @@ router.get(
     permitAssignmentController.getAllPermitAssignments
 );
 
+// Get permit assignments belonging to the authenticated user
 router.get(
     "/me",
     requireAuthentication,
     permitAssignmentController.getMyPermitAssignments
+);
+
+// Get permit assignments belonging to a specific user
+router.get(
+    "/user/:user_id",
+    requireAuthentication,
+    permitAssignmentController.getPermitAssignmentsByUserId
 );
 
 // Get a permit assignment by ID (ADMIN / SYSADMIN only)

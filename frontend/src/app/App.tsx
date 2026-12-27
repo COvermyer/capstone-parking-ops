@@ -6,7 +6,6 @@ import { AuthProvider } from '../contexts/AuthContext';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 
-// import Default from '../pages/Default';
 import Unauthorized from '../pages/Unauthorized';
 
 import ProtectedRoute from '../components/ProtectedRoute';
@@ -19,8 +18,7 @@ import {
 } from '../pages';
 
 import CreateUserPage from '../pages/CreateUserPage/CreateUserPage';
-
-import UserSummaryPage from "../pages/UserSummaryPage";
+import UserSummaryPage from '../pages/UserSummaryPage';
 
 import '../styles/global.css';
 
@@ -35,7 +33,10 @@ const App = () => (
                 {/* Authenticated application */}
                 <Route element={<AppLayout />}>
                     <Route element={<ProtectedRoute />}>
-                        <Route path="/" element={<UserSummaryPage />} />
+                        <Route
+                            path="/"
+                            element={<UserSummaryPage />}
+                        />
 
                         <Route
                             path="/test/layout"
@@ -68,10 +69,20 @@ const App = () => (
                         />
 
                         {/* Role-restricted routes */}
-                        <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+                        <Route
+                            element={
+                                <ProtectedRoute allowedRoles={['ADMIN']} />
+                            }
+                        >
                             <Route
                                 path="/protected"
                                 element={<h1>Protected</h1>}
+                            />
+
+                            {/* Test another user's summary */}
+                            <Route
+                                path="/test/user-summary/:userId"
+                                element={<UserSummaryPage />}
                             />
                         </Route>
                     </Route>

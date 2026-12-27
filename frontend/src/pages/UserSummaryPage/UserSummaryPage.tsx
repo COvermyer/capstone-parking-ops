@@ -14,10 +14,14 @@ import UserSummaryCard from '../../components/users/UserSummaryCard';
 import { User } from '../../models/user.model';
 import { VehicleResponse } from '../../models/vehicle.model';
 import { CitationResponse } from '../../models/citation.model';
+import { PermitRequest } from '../../models/permit-request.model';
+import { PermitAssignment } from '../../models/permit-assignment.model';
 
 import userService from '../../services/user.service';
 import vehicleService from '../../services/vehicle.service';
 import citationService from '../../services/citation.service';
+import permitRequestService from '../../services/permit-request.service';
+import permitAssignmentService from '../../services/permit-assignment.service';
 
 import './UserSummaryPage.css';
 
@@ -30,7 +34,7 @@ type BadgeVariant =
     | 'info'
     | 'neutral';
 
-const formatDate = (value?: string): string => {
+const formatDate = (value?: string | null): string => {
     if (!value) return '—';
 
     const date = new Date(value);
@@ -77,11 +81,54 @@ const getCitationBadgeStatus = (status: string): BadgeVariant => {
     return 'neutral';
 };
 
+const getPermitRequestStatus = (request: PermitRequest): string => {
+    return request.status_message ||
+        `Status ${request.permit_request_status_code}`;
+};
+
+const getPermitAssignmentStatus = (
+    assignment: PermitAssignment
+): string => {
+    return assignment.status_message ||
+        `Status ${assignment.permit_status_code}`;
+};
+
+const getPermitRequestBadgeStatus = (status: string): BadgeVariant => {
+    switch (status.toLowerCase()) {
+        case 'pending':
+            return 'warning';
+        case 'accepted':
+            return 'success';
+        case 'denied':
+            return 'danger';
+        case 'withdrawn':
+            return 'neutral';
+        default:
+            return 'neutral';
+    }
+};
+
+const getPermitAssignmentBadgeStatus = (status: string): BadgeVariant => {
+    switch (status.toLowerCase()) {
+        case 'active':
+            return 'success';
+        case 'expired':
+            return 'neutral';
+        case 'revoked':
+        case 'lost':
+        case 'stolen':
+            return 'danger';
+        case 'suspended':
+            return 'warning';
+        default:
+            return 'neutral';
+    }
+};
+
 const UserSummaryPage = () => {
     const { userId } = useParams<{ userId: string }>();
 
     const isViewingOwnAccount = !userId;
-
     const selectedUserId = userId ? Number(userId) : null;
 
     const isValidUserId =
@@ -118,6 +165,28 @@ const UserSummaryPage = () => {
 
     const [citationPage, setCitationPage] = useState(1);
     const [citationPageSize, setCitationPageSize] = useState(10);
+
+    // =============================
+    // PERMIT REQUEST STATE
+    // =============================
+
+    const [permitRequests, setPermitRequests] = useState<PermitRequest[]>([]);
+    const [permitRequestsLoading, setPermitRequestsLoading] = useState(true);
+    const [permitRequestsError, setPermitRequestsError] = useState<string | null>(null);
+
+    const [permitRequestPage, setPermitRequestPage] = useState(1);
+    const [permitRequestPageSize, setPermitRequestPageSize] = useState(10);
+
+    // =============================
+    // PERMIT ASSIGNMENT STATE
+    // =============================
+
+    const [permitAssignments, setPermitAssignments] = useState<PermitAssignment[]>([]);
+    const [permitAssignmentsLoading, setPermitAssignmentsLoading] = useState(true);
+    const [permitAssignmentsError, setPermitAssignmentsError] = useState<string | null>(null);
+
+    const [permitAssignmentPage, setPermitAssignmentPage] = useState(1);
+    const [permitAssignmentPageSize, setPermitAssignmentPageSize] = useState(10);
 
     // =============================
     // LOAD ACCOUNT
@@ -166,18 +235,23 @@ const UserSummaryPage = () => {
     }, [isViewingOwnAccount, isValidUserId, selectedUserId]);
 
     // =============================
-    // LOAD VEHICLES AND CITATIONS
+    // LOAD ACCOUNT DATA
     // =============================
 
     useEffect(() => {
         let active = true;
 
-        // Do not load associated records until the correct account is loaded.
         if (!user || (!isViewingOwnAccount && user.user_id !== selectedUserId)) {
             setVehicles([]);
             setCitations([]);
+            setPermitRequests([]);
+            setPermitAssignments([]);
+
             setVehiclesLoading(true);
             setCitationsLoading(true);
+            setPermitRequestsLoading(true);
+            setPermitAssignmentsLoading(true);
+
             return;
         }
 
@@ -190,8 +264,18 @@ const UserSummaryPage = () => {
             setCitationsError(null);
             setCitations([]);
 
+            setPermitRequestsLoading(true);
+            setPermitRequestsError(null);
+            setPermitRequests([]);
+
+            setPermitAssignmentsLoading(true);
+            setPermitAssignmentsError(null);
+            setPermitAssignments([]);
+
             setVehiclePage(1);
             setCitationPage(1);
+            setPermitRequestPage(1);
+            setPermitAssignmentPage(1);
 
             const vehicleRequest = isViewingOwnAccount
                 ? vehicleService.getMyVehicles()
@@ -201,12 +285,29 @@ const UserSummaryPage = () => {
                 ? citationService.getMyCitations()
                 : citationService.getCitationsByUserId(user.user_id);
 
-            const [vehicleResult, citationResult] = await Promise.allSettled([
+            const permitRequestRequest = isViewingOwnAccount
+                ? permitRequestService.getMyPermitRequests()
+                : permitRequestService.getPermitRequestsByUserId(user.user_id);
+
+            const permitAssignmentRequest = isViewingOwnAccount
+                ? permitAssignmentService.getMyPermitAssignments()
+                : permitAssignmentService.getPermitAssignmentsByUserId(user.user_id);
+
+            const results = await Promise.allSettled([
                 vehicleRequest,
-                citationRequest
+                citationRequest,
+                permitRequestRequest,
+                permitAssignmentRequest
             ]);
 
             if (!active) return;
+
+            const [
+                vehicleResult,
+                citationResult,
+                permitRequestResult,
+                permitAssignmentResult
+            ] = results;
 
             if (vehicleResult.status === 'fulfilled') {
                 setVehicles(vehicleResult.value);
@@ -215,7 +316,6 @@ const UserSummaryPage = () => {
                     'Unable to load vehicles for this account. Please try again.'
                 );
             }
-
             setVehiclesLoading(false);
 
             if (citationResult.status === 'fulfilled') {
@@ -225,8 +325,25 @@ const UserSummaryPage = () => {
                     'Unable to load citations for this account. Please try again.'
                 );
             }
-
             setCitationsLoading(false);
+
+            if (permitRequestResult.status === 'fulfilled') {
+                setPermitRequests(permitRequestResult.value);
+            } else {
+                setPermitRequestsError(
+                    'Unable to load permit requests for this account. Please try again.'
+                );
+            }
+            setPermitRequestsLoading(false);
+
+            if (permitAssignmentResult.status === 'fulfilled') {
+                setPermitAssignments(permitAssignmentResult.value);
+            } else {
+                setPermitAssignmentsError(
+                    'Unable to load permit assignments for this account. Please try again.'
+                );
+            }
+            setPermitAssignmentsLoading(false);
         };
 
         void loadAccountData();
@@ -284,6 +401,50 @@ const UserSummaryPage = () => {
         }
     };
 
+    const retryPermitRequests = async () => {
+        if (!user) return;
+
+        setPermitRequestsLoading(true);
+        setPermitRequestsError(null);
+
+        try {
+            const result = isViewingOwnAccount
+                ? await permitRequestService.getMyPermitRequests()
+                : await permitRequestService.getPermitRequestsByUserId(user.user_id);
+
+            setPermitRequests(result);
+            setPermitRequestPage(1);
+        } catch {
+            setPermitRequestsError(
+                'Unable to load permit requests for this account. Please try again.'
+            );
+        } finally {
+            setPermitRequestsLoading(false);
+        }
+    };
+
+    const retryPermitAssignments = async () => {
+        if (!user) return;
+
+        setPermitAssignmentsLoading(true);
+        setPermitAssignmentsError(null);
+
+        try {
+            const result = isViewingOwnAccount
+                ? await permitAssignmentService.getMyPermitAssignments()
+                : await permitAssignmentService.getPermitAssignmentsByUserId(user.user_id);
+
+            setPermitAssignments(result);
+            setPermitAssignmentPage(1);
+        } catch {
+            setPermitAssignmentsError(
+                'Unable to load permit assignments for this account. Please try again.'
+            );
+        } finally {
+            setPermitAssignmentsLoading(false);
+        }
+    };
+
     // =============================
     // SORTING
     // =============================
@@ -306,6 +467,28 @@ const UserSummaryPage = () => {
         });
     }, [citations]);
 
+    const sortedPermitRequests = useMemo(() => {
+        return [...permitRequests].sort((a, b) => {
+            const dateA = a.request_date
+                ? new Date(a.request_date).getTime()
+                : 0;
+            const dateB = b.request_date
+                ? new Date(b.request_date).getTime()
+                : 0;
+
+            return dateB - dateA;
+        });
+    }, [permitRequests]);
+
+    const sortedPermitAssignments = useMemo(() => {
+        return [...permitAssignments].sort((a, b) => {
+            const dateA = a.created ? new Date(a.created).getTime() : 0;
+            const dateB = b.created ? new Date(b.created).getTime() : 0;
+
+            return dateB - dateA;
+        });
+    }, [permitAssignments]);
+
     // =============================
     // PAGINATION
     // =============================
@@ -327,6 +510,33 @@ const UserSummaryPage = () => {
             startIndex + citationPageSize
         );
     }, [sortedCitations, citationPage, citationPageSize]);
+
+    const paginatedPermitRequests = useMemo(() => {
+        const startIndex = (permitRequestPage - 1) * permitRequestPageSize;
+
+        return sortedPermitRequests.slice(
+            startIndex,
+            startIndex + permitRequestPageSize
+        );
+    }, [sortedPermitRequests, permitRequestPage, permitRequestPageSize]);
+
+    const paginatedPermitAssignments = useMemo(() => {
+        const startIndex = (permitAssignmentPage - 1) * permitAssignmentPageSize;
+
+        return sortedPermitAssignments.slice(
+            startIndex,
+            startIndex + permitAssignmentPageSize
+        );
+    }, [
+        sortedPermitAssignments,
+        permitAssignmentPage,
+        permitAssignmentPageSize
+    ]);
+
+    const activePermitCount = permitAssignments.filter(
+        (assignment) =>
+            getPermitAssignmentStatus(assignment).toLowerCase() === 'active'
+    ).length;
 
     // =============================
     // VEHICLE TABLE COLUMNS
@@ -449,6 +659,106 @@ const UserSummaryPage = () => {
     ];
 
     // =============================
+    // PERMIT ASSIGNMENT TABLE COLUMNS
+    // =============================
+
+    const permitAssignmentColumns = [
+        {
+            key: 'barcode',
+            header: 'Permit Barcode',
+            sortable: false,
+            render: (assignment: PermitAssignment) => (
+                <span className="poms-permit-table__barcode">
+                    {assignment.barcode}
+                </span>
+            )
+        },
+        {
+            key: 'vehicle_id',
+            header: 'Vehicle ID',
+            sortable: false
+        },
+        {
+            key: 'lot_id',
+            header: 'Lot ID',
+            sortable: false
+        },
+        {
+            key: 'created',
+            header: 'Issued Date',
+            sortable: false,
+            render: (assignment: PermitAssignment) =>
+                formatDate(assignment.created)
+        },
+        {
+            key: 'expiration_date',
+            header: 'Expiration Date',
+            sortable: false,
+            render: (assignment: PermitAssignment) =>
+                formatDate(assignment.expiration_date)
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            sortable: false,
+            render: (assignment: PermitAssignment) => {
+                const status = getPermitAssignmentStatus(assignment);
+
+                return (
+                    <StatusBadge
+                        label={status}
+                        variant={getPermitAssignmentBadgeStatus(status)}
+                    />
+                );
+            }
+        }
+    ];
+
+    // =============================
+    // PERMIT REQUEST TABLE COLUMNS
+    // =============================
+
+    const permitRequestColumns = [
+        {
+            key: 'request_id',
+            header: 'Request ID',
+            sortable: false
+        },
+        {
+            key: 'vehicle_id',
+            header: 'Vehicle ID',
+            sortable: false
+        },
+        {
+            key: 'lot_id',
+            header: 'Lot ID',
+            sortable: false
+        },
+        {
+            key: 'request_date',
+            header: 'Request Date',
+            sortable: false,
+            render: (request: PermitRequest) =>
+                formatDate(request.request_date)
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            sortable: false,
+            render: (request: PermitRequest) => {
+                const status = getPermitRequestStatus(request);
+
+                return (
+                    <StatusBadge
+                        label={status}
+                        variant={getPermitRequestBadgeStatus(status)}
+                    />
+                );
+            }
+        }
+    ];
+
+    // =============================
     // PAGE HEADER CONTENT
     // =============================
 
@@ -459,8 +769,8 @@ const UserSummaryPage = () => {
         : 'Account Summary';
 
     const pageDescription = isViewingOwnAccount
-        ? 'View your account information, registered vehicles, and citations.'
-        : 'View account information, registered vehicles, and citations for this user.';
+        ? 'View your account information, registered vehicles, citations, and parking permits.'
+        : 'View account information, registered vehicles, citations, and parking permits for this user.';
 
     // =============================
     // RENDER
@@ -473,7 +783,6 @@ const UserSummaryPage = () => {
                 description={pageDescription}
             />
 
-            {/* Account loading/error */}
             {userLoading ? (
                 <div className="poms-user-summary__account-loading">
                     Loading account information...
@@ -484,7 +793,6 @@ const UserSummaryPage = () => {
                 </div>
             ) : user ? (
                 <>
-                    {/* User account card */}
                     <UserSummaryCard user={user} />
 
                     {/* Overview counts */}
@@ -506,6 +814,15 @@ const UserSummaryPage = () => {
                                 Citations
                             </span>
                         </div>
+
+                        <div className="poms-user-summary__count">
+                            <span className="poms-user-summary__count-value">
+                                {permitAssignmentsLoading ? '—' : activePermitCount}
+                            </span>
+                            <span className="poms-user-summary__count-label">
+                                Active Permits
+                            </span>
+                        </div>
                     </div>
 
                     {/* Vehicles */}
@@ -513,9 +830,7 @@ const UserSummaryPage = () => {
                         <div className="poms-user-summary__section-header">
                             <div>
                                 <h2>
-                                    {isViewingOwnAccount
-                                        ? 'My Vehicles'
-                                        : 'Vehicles'}
+                                    {isViewingOwnAccount ? 'My Vehicles' : 'Vehicles'}
                                 </h2>
                                 <p>
                                     Vehicles currently associated with this account.
@@ -572,9 +887,7 @@ const UserSummaryPage = () => {
                         <div className="poms-user-summary__section-header">
                             <div>
                                 <h2>
-                                    {isViewingOwnAccount
-                                        ? 'My Citations'
-                                        : 'Citations'}
+                                    {isViewingOwnAccount ? 'My Citations' : 'Citations'}
                                 </h2>
                                 <p>
                                     Citations issued to vehicles associated with this account.
@@ -625,6 +938,125 @@ const UserSummaryPage = () => {
                             </>
                         )}
                     </section>
+
+                    {/* Permits: side-by-side panels */}
+                    <div className="poms-user-summary__permit-grid">
+
+                        {/* Permit Assignments */}
+                        <section className="poms-user-summary__section poms-user-summary__permit-panel">
+                            <div className="poms-user-summary__section-header">
+                                <div>
+                                    <h2>
+                                        {isViewingOwnAccount ? 'My Permits' : 'Permit Assignments'}
+                                    </h2>
+                                    <p>
+                                        Permits issued to vehicles associated with this account.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {permitAssignmentsError ? (
+                                <div className="poms-user-summary__error" role="alert">
+                                    <p>{permitAssignmentsError}</p>
+                                    <button
+                                        type="button"
+                                        className="poms-user-summary__retry"
+                                        onClick={() => void retryPermitAssignments()}
+                                    >
+                                        Try Again
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="poms-user-summary__table poms-user-summary__permit-table">
+                                        <DataTable<PermitAssignment>
+                                            columns={permitAssignmentColumns}
+                                            data={paginatedPermitAssignments}
+                                            rowKey="permit_id"
+                                            loading={permitAssignmentsLoading}
+                                            emptyMessage="No permits are currently assigned to this account."
+                                            className="poms-permit-assignment-table"
+                                        />
+                                    </div>
+
+                                    {!permitAssignmentsLoading && permitAssignments.length > 0 && (
+                                        <div className="poms-user-summary__pagination">
+                                            <Pagination
+                                                page={permitAssignmentPage}
+                                                pageSize={permitAssignmentPageSize}
+                                                totalItems={permitAssignments.length}
+                                                onPageChange={setPermitAssignmentPage}
+                                                onPageSizeChange={(newPageSize) => {
+                                                    setPermitAssignmentPageSize(newPageSize);
+                                                    setPermitAssignmentPage(1);
+                                                }}
+                                                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                                                showPageSize
+                                            />
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </section>
+
+                        {/* Permit Requests */}
+                        <section className="poms-user-summary__section poms-user-summary__permit-panel">
+                            <div className="poms-user-summary__section-header">
+                                <div>
+                                    <h2>
+                                        {isViewingOwnAccount ? 'My Permit Requests' : 'Permit Requests'}
+                                    </h2>
+                                    <p>
+                                        Permit applications and their current approval status.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {permitRequestsError ? (
+                                <div className="poms-user-summary__error" role="alert">
+                                    <p>{permitRequestsError}</p>
+                                    <button
+                                        type="button"
+                                        className="poms-user-summary__retry"
+                                        onClick={() => void retryPermitRequests()}
+                                    >
+                                        Try Again
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="poms-user-summary__table poms-user-summary__permit-table">
+                                        <DataTable<PermitRequest>
+                                            columns={permitRequestColumns}
+                                            data={paginatedPermitRequests}
+                                            rowKey="request_id"
+                                            loading={permitRequestsLoading}
+                                            emptyMessage="No permit requests are associated with this account."
+                                            className="poms-permit-request-table"
+                                        />
+                                    </div>
+
+                                    {!permitRequestsLoading && permitRequests.length > 0 && (
+                                        <div className="poms-user-summary__pagination">
+                                            <Pagination
+                                                page={permitRequestPage}
+                                                pageSize={permitRequestPageSize}
+                                                totalItems={permitRequests.length}
+                                                onPageChange={setPermitRequestPage}
+                                                onPageSizeChange={(newPageSize) => {
+                                                    setPermitRequestPageSize(newPageSize);
+                                                    setPermitRequestPage(1);
+                                                }}
+                                                pageSizeOptions={PAGE_SIZE_OPTIONS}
+                                                showPageSize
+                                            />
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </section>
+
+                    </div>
                 </>
             ) : null}
         </div>

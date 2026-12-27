@@ -20,7 +20,10 @@ const getRequestId = (value: string): number => {
     const requestId = Number(value);
 
     if (!Number.isInteger(requestId) || requestId <= 0) {
-        throw new AppError("Invalid permit request ID", HTTP_STATUS.BAD_REQUEST);
+        throw new AppError(
+            "Invalid permit request ID",
+            HTTP_STATUS.BAD_REQUEST
+        );
     }
 
     return requestId;
@@ -34,8 +37,8 @@ export const createPermitRequest: RequestHandler = asyncHandler(
         const request = req.body as CreatePermitRequestRequest;
 
         const permitRequest = await permitRequestService.createPermitRequest(
-            request,
-            req.user!.user_id
+            req.body,
+            req.user!
         );
 
         res.status(HTTP_STATUS.CREATED).json({
@@ -48,35 +51,63 @@ export const createPermitRequest: RequestHandler = asyncHandler(
 
 /**
  * Get all permit requests.
- * The service restricts this operation to administrators.
+ * ADMIN / SYSADMIN only.
+ *
+ * Returns an empty array when no requests exist.
  */
 export const getAllPermitRequests: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const permitRequests = await permitRequestService.getAllPermitRequests(
-            req.user!
-        );
+        const permitRequests =
+            await permitRequestService.getAllPermitRequests(
+                req.user!
+            );
 
-        res.json({
+        res.status(HTTP_STATUS.OK).json({
             success: true,
-            permitRequests
+            permitRequests: permitRequests ?? []
+        });
+    }
+);
+
+/**
+ * Get permit requests belonging to the authenticated user.
+ *
+ * Returns an empty array when the user has no requests.
+ */
+export const getMyPermitRequests: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const permitRequests =
+            await permitRequestService.getPermitRequestsByUserId(
+                req.user!.user_id,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
+            success: true,
+            permitRequests: permitRequests ?? []
         });
     }
 );
 
 /**
  * Get a permit request by ID.
- * The service verifies that the user owns the request or is an administrator.
+ *
+ * The service verifies ownership or administrator privileges.
+ * Returns 404 when the requested record does not exist.
  */
 export const getPermitRequestById: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const requestId = getRequestId(req.params.request_id as string);
-
-        const permitRequest = await permitRequestService.getPermitRequestById(
-            requestId,
-            req.user!
+        const requestId = getRequestId(
+            req.params.request_id as string
         );
 
-        res.json({
+        const permitRequest =
+            await permitRequestService.getPermitRequestById(
+                requestId,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             permitRequest
         });
@@ -84,16 +115,28 @@ export const getPermitRequestById: RequestHandler = asyncHandler(
 );
 
 /**
- * Get permit requests belonging to the authenticated user.
+ * Get permit requests belonging to a specific user.
+ * Users may retrieve their own requests.
+ * ADMIN / SYSADMIN may retrieve any user's requests.
  */
-export const getMyPermitRequests: RequestHandler = asyncHandler(
+export const getPermitRequestsByUserId: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const permitRequests = await permitRequestService.getPermitRequestsByUserId(
-            req.user!.user_id,
-            req.user!
-        );
+        const userId = Number(req.params.user_id);
 
-        res.json({
+        if (!Number.isInteger(userId) || userId <= 0) {
+            throw new AppError(
+                "Invalid user ID.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const permitRequests =
+            await permitRequestService.getPermitRequestsByUserId(
+                userId,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             permitRequests
         });
@@ -102,22 +145,25 @@ export const getMyPermitRequests: RequestHandler = asyncHandler(
 
 /**
  * Approve a pending permit request and create its permit assignment.
- * The service handles the transaction and administrator authorization.
+ * ADMIN / SYSADMIN only.
  */
 export const approvePermitRequest: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const requestId = getRequestId(req.params.request_id as string);
+        const requestId = getRequestId(
+            req.params.request_id as string
+        );
 
         const expirationDate: string | null | undefined =
             req.body?.expiration_date;
 
-        const result = await permitRequestService.approvePermitRequest(
-            requestId,
-            req.user!,
-            expirationDate
-        );
+        const result =
+            await permitRequestService.approvePermitRequest(
+                requestId,
+                req.user!,
+                expirationDate
+            );
 
-        res.json({
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Permit request approved successfully",
             ...result
@@ -127,17 +173,21 @@ export const approvePermitRequest: RequestHandler = asyncHandler(
 
 /**
  * Deny a pending permit request.
+ * ADMIN / SYSADMIN only.
  */
 export const denyPermitRequest: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const requestId = getRequestId(req.params.request_id as string);
-
-        const permitRequest = await permitRequestService.denyPermitRequest(
-            requestId,
-            req.user!
+        const requestId = getRequestId(
+            req.params.request_id as string
         );
 
-        res.json({
+        const permitRequest =
+            await permitRequestService.denyPermitRequest(
+                requestId,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Permit request denied successfully",
             permitRequest
@@ -150,14 +200,17 @@ export const denyPermitRequest: RequestHandler = asyncHandler(
  */
 export const withdrawPermitRequest: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const requestId = getRequestId(req.params.request_id as string);
-
-        const permitRequest = await permitRequestService.withdrawPermitRequest(
-            requestId,
-            req.user!
+        const requestId = getRequestId(
+            req.params.request_id as string
         );
 
-        res.json({
+        const permitRequest =
+            await permitRequestService.withdrawPermitRequest(
+                requestId,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             message: "Permit request withdrawn successfully",
             permitRequest

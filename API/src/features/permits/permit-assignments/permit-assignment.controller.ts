@@ -20,7 +20,10 @@ const getPermitId = (value: string): number => {
     const permitId = Number(value);
 
     if (!Number.isInteger(permitId) || permitId <= 0) {
-        throw new AppError("Invalid permit ID", HTTP_STATUS.BAD_REQUEST);
+        throw new AppError(
+            "Invalid permit ID",
+            HTTP_STATUS.BAD_REQUEST
+        );
     }
 
     return permitId;
@@ -51,6 +54,8 @@ export const issuePermitAssignment: RequestHandler = asyncHandler(
 /**
  * Get all permit assignments.
  * ADMIN / SYSADMIN only.
+ *
+ * Returns an empty array when no assignments exist.
  */
 export const getAllPermitAssignments: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
@@ -59,9 +64,28 @@ export const getAllPermitAssignments: RequestHandler = asyncHandler(
                 req.user!
             );
 
-        res.json({
+        res.status(HTTP_STATUS.OK).json({
             success: true,
-            permitAssignments
+            permitAssignments: permitAssignments ?? []
+        });
+    }
+);
+
+/**
+ * Get permit assignments belonging to the authenticated user.
+ *
+ * Returns an empty array when the user has no assignments.
+ */
+export const getMyPermitAssignments: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const permitAssignments =
+            await permitAssignmentService.getMyPermitAssignments(
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
+            success: true,
+            permitAssignments: permitAssignments ?? []
         });
     }
 );
@@ -69,10 +93,14 @@ export const getAllPermitAssignments: RequestHandler = asyncHandler(
 /**
  * Get a permit assignment by ID.
  * ADMIN / SYSADMIN only.
+ *
+ * Returns 404 when the requested assignment does not exist.
  */
 export const getPermitAssignmentById: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const permitId = getPermitId(req.params.permit_id as string);
+        const permitId = getPermitId(
+            req.params.permit_id as string
+        );
 
         const permitAssignment =
             await permitAssignmentService.getPermitAssignmentById(
@@ -80,22 +108,39 @@ export const getPermitAssignmentById: RequestHandler = asyncHandler(
                 req.user!
             );
 
-        res.json({
+        res.status(HTTP_STATUS.OK).json({
             success: true,
             permitAssignment
         });
     }
 );
 
-export const getMyPermitAssignments: RequestHandler = asyncHandler(
+/**
+ * Get permit assignments belonging to a specific user.
+ *
+ * Users may retrieve their own assignments.
+ * ADMIN / SYSADMIN may retrieve any user's assignments.
+ */
+export const getPermitAssignmentsByUserId: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const assignments = await permitAssignmentService.getMyPermitAssignments(
-            req.user
-        );
+        const userId = Number(req.params.user_id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            throw new AppError(
+                "Invalid user ID.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const permitAssignments =
+            await permitAssignmentService.getPermitAssignmentsByUserId(
+                userId,
+                req.user!
+            );
 
         res.status(HTTP_STATUS.OK).json({
             success: true,
-            permit_assignments: assignments
+            permitAssignments
         });
     }
 );

@@ -72,7 +72,7 @@
     line-height: 1.5;
 }
 
-/* Two-column layout */
+/* General two-column layout */
 
 .poms-user-summary__columns {
     display: grid;
@@ -80,6 +80,35 @@
     align-items: start;
     gap: 24px;
     margin-top: 0;
+}
+
+/* Permit panels */
+
+.poms-user-summary__permit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+    width: 100%;
+    min-width: 0;
+}
+
+.poms-user-summary__permit-panel {
+    min-width: 0;
+    padding: 18px;
+    overflow: hidden;
+}
+
+.poms-user-summary__permit-panel .poms-user-summary__section-header {
+    margin-bottom: 16px;
+}
+
+.poms-user-summary__permit-panel .poms-user-summary__section-header h2 {
+    font-size: 16px;
+}
+
+.poms-user-summary__permit-panel .poms-user-summary__section-header p {
+    font-size: 12px;
 }
 
 /* Tables */
@@ -91,7 +120,8 @@
 }
 
 .poms-vehicle-table__plate,
-.poms-citation-table__barcode {
+.poms-citation-table__barcode,
+.poms-permit-table__barcode {
     color: var(--poms-color-text, #172B4D);
     font-weight: 600;
     letter-spacing: 0.3px;
@@ -110,12 +140,45 @@
     white-space: nowrap;
 }
 
+.poms-permit-assignment-table,
+.poms-permit-request-table {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Compact permit table presentation */
+
+.poms-user-summary__permit-table {
+    overflow-x: auto;
+}
+
+.poms-user-summary__permit-table table {
+    min-width: 100%;
+    font-size: 12px;
+}
+
+.poms-user-summary__permit-table th,
+.poms-user-summary__permit-table td {
+    padding: 9px 10px;
+    white-space: nowrap;
+}
+
+.poms-user-summary__permit-table .poms-permit-table__barcode {
+    font-size: 12px;
+}
+
 /* Pagination */
 
 .poms-user-summary__pagination {
     display: flex;
     justify-content: flex-end;
     margin-top: 20px;
+}
+
+.poms-user-summary__permit-panel .poms-user-summary__pagination {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--poms-color-border, #DCE2E9);
 }
 
 /* Empty state */
@@ -174,20 +237,23 @@
     background: #FEE2E2;
 }
 
+/* Account loading */
+
 .poms-user-summary__account-loading {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 120px;
     padding: 24px;
-    color: #64748B;
+    color: var(--poms-color-text-secondary, #64748B);
     font-size: 14px;
 }
 
 /* Responsive */
 
 @media (max-width: 1100px) {
-    .poms-user-summary__columns {
+    .poms-user-summary__columns,
+    .poms-user-summary__permit-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 20px;
     }
