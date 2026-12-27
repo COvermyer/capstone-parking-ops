@@ -11,41 +11,43 @@ const router = Router();
 
 // CREATE - User
 router.post(
-    '/users',
+    '/',
     userController.createUser
 );
 
-// READ - User
+// READ - Search/list users (ADMIN and SYSADMIN only)
 router.get(
-    '/users',
-    // requireAuthentication,
-    // requiredRoles("ADMIN", "SYSADMIN"),
+    '/',
+    requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
     userController.getUsers
 );
 
-// READ - current user
+// READ - Current user
 router.get(
-    '/users/me',
+    '/me',
     requireAuthentication,
     userController.getCurrentUser
 );
 
-// READ - Given user by ID
+// READ - Given user by ID (ADMIN and SYSADMIN only)
 router.get(
-    '/users/:user_id',
+    '/:user_id',
+    requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
     userController.getUserById
 );
 
 // UPDATE Current user-credentials
 router.patch(
-    '/users/me/credentials',
+    '/me/credentials',
     requireAuthentication,
     notImplemented.notImplemented
 );
 
 // UPDATE - Given user-credentials by user ID
 router.patch(
-    '/users/:user_id/credentials',
+    '/:user_id/credentials',
     requireAuthentication,
     requiredRoles("ADMIN"),
     notImplemented.notImplemented
@@ -53,13 +55,13 @@ router.patch(
 
 // UPDATE - User
 router.patch(
-    '/users/:user_id',
+    '/:user_id',
     userController.updateUser
 );
 
 // DELETE - User
 router.delete(
-    '/users/:user_id',
+    '/:user_id',
     userController.deleteUser
 );
 

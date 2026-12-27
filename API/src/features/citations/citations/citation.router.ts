@@ -8,6 +8,7 @@
 import { Router } from "express";
 import * as citationController from "./citation.controller";
 import { requireAuthentication } from "../../../middleware/request-auth.middleware";
+import { requiredRoles } from "../../../middleware/authorization.middleware";
 
 const router = Router();
 
@@ -32,6 +33,8 @@ router.get(
 
 router.get(
     "/user/:user_id",
+    requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
     citationController.getCitationsByUserId
 );
 

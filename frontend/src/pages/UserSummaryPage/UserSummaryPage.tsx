@@ -62,7 +62,10 @@ const getCitationBadgeStatus = (
 
     if (normalized === 'paid') return 'success';
     if (normalized === 'unpaid') return 'warning';
-    if (normalized === 'void') return 'danger';
+    if (normalized === 'void') return 'neutral';
+    if (normalized === 'dismissed') return 'neutral';
+    if (normalized === 'open') return 'danger';
+    if (normalized === 'closed') return 'success';
 
     return 'neutral';
 };

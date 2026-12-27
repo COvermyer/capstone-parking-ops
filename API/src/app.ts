@@ -48,7 +48,7 @@ app.set('trust proxy', 1); // trust the proxy to receive client IP
 app.use(apiRateLimiter); // Limit api requests to 100 per minute per user
 
 // Add routers
-app.use('/api', userRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/citations', citationRoutes);
 
