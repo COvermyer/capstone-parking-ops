@@ -19,8 +19,19 @@ const getMyVehicles = async (): Promise<VehicleResponse[]> => {
     return response.data.vehicles;
 };
 
+const getVehiclesByUserId = async (
+    userId: number
+): Promise<VehicleResponse[]> => {
+    const response = await api.get<GetMyVehiclesResponse>(
+        `/api/vehicles/user/${userId}`
+    );
+
+    return response.data.vehicles;
+};
+
 const vehicleService = {
-    getMyVehicles
+    getMyVehicles,
+    getVehiclesByUserId
 };
 
 export default vehicleService;
