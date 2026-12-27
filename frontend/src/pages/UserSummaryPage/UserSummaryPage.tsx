@@ -1,5 +1,6 @@
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 import {
     DataTable,
@@ -8,16 +9,26 @@ import {
 } from '../../components/common';
 
 import { PageHeader } from '../../components/layout';
+import UserSummaryCard from '../../components/users/UserSummaryCard';
 
+import { User } from '../../models/user.model';
 import { VehicleResponse } from '../../models/vehicle.model';
 import { CitationResponse } from '../../models/citation.model';
 
+import userService from '../../services/user.service';
 import vehicleService from '../../services/vehicle.service';
 import citationService from '../../services/citation.service';
 
 import './UserSummaryPage.css';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+type BadgeVariant =
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'info'
+    | 'neutral';
 
 const formatDate = (value?: string): string => {
     if (!value) return '—';
@@ -42,9 +53,7 @@ const formatCurrency = (value: number): string => {
     }).format(value);
 };
 
-const getAppealBadgeStatus = (
-    status: string
-): 'success' | 'warning' | 'danger' | 'info' | 'neutral' => {
+const getAppealBadgeStatus = (status: string): BadgeVariant => {
     const normalized = status.toLowerCase();
 
     if (normalized.includes('approved')) return 'success';
@@ -55,9 +64,7 @@ const getAppealBadgeStatus = (
     return 'neutral';
 };
 
-const getCitationBadgeStatus = (
-    status: string
-): 'success' | 'warning' | 'danger' | 'info' | 'neutral' => {
+const getCitationBadgeStatus = (status: string): BadgeVariant => {
     const normalized = status.toLowerCase();
 
     if (normalized === 'paid') return 'success';
@@ -71,7 +78,29 @@ const getCitationBadgeStatus = (
 };
 
 const UserSummaryPage = () => {
-    // Vehicle state
+    const { userId } = useParams<{ userId: string }>();
+
+    const isViewingOwnAccount = !userId;
+
+    const selectedUserId = userId ? Number(userId) : null;
+
+    const isValidUserId =
+        selectedUserId !== null &&
+        Number.isInteger(selectedUserId) &&
+        selectedUserId > 0;
+
+    // =============================
+    // ACCOUNT STATE
+    // =============================
+
+    const [user, setUser] = useState<User | null>(null);
+    const [userLoading, setUserLoading] = useState(true);
+    const [userError, setUserError] = useState<string | null>(null);
+
+    // =============================
+    // VEHICLE STATE
+    // =============================
+
     const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
     const [vehiclesLoading, setVehiclesLoading] = useState(true);
     const [vehiclesError, setVehiclesError] = useState<string | null>(null);
@@ -79,7 +108,10 @@ const UserSummaryPage = () => {
     const [vehiclePage, setVehiclePage] = useState(1);
     const [vehiclePageSize, setVehiclePageSize] = useState(10);
 
-    // Citation state
+    // =============================
+    // CITATION STATE
+    // =============================
+
     const [citations, setCitations] = useState<CitationResponse[]>([]);
     const [citationsLoading, setCitationsLoading] = useState(true);
     const [citationsError, setCitationsError] = useState<string | null>(null);
@@ -87,50 +119,175 @@ const UserSummaryPage = () => {
     const [citationPage, setCitationPage] = useState(1);
     const [citationPageSize, setCitationPageSize] = useState(10);
 
-    // Load vehicles
-    const loadVehicles = useCallback(async () => {
+    // =============================
+    // LOAD ACCOUNT
+    // =============================
+
+    useEffect(() => {
+        let active = true;
+
+        const loadUser = async () => {
+            setUser(null);
+            setUserLoading(true);
+            setUserError(null);
+
+            if (!isViewingOwnAccount && !isValidUserId) {
+                setUserError('The requested account ID is invalid.');
+                setUserLoading(false);
+                return;
+            }
+
+            try {
+                const result = isViewingOwnAccount
+                    ? await userService.getCurrentUser()
+                    : await userService.getUserById(selectedUserId!);
+
+                if (active) {
+                    setUser(result);
+                }
+            } catch {
+                if (active) {
+                    setUserError(
+                        'Unable to load this account. It may not exist or you may not have permission to view it.'
+                    );
+                }
+            } finally {
+                if (active) {
+                    setUserLoading(false);
+                }
+            }
+        };
+
+        void loadUser();
+
+        return () => {
+            active = false;
+        };
+    }, [isViewingOwnAccount, isValidUserId, selectedUserId]);
+
+    // =============================
+    // LOAD VEHICLES AND CITATIONS
+    // =============================
+
+    useEffect(() => {
+        let active = true;
+
+        // Do not load associated records until the correct account is loaded.
+        if (!user || (!isViewingOwnAccount && user.user_id !== selectedUserId)) {
+            setVehicles([]);
+            setCitations([]);
+            setVehiclesLoading(true);
+            setCitationsLoading(true);
+            return;
+        }
+
+        const loadAccountData = async () => {
+            setVehiclesLoading(true);
+            setVehiclesError(null);
+            setVehicles([]);
+
+            setCitationsLoading(true);
+            setCitationsError(null);
+            setCitations([]);
+
+            setVehiclePage(1);
+            setCitationPage(1);
+
+            const vehicleRequest = isViewingOwnAccount
+                ? vehicleService.getMyVehicles()
+                : vehicleService.getVehiclesByUserId(user.user_id);
+
+            const citationRequest = isViewingOwnAccount
+                ? citationService.getMyCitations()
+                : citationService.getCitationsByUserId(user.user_id);
+
+            const [vehicleResult, citationResult] = await Promise.allSettled([
+                vehicleRequest,
+                citationRequest
+            ]);
+
+            if (!active) return;
+
+            if (vehicleResult.status === 'fulfilled') {
+                setVehicles(vehicleResult.value);
+            } else {
+                setVehiclesError(
+                    'Unable to load vehicles for this account. Please try again.'
+                );
+            }
+
+            setVehiclesLoading(false);
+
+            if (citationResult.status === 'fulfilled') {
+                setCitations(citationResult.value);
+            } else {
+                setCitationsError(
+                    'Unable to load citations for this account. Please try again.'
+                );
+            }
+
+            setCitationsLoading(false);
+        };
+
+        void loadAccountData();
+
+        return () => {
+            active = false;
+        };
+    }, [user, isViewingOwnAccount, selectedUserId]);
+
+    // =============================
+    // RETRY HANDLERS
+    // =============================
+
+    const retryVehicles = async () => {
+        if (!user) return;
+
         setVehiclesLoading(true);
         setVehiclesError(null);
 
         try {
-            const result = await vehicleService.getMyVehicles();
+            const result = isViewingOwnAccount
+                ? await vehicleService.getMyVehicles()
+                : await vehicleService.getVehiclesByUserId(user.user_id);
 
             setVehicles(result);
             setVehiclePage(1);
         } catch {
             setVehiclesError(
-                'Unable to load your vehicles. Please try again.'
+                'Unable to load vehicles for this account. Please try again.'
             );
         } finally {
             setVehiclesLoading(false);
         }
-    }, []);
+    };
 
-    // Load citations
-    const loadCitations = useCallback(async () => {
+    const retryCitations = async () => {
+        if (!user) return;
+
         setCitationsLoading(true);
         setCitationsError(null);
 
         try {
-            const result = await citationService.getMyCitations();
+            const result = isViewingOwnAccount
+                ? await citationService.getMyCitations()
+                : await citationService.getCitationsByUserId(user.user_id);
 
             setCitations(result);
             setCitationPage(1);
         } catch {
             setCitationsError(
-                'Unable to load your citations. Please try again.'
+                'Unable to load citations for this account. Please try again.'
             );
         } finally {
             setCitationsLoading(false);
         }
-    }, []);
+    };
 
-    useEffect(() => {
-        void loadVehicles();
-        void loadCitations();
-    }, [loadVehicles, loadCitations]);
+    // =============================
+    // SORTING
+    // =============================
 
-    // Sort vehicles newest first.
     const sortedVehicles = useMemo(() => {
         return [...vehicles].sort((a, b) => {
             const dateA = a.created ? new Date(a.created).getTime() : 0;
@@ -140,7 +297,6 @@ const UserSummaryPage = () => {
         });
     }, [vehicles]);
 
-    // Sort citations newest first.
     const sortedCitations = useMemo(() => {
         return [...citations].sort((a, b) => {
             const dateA = a.created ? new Date(a.created).getTime() : 0;
@@ -150,7 +306,10 @@ const UserSummaryPage = () => {
         });
     }, [citations]);
 
-    // Paginate vehicles.
+    // =============================
+    // PAGINATION
+    // =============================
+
     const paginatedVehicles = useMemo(() => {
         const startIndex = (vehiclePage - 1) * vehiclePageSize;
 
@@ -160,7 +319,6 @@ const UserSummaryPage = () => {
         );
     }, [sortedVehicles, vehiclePage, vehiclePageSize]);
 
-    // Paginate citations.
     const paginatedCitations = useMemo(() => {
         const startIndex = (citationPage - 1) * citationPageSize;
 
@@ -170,7 +328,10 @@ const UserSummaryPage = () => {
         );
     }, [sortedCitations, citationPage, citationPageSize]);
 
-    // Vehicle table columns.
+    // =============================
+    // VEHICLE TABLE COLUMNS
+    // =============================
+
     const vehicleColumns = [
         {
             key: 'plate_number',
@@ -217,7 +378,10 @@ const UserSummaryPage = () => {
         }
     ];
 
-    // Citation table columns.
+    // =============================
+    // CITATION TABLE COLUMNS
+    // =============================
+
     const citationColumns = [
         {
             key: 'created',
@@ -284,173 +448,185 @@ const UserSummaryPage = () => {
         }
     ];
 
+    // =============================
+    // PAGE HEADER CONTENT
+    // =============================
+
+    const pageTitle = user
+        ? isViewingOwnAccount
+            ? 'My Account'
+            : `${user.first_name} ${user.last_name}`.trim()
+        : 'Account Summary';
+
+    const pageDescription = isViewingOwnAccount
+        ? 'View your account information, registered vehicles, and citations.'
+        : 'View account information, registered vehicles, and citations for this user.';
+
+    // =============================
+    // RENDER
+    // =============================
+
     return (
         <div className="poms-user-summary">
             <PageHeader
-                title="Account Summary"
-                description="View your registered vehicles, citations, and permits."
+                title={pageTitle}
+                description={pageDescription}
             />
 
-            {/* Overview counts */}
-            <div className="poms-user-summary__overview">
-                <div className="poms-user-summary__count">
-                    <span className="poms-user-summary__count-value">
-                        {vehicles.length}
-                    </span>
-                    <span className="poms-user-summary__count-label">
-                        Registered Vehicles
-                    </span>
+            {/* Account loading/error */}
+            {userLoading ? (
+                <div className="poms-user-summary__account-loading">
+                    Loading account information...
                 </div>
-
-                <div className="poms-user-summary__count">
-                    <span className="poms-user-summary__count-value">
-                        {citations.length}
-                    </span>
-                    <span className="poms-user-summary__count-label">
-                        Citations
-                    </span>
+            ) : userError ? (
+                <div className="poms-user-summary__error" role="alert">
+                    <p>{userError}</p>
                 </div>
+            ) : user ? (
+                <>
+                    {/* User account card */}
+                    <UserSummaryCard user={user} />
 
-                <div className="poms-user-summary__count">
-                    <span className="poms-user-summary__count-value">
-                        —
-                    </span>
-                    <span className="poms-user-summary__count-label">
-                        Active Permits
-                    </span>
-                </div>
-            </div>
-
-            {/* Vehicles */}
-            <section className="poms-user-summary__section">
-                <div className="poms-user-summary__section-header">
-                    <div>
-                        <h2>My Vehicles</h2>
-                        <p>
-                            Vehicles currently associated with your account.
-                        </p>
-                    </div>
-                </div>
-
-                {vehiclesError ? (
-                    <div className="poms-user-summary__error" role="alert">
-                        <p>{vehiclesError}</p>
-                        <button
-                            type="button"
-                            className="poms-user-summary__retry"
-                            onClick={() => void loadVehicles()}
-                        >
-                            Try Again
-                        </button>
-                    </div>
-                ) : (
-                    <>
-                        <div className="poms-user-summary__table">
-                            <DataTable<VehicleResponse>
-                                columns={vehicleColumns}
-                                data={paginatedVehicles}
-                                rowKey="vehicle_id"
-                                loading={vehiclesLoading}
-                                emptyMessage="No vehicles are currently associated with your account."
-                                className="poms-vehicle-table"
-                            />
+                    {/* Overview counts */}
+                    <div className="poms-user-summary__overview">
+                        <div className="poms-user-summary__count">
+                            <span className="poms-user-summary__count-value">
+                                {vehiclesLoading ? '—' : vehicles.length}
+                            </span>
+                            <span className="poms-user-summary__count-label">
+                                Registered Vehicles
+                            </span>
                         </div>
 
-                        {!vehiclesLoading && vehicles.length > 0 && (
-                            <div className="poms-user-summary__pagination">
-                                <Pagination
-                                    page={vehiclePage}
-                                    pageSize={vehiclePageSize}
-                                    totalItems={vehicles.length}
-                                    onPageChange={setVehiclePage}
-                                    onPageSizeChange={(newPageSize) => {
-                                        setVehiclePageSize(newPageSize);
-                                        setVehiclePage(1);
-                                    }}
-                                    pageSizeOptions={PAGE_SIZE_OPTIONS}
-                                    showPageSize
-                                />
+                        <div className="poms-user-summary__count">
+                            <span className="poms-user-summary__count-value">
+                                {citationsLoading ? '—' : citations.length}
+                            </span>
+                            <span className="poms-user-summary__count-label">
+                                Citations
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Vehicles */}
+                    <section className="poms-user-summary__section">
+                        <div className="poms-user-summary__section-header">
+                            <div>
+                                <h2>
+                                    {isViewingOwnAccount
+                                        ? 'My Vehicles'
+                                        : 'Vehicles'}
+                                </h2>
+                                <p>
+                                    Vehicles currently associated with this account.
+                                </p>
                             </div>
-                        )}
-                    </>
-                )}
-            </section>
-
-            {/* Citations and permits */}
-            <div className="poms-user-summary__columns">
-
-                {/* Citations */}
-                <section className="poms-user-summary__section">
-                    <div className="poms-user-summary__section-header">
-                        <div>
-                            <h2>My Citations</h2>
-                            <p>
-                                Citations issued to vehicles associated with your account.
-                            </p>
                         </div>
-                    </div>
 
-                    {citationsError ? (
-                        <div className="poms-user-summary__error" role="alert">
-                            <p>{citationsError}</p>
-                            <button
-                                type="button"
-                                className="poms-user-summary__retry"
-                                onClick={() => void loadCitations()}
-                            >
-                                Try Again
-                            </button>
-                        </div>
-                    ) : (
-                        <>
-                            <div className="poms-user-summary__table">
-                                <DataTable<CitationResponse>
-                                    columns={citationColumns}
-                                    data={paginatedCitations}
-                                    rowKey="citation_id"
-                                    loading={citationsLoading}
-                                    emptyMessage="No citations are currently associated with your account."
-                                    className="poms-citation-table"
-                                />
+                        {vehiclesError ? (
+                            <div className="poms-user-summary__error" role="alert">
+                                <p>{vehiclesError}</p>
+                                <button
+                                    type="button"
+                                    className="poms-user-summary__retry"
+                                    onClick={() => void retryVehicles()}
+                                >
+                                    Try Again
+                                </button>
                             </div>
-
-                            {!citationsLoading && citations.length > 0 && (
-                                <div className="poms-user-summary__pagination">
-                                    <Pagination
-                                        page={citationPage}
-                                        pageSize={citationPageSize}
-                                        totalItems={citations.length}
-                                        onPageChange={setCitationPage}
-                                        onPageSizeChange={(newPageSize) => {
-                                            setCitationPageSize(newPageSize);
-                                            setCitationPage(1);
-                                        }}
-                                        pageSizeOptions={PAGE_SIZE_OPTIONS}
-                                        showPageSize
+                        ) : (
+                            <>
+                                <div className="poms-user-summary__table">
+                                    <DataTable<VehicleResponse>
+                                        columns={vehicleColumns}
+                                        data={paginatedVehicles}
+                                        rowKey="vehicle_id"
+                                        loading={vehiclesLoading}
+                                        emptyMessage="No vehicles are currently associated with this account."
+                                        className="poms-vehicle-table"
                                     />
                                 </div>
-                            )}
-                        </>
-                    )}
-                </section>
 
-                {/* Permits placeholder */}
-                <section className="poms-user-summary__section">
-                    <div className="poms-user-summary__section-header">
-                        <div>
-                            <h2>My Permits</h2>
-                            <p>
-                                Permits associated with your account.
-                            </p>
+                                {!vehiclesLoading && vehicles.length > 0 && (
+                                    <div className="poms-user-summary__pagination">
+                                        <Pagination
+                                            page={vehiclePage}
+                                            pageSize={vehiclePageSize}
+                                            totalItems={vehicles.length}
+                                            onPageChange={setVehiclePage}
+                                            onPageSizeChange={(newPageSize) => {
+                                                setVehiclePageSize(newPageSize);
+                                                setVehiclePage(1);
+                                            }}
+                                            pageSizeOptions={PAGE_SIZE_OPTIONS}
+                                            showPageSize
+                                        />
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </section>
+
+                    {/* Citations */}
+                    <section className="poms-user-summary__section">
+                        <div className="poms-user-summary__section-header">
+                            <div>
+                                <h2>
+                                    {isViewingOwnAccount
+                                        ? 'My Citations'
+                                        : 'Citations'}
+                                </h2>
+                                <p>
+                                    Citations issued to vehicles associated with this account.
+                                </p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="poms-user-summary__placeholder">
-                        <p>Permit information will appear here.</p>
-                    </div>
-                </section>
+                        {citationsError ? (
+                            <div className="poms-user-summary__error" role="alert">
+                                <p>{citationsError}</p>
+                                <button
+                                    type="button"
+                                    className="poms-user-summary__retry"
+                                    onClick={() => void retryCitations()}
+                                >
+                                    Try Again
+                                </button>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="poms-user-summary__table">
+                                    <DataTable<CitationResponse>
+                                        columns={citationColumns}
+                                        data={paginatedCitations}
+                                        rowKey="citation_id"
+                                        loading={citationsLoading}
+                                        emptyMessage="No citations are currently associated with this account."
+                                        className="poms-citation-table"
+                                    />
+                                </div>
 
-            </div>
+                                {!citationsLoading && citations.length > 0 && (
+                                    <div className="poms-user-summary__pagination">
+                                        <Pagination
+                                            page={citationPage}
+                                            pageSize={citationPageSize}
+                                            totalItems={citations.length}
+                                            onPageChange={setCitationPage}
+                                            onPageSizeChange={(newPageSize) => {
+                                                setCitationPageSize(newPageSize);
+                                                setCitationPage(1);
+                                            }}
+                                            pageSizeOptions={PAGE_SIZE_OPTIONS}
+                                            showPageSize
+                                        />
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </section>
+                </>
+            ) : null}
         </div>
     );
 };

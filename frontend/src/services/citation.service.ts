@@ -1,10 +1,4 @@
-
-/**
- * Retrieves citations associated with the authenticated user.
- */
-
 import api from './api';
-
 import {
     GetMyCitationsResponse,
     CitationResponse
@@ -18,8 +12,19 @@ const getMyCitations = async (): Promise<CitationResponse[]> => {
     return response.data.citations;
 };
 
+const getCitationsByUserId = async (
+    userId: number
+): Promise<CitationResponse[]> => {
+    const response = await api.get<GetMyCitationsResponse>(
+        `/api/citations/user/${userId}`
+    );
+
+    return response.data.citations;
+};
+
 const citationService = {
-    getMyCitations
+    getMyCitations,
+    getCitationsByUserId
 };
 
 export default citationService;
