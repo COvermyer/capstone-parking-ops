@@ -1,8 +1,9 @@
+
 import api from './api';
 
 import { CreateUserRequest } from '../models/create-user-request.model';
 import { CreateUserResponse } from '../models/create-user-response.model';
-import { User } from '../models/user.model';
+import { GetUserResponse, User } from '../models/user.model';
 
 const register = async (
     request: CreateUserRequest
@@ -16,13 +17,17 @@ const register = async (
 };
 
 const getCurrentUser = async (): Promise<User> => {
-    const response = await api.get<User>('/api/users/me');
-    return response.data;
+    const response = await api.get<GetUserResponse>('/api/users/me');
+
+    return response.data.user;
 };
 
 const getUserById = async (userId: number): Promise<User> => {
-    const response = await api.get<User>(`/api/users/${userId}`);
-    return response.data;
+    const response = await api.get<GetUserResponse>(
+        `/api/users/${userId}`
+    );
+
+    return response.data.user;
 };
 
 const userService = {

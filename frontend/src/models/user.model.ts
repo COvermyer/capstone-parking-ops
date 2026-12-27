@@ -1,7 +1,7 @@
 
 export interface User {
     user_id: number;
-    company_id: number;
+    company_id: string;
     username: string;
     first_name: string;
     last_name: string;
@@ -9,4 +9,9 @@ export interface User {
     phone_number?: string;
     created?: string;
     roles: string[];
+}
+
+export interface GetUserResponse {
+    success: boolean;
+    user: User;
 }

@@ -37,6 +37,9 @@ const UserSummaryCard: React.FC<UserSummaryCardProps> = ({ user }) => {
 
     const roles = user.roles ?? [];
 
+    console.log('UserSummaryCard user:', user);
+    console.log('Username:', user.username)
+
     return (
         <article className="poms-user-summary-card">
             <div className="poms-user-summary-card__header">

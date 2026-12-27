@@ -1,3 +1,4 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: user.model.ts
@@ -5,7 +6,7 @@
  */
 
 /**
- * Defines the contract for a User object, joined with the user_role_assignments table with the `roles` field
+ * Base User entity.
  */
 export interface User {
     user_id: number;
@@ -16,33 +17,38 @@ export interface User {
     phone_number: string;
     created?: string;
     roles: string[];
+}
+
+/**
+ * API response containing the user's profile, username, and assigned roles.
+ */
+export type UserResponse = Omit<User, "roles"> & {
+    username: string;
+    roles: string[];
 };
 
 /**
- * Defines the contract for a CreateUserRequest, including all data necessary to add a user to the database
+ * Request to create a user and their credentials.
  */
 export interface CreateUserRequest {
-    // User information
     company_id: number;
     first_name: string;
     last_name: string;
     email: string;
     phone_number: string;
 
-    // User Credentials
     username: string;
     password: string;
-};
+}
 
 /**
- * Defines the contract for an UpdateUserRequest, allowing field exclusion for partial/PATCH updates
+ * Request to update a user's profile.
  */
 export interface UpdateUserRequest {
-    // User information
     user_id: number;
     company_id?: number;
     first_name?: string;
     last_name?: string;
     email?: string;
     phone_number?: string;
-};
+}

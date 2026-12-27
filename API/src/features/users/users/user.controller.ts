@@ -1,116 +1,237 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: user.controller.ts
  * Created: 07/10/2026
- * Last Updated: 07/10/2026
+ * Last Updated: 12/27/2026
  */
-import { Request, RequestHandler, Response } from 'express';
-import * as userService from './user.service';
-import { User } from './user.model';
-import { OkPacket } from 'mysql';
-import { AuthenticatedRequest } from '../../auth/authenticated-request';
-import { asyncHandler } from '../../../middleware/async-handler.middleware';
-import { AppError } from '../../../common/errors/app.error';
-import { HTTP_STATUS } from '../../../common/errors/error-codes';
+
+import { RequestHandler, Response } from "express";
+import { OkPacket } from "mysql";
+
+import * as userService from "./user.service";
+
+import { UserResponse } from "./user.model";
+import { AuthenticatedRequest } from "../../auth/authenticated-request";
+
+import { asyncHandler } from "../../../middleware/async-handler.middleware";
+
+import { AppError } from "../../../common/errors/app.error";
+import { HTTP_STATUS } from "../../../common/errors/error-codes";
+
+// =============================
+//             CREATE
+// =============================
 
 /**
  * POST /users
+ *
+ * Creates a user, credentials, and default role assignment.
  */
-export const createUser: RequestHandler = asyncHandler(async (req, res) => {
+export const createUser: RequestHandler = asyncHandler(
+    async (req, res) => {
 
-    console.log('[REGISTER] Request received');
-    console.log('[REGISTER] Request body:', {
-        ...req.body,
-        password: '[REDACTED]',
-    });
-    const okPacket = await userService.createUser(req.body);
-    console.log(`[user.controller][createUser][Success] User created successfully: ${okPacket.insertId}`);
-    return res.status(HTTP_STATUS.CREATED).json({ 
-        success: true, 
-        message: 'User created successfully', 
-        user_id: okPacket.insertId 
-    });
-});
+        const result: OkPacket = await userService.createUser(
+            req.body
+        );
+
+        return res.status(HTTP_STATUS.CREATED).json({
+            success: true,
+            message: "User created successfully.",
+            user_id: result.insertId
+        });
+    }
+);
+
+// =============================
+//              READ
+// =============================
 
 /**
  * GET /users
- * 
+ *
  * Supports:
  * ?page=&pageSize=
  * ?username=
+ *
+ * Returns all users when no query parameters are provided.
  */
-export const getUsers: RequestHandler = asyncHandler(async(req, res) => {
-    // Uses query params to determine which service method should be utilized
-    const { 
-        page,
-        pageSize,
-        username,
-        // companyId
-    } = req.query;
+export const getUsers: RequestHandler = asyncHandler(
+    async (req, res) => {
 
-    // getUsersPaginated
-    if (page && pageSize) {
-        let pageAsN = parseInt(page as string, 10);
-        let pageSizeAsN = parseInt(pageSize as string, 10);
-        const users: User[] = await userService.getUsersPaginated(pageAsN, pageSizeAsN);
-        return res.json(users);
+        const {
+            page,
+            pageSize,
+            username
+        } = req.query;
+
+        // Retrieve paginated users.
+        if (page !== undefined || pageSize !== undefined) {
+
+            if (page === undefined || pageSize === undefined) {
+                throw new AppError(
+                    "Both page and pageSize are required for pagination.",
+                    HTTP_STATUS.BAD_REQUEST
+                );
+            }
+
+            const pageAsNumber = Number(page);
+            const pageSizeAsNumber = Number(pageSize);
+
+            const users: UserResponse[] =
+                await userService.getUsersPaginated(
+                    pageAsNumber,
+                    pageSizeAsNumber
+                );
+
+            return res.status(HTTP_STATUS.OK).json({
+                success: true,
+                users
+            });
+        }
+
+        // Retrieve a user by username.
+        if (username !== undefined) {
+
+            const user: UserResponse =
+                await userService.getUserByUsername(
+                    String(username)
+                );
+
+            return res.status(HTTP_STATUS.OK).json({
+                success: true,
+                user
+            });
+        }
+
+        // Retrieve all users.
+        const users: UserResponse[] =
+            await userService.getAllUsers();
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            users
+        });
     }
-
-    // getUserByUsername
-    if (username) {
-        const user: User = await userService.getUserByUsername(username as string);
-        return res.json(user);
-    }
-
-    // getAllUsers
-    const users: User[] = await userService.getAllUsers();
-    return res.json(users);
-});
+);
 
 /**
  * GET /users/me
+ *
+ * Retrieves the authenticated user's profile.
  */
-export const getCurrentUser: RequestHandler = asyncHandler(async (req: AuthenticatedRequest, res) => {
-    const userId = req.user?.user_id;
-    if (!userId) { // should be unreachable, but backup in case auth middleware fails.
-        throw new AppError('User ID not found in request', HTTP_STATUS.UNAUTHORIZED);
-    }
+export const getCurrentUser: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
 
-    const user = await userService.getUserById(userId);
-    return res.json(user);
-});
+        const userId = req.user?.user_id;
+
+        if (!userId) {
+            throw new AppError(
+                "User ID not found in request.",
+                HTTP_STATUS.UNAUTHORIZED
+            );
+        }
+
+        const user: UserResponse =
+            await userService.getUserById(userId);
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            user
+        });
+    }
+);
 
 /**
  * GET /users/:user_id
+ *
+ * Retrieves a user by ID.
  */
-export const getUserById: RequestHandler = asyncHandler(async (req, res) => {
-    const userId = parseInt(req.params.user_id as string, 10);
-    const user: User = await userService.getUserById(userId);
-    return res.json(user);
-});
+export const getUserById: RequestHandler = asyncHandler(
+    async (req, res) => {
+
+        const userId = Number(req.params.user_id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            throw new AppError(
+                "Invalid user ID.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const user: UserResponse =
+            await userService.getUserById(userId);
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            user
+        });
+    }
+);
+
+// =============================
+//             UPDATE
+// =============================
 
 /**
- * PATCH /users/user_id 
+ * PATCH /users/:user_id
+ *
+ * Updates a user's profile.
  */
-export const updateUser: RequestHandler = asyncHandler(async (req, res) => {
-    let userId = parseInt(req.params.user_id as string, 10);
-    if (Number.isNaN(userId)) {
-        throw new AppError(`Invalid User ID: ${req.params.user_id as string}`, HTTP_STATUS.BAD_REQUEST);
-    }
+export const updateUser: RequestHandler = asyncHandler(
+    async (req, res) => {
 
-    const okPacket: OkPacket = await userService.updateUser(userId, req.body);
-    return res.json(okPacket); // FIXME: Should maybe be a success message?
-});
+        const userId = Number(req.params.user_id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            throw new AppError(
+                "Invalid user ID.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const result: OkPacket = await userService.updateUser(
+            userId,
+            req.body
+        );
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: "User updated successfully.",
+            affectedRows: result.affectedRows
+        });
+    }
+);
+
+// =============================
+//             DELETE
+// =============================
 
 /**
- * DELETE /users/:user_id 
+ * DELETE /users/:user_id
+ *
+ * Deletes a user.
  */
-export const deleteUser: RequestHandler = asyncHandler(async (req, res) => {
-    let userId = parseInt(req.params.user_id as string, 10);
-    if (Number.isNaN(userId)) { // FIXME: Should possibly be handled 
-        throw new AppError(`Invalid User ID: ${req.params.user_id as string}`, HTTP_STATUS.BAD_REQUEST);
-    }
+export const deleteUser: RequestHandler = asyncHandler(
+    async (req, res) => {
 
-    const okPacket = await userService.deleteUser(userId);
-    return res.json(okPacket); // FIXME: Should maybe be a success message?
-});
+        const userId = Number(req.params.user_id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            throw new AppError(
+                "Invalid user ID.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const result: OkPacket = await userService.deleteUser(
+            userId
+        );
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: "User deleted successfully.",
+            affectedRows: result.affectedRows
+        });
+    }
+);
