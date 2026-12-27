@@ -6,7 +6,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 
-import Default from '../pages/Default';
+// import Default from '../pages/Default';
 import Unauthorized from '../pages/Unauthorized';
 
 import ProtectedRoute from '../components/ProtectedRoute';

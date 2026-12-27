@@ -55,7 +55,6 @@ class LookupService {
                 this.userRoles.set(role.role_id, role.role_name);
             });
 
-            
             // Permit Status Codes
             let permitStatusCodeEntities = await permitStatusCodeService.getPermitStatusCodes();
             permitStatusCodeEntities.forEach(status => {
@@ -68,8 +67,6 @@ class LookupService {
                 this.appealStatusCodes.set(status.appeal_status_code, status.status_message);
             });
             
-
-
             // State Codes
             let stateCodeEntities = await stateCodeService.getAllStateCodes();
             stateCodeEntities.forEach(state => {
@@ -87,8 +84,6 @@ class LookupService {
             vehicleMakeCodeEntities.forEach(make => {
                 this.makeCodes.set(make.vehicle_make_id, make.make_name);
             });
-
-
 
             // Citation Offense codes
             let citationOffenseCodeEntities = await citationOffenseCodeService.getCitationOffenseCodes();
@@ -175,7 +170,38 @@ class LookupService {
         return undefined;
     }
 
-    // Getters for State
+    // =============================
+    //       APPEAL STATUS CODES
+    // =============================
+    getAppealStatusCode(id: number): string | undefined {
+        return this.appealStatusCodes.get(id);
+    }
+
+    getAllAppealStatusCodes(): Map<number, string> {
+        return this.appealStatusCodes;
+    }
+
+    // =============================
+    //     CITATION OFFENSE CODES
+    // =============================
+    getCitationOffenseCode(id: number): CitationOffenseCode | undefined {
+        return this.citationOffenseCodes.get(id);
+    }
+
+    getAllCitationOffenseCodes(): Map<number, CitationOffenseCode> {
+        return this.citationOffenseCodes;
+    }
+
+    // =============================
+    //     CITATION STATUS CODES
+    // =============================
+    getCitationStatusCode(id: number): string | undefined {
+        return this.citationStatusCodes.get(id);
+    }
+
+    getAllCitationStatusCodes(): Map<number, string> {
+        return this.citationStatusCodes;
+    }
 }
 
 export default new LookupService();

@@ -1,3 +1,4 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: citation-comment.model.ts
@@ -9,7 +10,13 @@ export interface CitationComment {
     citation_id: number;
     is_public: boolean;
     message: string;
-};
+}
+
+export interface CreateCitationCommentRequest {
+    citation_id: number;
+    is_public: boolean;
+    message: string;
+}
 
 export interface UpdateCitationCommentRequest {
     comment_id: number;
