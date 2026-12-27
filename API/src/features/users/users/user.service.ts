@@ -15,83 +15,94 @@ import { transaction } from '../../../services/mysql.connector';
 import { HTTP_STATUS } from '../../../common/errors/error-codes';
 import { AppError } from '../../../common/errors/app.error';
 
-/**
- * Get all method for Users
- * @returns a Promise for User array
- */
-export const getAllUsers = async (): Promise<User[]> => {
-    const users = await userDAO.readUsers();
-    if (users.length === 0) {
-        throw new AppError("No users found", HTTP_STATUS.NOT_FOUND);
-    }
-
-    // Role logic
-    for (const user of users) {
-        let assignments = await userRoleAssignmentService.getUserRoleAssignmentsByUserId(user.user_id);
-        (user as User).roles = assignments.map((assignment) => 
-            assignment.role_id).map((role_id) => lookupService.getRole(role_id) as string
-        );
-    }
-
-    return users;
-}
+// =============================
+//              READ
+// =============================
 
 /**
- * Gets users by pagination parameters
- * @param page 
- * @param pageSize 
- * @returns 
+ * Attaches role codes to a user.
+ * @param user The user whose roles should be populated.
+ * @returns The user with populated roles.
  */
-export const getUsersPaginated = async (page: number, pageSize: number): Promise<User[]> => {
-    const users = await userDAO.readUsersPaginated(page, pageSize);
-    // console.log(`SERVICE USERS: ${JSON.stringify(users)}`); // DEBUGGING
-    if (users.length === 0) {
-        // console.log(`[user.service][getUsersPaginated][Not Found] Throwing AppError for no users found`);
-        throw new AppError("No users found", HTTP_STATUS.NOT_FOUND);
-    }
-
-    // role logic
-    for (const user of users) {
-        let assignments = await userRoleAssignmentService.getUserRoleAssignmentsByUserId(user.user_id);
-        (user as User).roles = assignments.map((assignment) => 
-            assignment.role_id).map((role_id) => lookupService.getRole(role_id) as string
+const populateUserRoles = async (user: User): Promise<User> => {
+    const assignments =
+        await userRoleAssignmentService.getUserRoleAssignmentsByUserId(
+            user.user_id
         );
-    }
 
-    return users;
+    user.roles = assignments
+        .map((assignment) => lookupService.getRole(assignment.role_id))
+        .filter((role): role is string => typeof role === "string");
+
+    return user;
 };
 
 /**
- * Get by user id method for Users
- * @param user_id The user_id of the requested User
- * @returns a Promise for User array
+ * Attaches role codes to multiple users.
+ * @param users The users whose roles should be populated.
+ * @returns Users with populated roles.
  */
-export const getUserById = async (user_id: number): Promise<User> => {
-    const users: User[] = await userDAO.readUserById(user_id);
-    if (users.length === 0) { // 404 response if no user found
-        throw new AppError(`User with ID ${user_id} not found`, HTTP_STATUS.NOT_FOUND);
-    }
+const populateUsersRoles = async (users: User[]): Promise<User[]> => {
+    return Promise.all(users.map(populateUserRoles));
+};
 
-    // Role logic
-    for (const user of users) {
-        let assignments = await userRoleAssignmentService.getUserRoleAssignmentsByUserId(user.user_id);
-        (user as User).roles = assignments.map((assignment) => 
-            assignment.role_id).map((role_id) => lookupService.getRole(role_id) as string
+/**
+ * Get all users.
+ * Returns an empty array if no users exist.
+ */
+export const getAllUsers = async (): Promise<User[]> => {
+    const users = await userDAO.readUsers();
+
+    return populateUsersRoles(users);
+};
+
+/**
+ * Gets users by pagination parameters.
+ * Returns an empty array if no users exist on the requested page.
+ */
+export const getUsersPaginated = async (
+    page: number,
+    pageSize: number
+): Promise<User[]> => {
+    const users = await userDAO.readUsersPaginated(page, pageSize);
+
+    return populateUsersRoles(users);
+};
+
+/**
+ * Get a user by ID.
+ * Throws NOT_FOUND if the user does not exist.
+ */
+export const getUserById = async (
+    user_id: number
+): Promise<User> => {
+    const users: User[] = await userDAO.readUserById(user_id);
+
+    if (users.length === 0) {
+        throw new AppError(
+            `User with ID ${user_id} not found`,
+            HTTP_STATUS.NOT_FOUND
         );
     }
 
-    return users[0];
-}
+    return populateUserRoles(users[0]);
+};
 
 /**
- * Get by Username method for Users - joins the user-credential table 
- * @param username The username associated with the requested user
- * @returns a Promise for User array
+ * Get a user by username.
+ * Joins the user-credential table.
+ * Throws NOT_FOUND if the user does not exist.
  */
-export const getUserByUsername = async (username: string): Promise<User> => {
+export const getUserByUsername = async (
+    username: string
+): Promise<User> => {
     const users = await userDAO.readUserByUsername(username);
-    if (users.length === 0) { // 404 response if no user found
-        throw new AppError(`User with username ${username} not found`, HTTP_STATUS.NOT_FOUND);
+
+    if (users.length === 0) {
+        throw new AppError(
+            `User with username ${username} not found`,
+            HTTP_STATUS.NOT_FOUND
+        );
     }
 
     const user: User = {
@@ -105,12 +116,8 @@ export const getUserByUsername = async (username: string): Promise<User> => {
         roles: []
     };
 
-    // Role logic
-    let assignments = await userRoleAssignmentService.getUserRoleAssignmentsByUserId(user.user_id);
-    user.roles = assignments.map((assignment) => assignment.role_id).map((role_id) => lookupService.getRole(role_id) as string);
-
-    return user; // return the constructed User object
-}
+    return populateUserRoles(user);
+};
 
 /**
  * Creates a user, their credentials, and their default role assignment.

@@ -276,6 +276,7 @@ const buildCitationResponse = async (
 /**
  * Retrieves all citations.
  *
+ * Returns an empty array if no citations exist.
  * Private comments are excluded by default.
  */
 export const getAllCitations = async (
@@ -283,13 +284,6 @@ export const getAllCitations = async (
 ): Promise<CitationResponse[]> => {
 
     const citations = await citationDAO.getAllCitations();
-
-    if (citations.length === 0) {
-        throw new AppError(
-            "No citations found",
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
 
     return Promise.all(
         citations.map((citation) =>
@@ -306,6 +300,7 @@ export const getAllCitations = async (
 /**
  * Retrieves a citation by its ID.
  *
+ * Throws NOT_FOUND if the citation does not exist.
  * Private comments are excluded by default.
  */
 export const getCitationById = async (
@@ -333,6 +328,7 @@ export const getCitationById = async (
 /**
  * Retrieves all citations associated with a user.
  *
+ * Returns an empty array if the user has no citations.
  * Private comments are excluded by default.
  */
 export const getCitationsByUserId = async (
@@ -341,13 +337,6 @@ export const getCitationsByUserId = async (
 ): Promise<CitationResponse[]> => {
 
     const citations = await citationDAO.getCitationsByUserId(userId);
-
-    if (citations.length === 0) {
-        throw new AppError(
-            `No citations found for user with ID ${userId}`,
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
 
     return Promise.all(
         citations.map((citation) =>
@@ -364,6 +353,7 @@ export const getCitationsByUserId = async (
 /**
  * Retrieves all citations associated with a vehicle.
  *
+ * Returns an empty array if the vehicle has no citations.
  * Private comments are excluded by default.
  */
 export const getCitationsByVehicleId = async (
@@ -372,13 +362,6 @@ export const getCitationsByVehicleId = async (
 ): Promise<CitationResponse[]> => {
 
     const citations = await citationDAO.getCitationsByVehicleId(vehicleId);
-
-    if (citations.length === 0) {
-        throw new AppError(
-            `No citations found for vehicle with ID ${vehicleId}`,
-            HTTP_STATUS.NOT_FOUND
-        );
-    }
 
     return Promise.all(
         citations.map((citation) =>
