@@ -49,3 +49,36 @@ export interface UpdateCitationRequest {
     appeal_status_code?: number;
     location_id?: number;
 }
+
+
+export interface CitationSearchFilters {
+    search?: string;
+    barcode?: string;
+    citation_id?: number;
+    citation_status?: string;
+    citation_status_code?: number;
+    vehicle_id?: number;
+    user_id?: number;
+    appeal_id?: number;
+    appeal_status_code?: number;
+    location_id?: number;
+}
+
+export interface CitationPaginationRequest extends CitationSearchFilters {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface CitationPaginationMetadata {
+    page: number;
+    pageSize: number;
+    totalRecords: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+}
+
+export interface PaginatedCitationResponse {
+    citations: CitationResponse[];
+    pagination: CitationPaginationMetadata;
+}

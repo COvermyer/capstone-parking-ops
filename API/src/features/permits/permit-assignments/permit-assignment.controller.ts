@@ -11,7 +11,10 @@ import * as permitAssignmentService from "./permit-assignment.service";
 import { asyncHandler } from "../../../middleware/async-handler.middleware";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
-import { IssuePermitAssignmentRequest } from "./permit-assignment.model";
+import {
+    IssuePermitAssignmentRequest,
+    PermitAssignmentPaginationRequest
+} from "./permit-assignment.model";
 
 /**
  * Parse and validate a permit ID from route parameters.
@@ -51,25 +54,128 @@ export const issuePermitAssignment: RequestHandler = asyncHandler(
     }
 );
 
+
 /**
- * Get all permit assignments.
- * ADMIN / SYSADMIN only.
+ * Parse an optional string query parameter.
+ */
+const getQueryString = (
+    value: unknown,
+    fieldName: string
+): string | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (typeof value !== "string") {
+        throw new AppError(
+            `Invalid ${fieldName} parameter.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return value.trim();
+};
+
+/**
+ * Parse an optional positive integer query parameter.
+ */
+const getQueryInteger = (
+    value: unknown,
+    fieldName: string
+): number | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (
+        typeof value !== "string" ||
+        !/^\d+$/.test(value)
+    ) {
+        throw new AppError(
+            `Invalid ${fieldName} parameter.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const parsedValue = Number(value);
+
+    if (
+        !Number.isSafeInteger(parsedValue) ||
+        parsedValue < 1
+    ) {
+        throw new AppError(
+            `Invalid ${fieldName} parameter.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return parsedValue;
+};
+
+/**
+ * Search permit assignments with pagination.
  *
- * Returns an empty array when no assignments exist.
+ * ADMIN / SYSADMIN can search all assignments.
+ * Regular users can only search their own assignments.
  */
 export const getAllPermitAssignments: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const permitAssignments =
-            await permitAssignmentService.getAllPermitAssignments(
+        const allowedParameters = [
+            "page",
+            "pageSize",
+            "search",
+            "barcode",
+            "permit_id",
+            "user_id",
+            "vehicle_id",
+            "lot_id",
+            "permit_status_code",
+            "expiration_date"
+        ];
+
+        const unsupportedParameters = Object.keys(req.query).filter(
+            parameter => !allowedParameters.includes(parameter)
+        );
+
+        if (unsupportedParameters.length > 0) {
+            throw new AppError(
+                `Unsupported search parameter: ${unsupportedParameters[0]}.`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const searchRequest: PermitAssignmentPaginationRequest = {
+            page: getQueryInteger(req.query.page, "page"),
+            pageSize: getQueryInteger(req.query.pageSize, "pageSize"),
+            search: getQueryString(req.query.search, "search"),
+            barcode: getQueryString(req.query.barcode, "barcode"),
+            permit_id: getQueryInteger(req.query.permit_id, "permit_id"),
+            user_id: getQueryInteger(req.query.user_id, "user_id"),
+            vehicle_id: getQueryInteger(req.query.vehicle_id, "vehicle_id"),
+            lot_id: getQueryInteger(req.query.lot_id, "lot_id"),
+            permit_status_code: getQueryInteger(
+                req.query.permit_status_code,
+                "permit_status_code"
+            ),
+            expiration_date: getQueryString(
+                req.query.expiration_date,
+                "expiration_date"
+            )
+        };
+
+        const result =
+            await permitAssignmentService.searchPermitAssignments(
+                searchRequest,
                 req.user!
             );
 
         res.status(HTTP_STATUS.OK).json({
             success: true,
-            permitAssignments: permitAssignments ?? []
+            ...result
         });
     }
 );
+
 
 /**
  * Get permit assignments belonging to the authenticated user.

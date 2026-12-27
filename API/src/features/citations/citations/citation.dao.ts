@@ -5,18 +5,25 @@
  * Created: 2026-11-28
  */
 
+
 import { OkPacket, PoolConnection } from "mysql";
+
 import {
     Citation,
     CreateCitationRequest,
-    UpdateCitationRequest
+    UpdateCitationRequest,
+    CitationSearchFilters
 } from "./citation.model";
+
 import {
     executeWithExecutor,
     getExecutor
 } from "../../../services/mysql.connector";
+
 import {
     buildUpdateCitationQuery,
+    buildCitationSearchQuery,
+    CitationLookupIds,
     citationQueries
 } from "./citation.queries";
 
@@ -98,6 +105,58 @@ export const getCitationsByVehicleId = (
         citationQueries.getCitationsByVehicleId,
         [vehicleId]
     );
+};
+
+// =============================
+//          SEARCH / PAGINATION
+// =============================
+
+interface CitationCountRow {
+    totalRecords: number;
+}
+
+export const searchCitations = async (
+    filters: CitationSearchFilters,
+    lookupIds: CitationLookupIds,
+    page: number,
+    pageSize: number,
+    connection?: PoolConnection
+): Promise<{
+    citations: Citation[];
+    totalRecords: number;
+}> => {
+    const executor = getExecutor(connection);
+
+    const searchQuery = buildCitationSearchQuery(filters, lookupIds);
+
+    const offset = (page - 1) * pageSize;
+
+    const searchSql = citationQueries.searchCitations.replace(
+        "{{WHERE}}",
+        searchQuery.whereClause
+    );
+
+    const countSql = citationQueries.countSearchCitations.replace(
+        "{{WHERE}}",
+        searchQuery.whereClause
+    );
+
+    const citations = await executeWithExecutor<Citation[]>(
+        executor,
+        searchSql,
+        [...searchQuery.values, pageSize, offset]
+    );
+
+    const countResult = await executeWithExecutor<CitationCountRow[]>(
+        executor,
+        countSql,
+        searchQuery.values
+    );
+
+    return {
+        citations,
+        totalRecords: Number(countResult[0]?.totalRecords ?? 0)
+    };
 };
 
 // =============================

@@ -9,7 +9,8 @@ import { OkPacket, PoolConnection } from "mysql";
 import {
     PermitRequest,
     CreatePermitRequestRecord,
-    UpdatePermitRequestRequest
+    UpdatePermitRequestRequest,
+    PermitRequestSearchFilters
 } from "./permit-request.model";
 
 import {
@@ -17,7 +18,12 @@ import {
     getExecutor
 } from "../../../services/mysql.connector";
 
-import { permitRequestQueries, buildUpdatePermitRequestQuery } from "./permit-request.queries";
+import { permitRequestQueries, buildUpdatePermitRequestQuery, buildPermitRequestSearchQuery } from "./permit-request.queries";
+
+import {
+    PermitRequestWithUser
+} from "./permit-request.mapper";
+
 
 /**
  * Create a permit request.
@@ -89,6 +95,51 @@ export const getPermitRequestsByUserId = async (
         [userId]
     );
 };
+
+
+/**
+ * Search permit requests with pagination.
+ * Also retrieves the associated user's summary information.
+ */
+export const searchPermitRequests = async (
+    filters: PermitRequestSearchFilters,
+    page: number,
+    pageSize: number,
+    connection?: PoolConnection
+): Promise<{
+    permitRequests: PermitRequestWithUser[];
+    totalRecords: number;
+}> => {
+    const executor = getExecutor(connection);
+    const searchQuery = buildPermitRequestSearchQuery(filters);
+    const offset = (page - 1) * pageSize;
+
+    const searchSql = permitRequestQueries.searchPermitRequests
+        .replace("{{WHERE}}", searchQuery.whereClause);
+
+    const countSql = permitRequestQueries.countSearchPermitRequests
+        .replace("{{WHERE}}", searchQuery.whereClause);
+
+    const permitRequests =
+        await executeWithExecutor<PermitRequestWithUser[]>(
+            executor,
+            searchSql,
+            [...searchQuery.values, pageSize, offset]
+        );
+
+    const countResult =
+        await executeWithExecutor<{ totalRecords: number }[]>(
+            executor,
+            countSql,
+            searchQuery.values
+        );
+
+    return {
+        permitRequests,
+        totalRecords: Number(countResult[0]?.totalRecords ?? 0)
+    };
+};
+
 
 /**
  * Update a permit request.

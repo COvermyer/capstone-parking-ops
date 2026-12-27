@@ -11,13 +11,17 @@ import { OkPacket } from "mysql";
 
 import * as userService from "./user.service";
 
-import { UserResponse } from "./user.model";
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
 
 import { asyncHandler } from "../../../middleware/async-handler.middleware";
 
 import { AppError } from "../../../common/errors/app.error";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
+
+import {
+    UserResponse,
+    UserSearchFilters
+} from "./user.model";
 
 // =============================
 //             CREATE
@@ -47,14 +51,21 @@ export const createUser: RequestHandler = asyncHandler(
 //              READ
 // =============================
 
+
 /**
  * GET /users
  *
  * Supports:
  * ?page=&pageSize=
+ * ?search=
+ * ?first_name=
+ * ?last_name=
  * ?username=
+ * ?email=
+ * ?company_id=
+ * ?role=
  *
- * Returns all users when no query parameters are provided.
+ * Returns all users when no parameters are provided.
  */
 export const getUsers: RequestHandler = asyncHandler(
     async (req, res) => {
@@ -62,37 +73,20 @@ export const getUsers: RequestHandler = asyncHandler(
         const {
             page,
             pageSize,
-            username
+            search,
+            first_name,
+            last_name,
+            username,
+            email,
+            company_id,
+            role
         } = req.query;
 
-        // Retrieve paginated users.
-        if (page !== undefined || pageSize !== undefined) {
-
-            if (page === undefined || pageSize === undefined) {
-                throw new AppError(
-                    "Both page and pageSize are required for pagination.",
-                    HTTP_STATUS.BAD_REQUEST
-                );
-            }
-
-            const pageAsNumber = Number(page);
-            const pageSizeAsNumber = Number(pageSize);
-
-            const users: UserResponse[] =
-                await userService.getUsersPaginated(
-                    pageAsNumber,
-                    pageSizeAsNumber
-                );
-
-            return res.status(HTTP_STATUS.OK).json({
-                success: true,
-                users
-            });
-        }
-
-        // Retrieve a user by username.
-        if (username !== undefined) {
-
+        // Preserve existing username-only lookup behavior.
+        if (
+            username !== undefined &&
+            Object.keys(req.query).length === 1
+        ) {
             const user: UserResponse =
                 await userService.getUserByUsername(
                     String(username)
@@ -104,16 +98,79 @@ export const getUsers: RequestHandler = asyncHandler(
             });
         }
 
-        // Retrieve all users.
-        const users: UserResponse[] =
-            await userService.getAllUsers();
+        const filters: UserSearchFilters = {
+            search: search !== undefined
+                ? String(search)
+                : undefined,
+
+            first_name: first_name !== undefined
+                ? String(first_name)
+                : undefined,
+
+            last_name: last_name !== undefined
+                ? String(last_name)
+                : undefined,
+
+            username: username !== undefined
+                ? String(username)
+                : undefined,
+
+            email: email !== undefined
+                ? String(email)
+                : undefined,
+
+            company_id: company_id !== undefined
+                ? Number(company_id)
+                : undefined,
+
+            role: role !== undefined
+                ? String(role)
+                : undefined
+        };
+
+        const hasFilters = Object.values(filters).some(
+            value => value !== undefined
+        );
+
+        const hasPagination =
+            page !== undefined ||
+            pageSize !== undefined;
+
+        // Retrieve all users if no filters or pagination exist.
+        if (!hasFilters && !hasPagination) {
+
+            const users: UserResponse[] =
+                await userService.getAllUsers();
+
+            return res.status(HTTP_STATUS.OK).json({
+                success: true,
+                users
+            });
+        }
+
+        // Pagination defaults for filtered requests.
+        const pageAsNumber = page === undefined
+            ? 1
+            : Number(page);
+
+        const pageSizeAsNumber = pageSize === undefined
+            ? 10
+            : Number(pageSize);
+
+        const result =
+            await userService.searchUsers(
+                pageAsNumber,
+                pageSizeAsNumber,
+                filters
+            );
 
         return res.status(HTTP_STATUS.OK).json({
             success: true,
-            users
+            ...result
         });
     }
 );
+
 
 /**
  * GET /users/me

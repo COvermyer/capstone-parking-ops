@@ -9,11 +9,16 @@ import {
     Vehicle,
     VehicleResponse,
     UpdateVehicleRequest,
-    CreateVehicleRequest
+    CreateVehicleRequest,
+    VehicleSearchFilters,
+    VehiclePaginationRequest,
+    PaginatedVehicleResponse
 } from "./vehicle.model";
 
 import * as vehicleMapper from "./vehicle.mapper";
 import * as vehicleDAO from "./vehicle.dao";
+
+import lookupService from "../../../services/lookup.service";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
@@ -41,14 +46,12 @@ export const createVehicle = async (
 //              READ
 // =============================
 
-// Retrieve all vehicles.
 export const getAllVehicles = async (): Promise<VehicleResponse[]> => {
     const vehicles: Vehicle[] = await vehicleDAO.getAllVehicles();
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
-// Retrieve a vehicle by ID.
 export const getVehicleById = async (
     vehicle_id: number
 ): Promise<VehicleResponse> => {
@@ -65,7 +68,6 @@ export const getVehicleById = async (
     return vehicleMapper.toVehicleResponse(vehicle);
 };
 
-// Retrieve vehicles belonging to a specific user.
 export const getVehiclesByUserId = async (
     user_id: number
 ): Promise<VehicleResponse[]> => {
@@ -75,7 +77,6 @@ export const getVehiclesByUserId = async (
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
-// Retrieve vehicles by license plate.
 export const getVehiclesByPlate = async (
     plate_number: string
 ): Promise<VehicleResponse[]> => {
@@ -85,7 +86,6 @@ export const getVehiclesByPlate = async (
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
 
-// Retrieve vehicles by VIN.
 export const getVehiclesByVin = async (
     vin: string
 ): Promise<VehicleResponse[]> => {
@@ -93,6 +93,184 @@ export const getVehiclesByVin = async (
         await vehicleDAO.getVehiclesByVin(vin);
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
+};
+
+// =============================
+//          SEARCH / PAGINATION
+// =============================
+
+const normalizeFilters = (
+    filters: VehicleSearchFilters
+): VehicleSearchFilters => {
+    const normalizedFilters = Object.fromEntries(
+        Object.entries(filters)
+            .map(([key, value]) => [
+                key,
+                typeof value === "string" ? value.trim() : value
+            ])
+            .filter(([, value]) =>
+                value !== undefined && value !== ""
+            )
+    ) as VehicleSearchFilters;
+
+    // Limit general and individual text filters.
+    const textFields: (keyof VehicleSearchFilters)[] = [
+        "search",
+        "plate_number",
+        "vin",
+        "make",
+        "color",
+        "state"
+    ];
+
+    for (const field of textFields) {
+        const value = normalizedFilters[field];
+
+        if (typeof value === "string" && value.length > 100) {
+            throw new AppError(
+                `${field} cannot exceed 100 characters`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+    }
+
+    if (
+        normalizedFilters.user_id !== undefined &&
+        (!Number.isSafeInteger(normalizedFilters.user_id) ||
+            normalizedFilters.user_id <= 0)
+    ) {
+        throw new AppError(
+            "Invalid user_id filter",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    if (
+        normalizedFilters.year !== undefined &&
+        (!Number.isInteger(normalizedFilters.year) ||
+            normalizedFilters.year <= 0)
+    ) {
+        throw new AppError(
+            "Invalid year filter",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return normalizedFilters;
+};
+
+const getMatchingLookupIds = (
+    searchValue: string | undefined,
+    lookupValues: Map<number, string>
+): number[] => {
+    if (!searchValue) {
+        return [];
+    }
+
+    const normalizedSearch = searchValue.toLowerCase();
+
+    return Array.from(lookupValues.entries())
+        .filter(([, value]) =>
+            value.toLowerCase().includes(normalizedSearch)
+        )
+        .map(([id]) => id);
+};
+
+const getMatchingStateIds = (
+    searchValue: string | undefined
+): number[] => {
+    if (!searchValue) {
+        return [];
+    }
+
+    const normalizedSearch = searchValue.toLowerCase();
+
+    return Array.from(lookupService.getAllStateCodes().entries())
+        .filter(([, state]) =>
+            state[0].toLowerCase().includes(normalizedSearch)
+        )
+        .map(([id]) => id);
+};
+
+export const searchVehicles = async (
+    request: VehiclePaginationRequest
+): Promise<PaginatedVehicleResponse> => {
+    const {
+        page = 1,
+        pageSize = 10,
+        ...rawFilters
+    } = request;
+
+    if (!Number.isInteger(page) || page < 1) {
+        throw new AppError(
+            "Page must be a positive integer",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    if (
+        !Number.isInteger(pageSize) ||
+        pageSize < 1 ||
+        pageSize > 100
+    ) {
+        throw new AppError(
+            "Page size must be between 1 and 100",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const filters = normalizeFilters(rawFilters);
+
+    const makeCodes = lookupService.getAllMakeCodes();
+    const colorCodes = lookupService.getAllColorCodes();
+
+    // Resolve individual filters and general search into lookup IDs.
+    const lookupIds = {
+        searchMakeIds: filters.search
+            ? getMatchingLookupIds(filters.search, makeCodes)
+            : [],
+        
+        searchColorIds: filters.search
+            ? getMatchingLookupIds(filters.search, colorCodes)
+            : [],
+        
+        searchStateIds: filters.search
+            ? getMatchingStateIds(filters.search)
+            : [],
+        
+        makeIds: filters.make
+            ? getMatchingLookupIds(filters.make, makeCodes)
+            : [],
+        
+        colorIds: filters.color
+            ? getMatchingLookupIds(filters.color, colorCodes)
+            : [],
+        
+        stateIds: filters.state
+            ? getMatchingStateIds(filters.state)
+            : []
+    };
+
+    const result = await vehicleDAO.searchVehicles(
+        filters,
+        lookupIds,
+        page,
+        pageSize
+    );
+
+    const totalPages = Math.ceil(result.totalRecords / pageSize);
+
+    return {
+        vehicles: result.vehicles.map(vehicleMapper.toVehicleResponse),
+        pagination: {
+            page,
+            pageSize,
+            totalRecords: result.totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1
+        }
+    };
 };
 
 // =============================
@@ -104,10 +282,8 @@ export const updateVehicle = async (
 ): Promise<VehicleResponse> => {
     const { vehicle_id } = updateRequest;
 
-    // Verify that the vehicle exists before attempting an update.
     await getVehicleById(vehicle_id);
 
-    // Ensure at least one field was provided for updating.
     const updateFields = Object.keys(updateRequest).filter(
         key => key !== "vehicle_id"
     );
@@ -121,7 +297,6 @@ export const updateVehicle = async (
 
     await vehicleDAO.updateVehicle(updateRequest);
 
-    // Retrieve the updated vehicle and return its mapped response.
     return getVehicleById(vehicle_id);
 };
 
@@ -132,7 +307,6 @@ export const updateVehicle = async (
 export const deleteVehicle = async (
     vehicle_id: number
 ): Promise<void> => {
-    // Verify that the vehicle exists before deleting.
     await getVehicleById(vehicle_id);
 
     const result = await vehicleDAO.deleteVehicles(vehicle_id);

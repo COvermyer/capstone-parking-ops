@@ -11,7 +11,8 @@ import * as permitRequestService from "./permit-request.service";
 import { asyncHandler } from "../../../middleware/async-handler.middleware";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
-import { CreatePermitRequestRequest } from "./permit-request.model";
+import { CreatePermitRequestRequest, PermitRequestPaginationRequest } from "./permit-request.model";
+
 
 /**
  * Parse and validate a permit request ID from route parameters.
@@ -28,6 +29,59 @@ const getRequestId = (value: string): number => {
 
     return requestId;
 };
+
+
+/**
+ * Parse a string query parameter.
+ */
+const getQueryString = (
+    value: unknown,
+    fieldName: string
+): string | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (typeof value !== "string") {
+        throw new AppError(
+            `Invalid ${fieldName}.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return value.trim();
+};
+
+/**
+ * Parse a positive integer query parameter.
+ */
+const getQueryInteger = (
+    value: unknown,
+    fieldName: string
+): number | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (typeof value !== "string" || !/^\d+$/.test(value)) {
+        throw new AppError(
+            `Invalid ${fieldName}.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const parsed = Number(value);
+
+    if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+        throw new AppError(
+            `Invalid ${fieldName}.`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return parsed;
+};
+
 
 /**
  * Create a permit request for the authenticated user.
@@ -49,25 +103,78 @@ export const createPermitRequest: RequestHandler = asyncHandler(
     }
 );
 
+
 /**
- * Get all permit requests.
- * ADMIN / SYSADMIN only.
+ * Search permit requests with pagination.
  *
- * Returns an empty array when no requests exist.
+ * Regular users can search their own requests.
+ * ADMIN / SYSADMIN can search all requests.
  */
 export const getAllPermitRequests: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
-        const permitRequests =
-            await permitRequestService.getAllPermitRequests(
-                req.user!
-            );
+        const allowedParameters = new Set([
+            "page",
+            "pageSize",
+            "search",
+            "request_id",
+            "user_id",
+            "vehicle_id",
+            "lot_id",
+            "permit_request_status_code",
+            "request_date"
+        ]);
+
+        for (const parameter of Object.keys(req.query)) {
+            if (!allowedParameters.has(parameter)) {
+                throw new AppError(
+                    `Unknown search parameter: ${parameter}.`,
+                    HTTP_STATUS.BAD_REQUEST
+                );
+            }
+        }
+
+        const searchRequest: PermitRequestPaginationRequest = {
+            page: getQueryInteger(req.query.page, "page"),
+            pageSize: getQueryInteger(req.query.pageSize, "page size"),
+            search: getQueryString(req.query.search, "search"),
+            request_id: getQueryInteger(
+                req.query.request_id,
+                "request ID"
+            ),
+            user_id: getQueryInteger(
+                req.query.user_id,
+                "user ID"
+            ),
+            vehicle_id: getQueryInteger(
+                req.query.vehicle_id,
+                "vehicle ID"
+            ),
+            lot_id: getQueryInteger(
+                req.query.lot_id,
+                "lot ID"
+            ),
+            permit_request_status_code: getQueryInteger(
+                req.query.permit_request_status_code,
+                "permit request status code"
+            ),
+            request_date: getQueryString(
+                req.query.request_date,
+                "request date"
+            )
+        };
+
+        const result = await permitRequestService.searchPermitRequests(
+            searchRequest,
+            req.user!
+        );
 
         res.status(HTTP_STATUS.OK).json({
             success: true,
-            permitRequests: permitRequests ?? []
+            ...result
         });
     }
 );
+
 
 /**
  * Get permit requests belonging to the authenticated user.

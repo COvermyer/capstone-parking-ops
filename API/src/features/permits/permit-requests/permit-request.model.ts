@@ -41,3 +41,45 @@ export interface UpdatePermitRequestRequest {
     request_id: number;
     permit_request_status_code?: number;
 }
+
+
+export interface PermitRequestUserSummary {
+    user_id: number;
+    first_name: string;
+    last_name: string;
+    company_id: string | null;
+}
+
+export interface PermitRequestResponse extends PermitRequest {
+    user: PermitRequestUserSummary;
+}
+
+export interface PermitRequestSearchFilters {
+    search?: string;
+    request_id?: number;
+    user_id?: number;
+    vehicle_id?: number;
+    lot_id?: number;
+    permit_request_status_code?: number;
+    request_date?: string;
+}
+
+export interface PermitRequestPaginationRequest
+    extends PermitRequestSearchFilters {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface PermitRequestPaginationMetadata {
+    page: number;
+    pageSize: number;
+    totalRecords: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+}
+
+export interface PaginatedPermitRequestResponse {
+    permitRequests: PermitRequestResponse[];
+    pagination: PermitRequestPaginationMetadata;
+}

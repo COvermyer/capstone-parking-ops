@@ -52,3 +52,46 @@ export interface UpdateUserRequest {
     email?: string;
     phone_number?: string;
 }
+
+
+// PAGINATION models
+/**
+ * Filters supported by the User search endpoint.
+ */
+export interface UserSearchFilters {
+    search?: string;
+    first_name?: string;
+    last_name?: string;
+    username?: string;
+    email?: string;
+    company_id?: number;
+    role?: string;
+}
+
+/**
+ * Pagination parameters for User search.
+ */
+export interface UserPaginationRequest extends UserSearchFilters {
+    page: number;
+    pageSize: number;
+}
+
+/**
+ * Pagination metadata returned by the API.
+ */
+export interface PaginationMetadata {
+    page: number;
+    pageSize: number;
+    totalRecords: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+}
+
+/**
+ * Paginated User search response.
+ */
+export interface PaginatedUserResponse {
+    users: UserResponse[];
+    pagination: PaginationMetadata;
+}

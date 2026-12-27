@@ -11,7 +11,10 @@ import {
     PermitRequest,
     CreatePermitRequestRequest,
     CreatePermitRequestRecord,
-    UpdatePermitRequestRequest
+    UpdatePermitRequestRequest,
+    PermitRequestPaginationRequest,
+    PermitRequestSearchFilters,
+    PaginatedPermitRequestResponse
 } from "./permit-request.model";
 
 import {
@@ -30,6 +33,9 @@ import { transaction } from "../../../services/mysql.connector";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
+
+import { toPermitRequestResponse } from "./permit-request.mapper";
+
 
 type Actor = NonNullable<AuthenticatedRequest["user"]>;
 
@@ -67,6 +73,174 @@ const ensureAdmin = async (actor: Actor): Promise<void> => {
         );
     }
 };
+
+
+/**
+ * Normalize and validate permit request search filters.
+ */
+const normalizeSearchFilters = (
+    request: PermitRequestPaginationRequest
+): PermitRequestSearchFilters => {
+    const filters: PermitRequestSearchFilters = {};
+
+    if (request.search !== undefined) {
+        const search = request.search.trim();
+
+        if (search.length > 100) {
+            throw new AppError(
+                "Search text cannot exceed 100 characters.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        if (search) {
+            filters.search = search;
+        }
+    }
+
+    const numericFilters: Array<
+        keyof Pick<
+            PermitRequestSearchFilters,
+            | "request_id"
+            | "user_id"
+            | "vehicle_id"
+            | "lot_id"
+            | "permit_request_status_code"
+        >
+    > = [
+        "request_id",
+        "user_id",
+        "vehicle_id",
+        "lot_id",
+        "permit_request_status_code"
+    ];
+
+    for (const field of numericFilters) {
+        const value = request[field];
+
+        if (value !== undefined) {
+            if (!Number.isSafeInteger(value) || value <= 0) {
+                throw new AppError(
+                    `Invalid ${field.replace(/_/g, " ")}.`,
+                    HTTP_STATUS.BAD_REQUEST
+                );
+            }
+
+            filters[field] = value;
+        }
+    }
+
+    if (request.request_date !== undefined) {
+        const requestDate = request.request_date.trim();
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(requestDate)) {
+            throw new AppError(
+                "Request date must use YYYY-MM-DD format.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const parsedDate = new Date(`${requestDate}T00:00:00.000Z`);
+
+        if (
+            Number.isNaN(parsedDate.getTime()) ||
+            parsedDate.toISOString().slice(0, 10) !== requestDate
+        ) {
+            throw new AppError(
+                "Invalid request date.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        filters.request_date = requestDate;
+    }
+
+    return filters;
+};
+
+/**
+ * Search permit requests with pagination.
+ *
+ * Regular users are restricted to their own requests.
+ * ADMIN and SYSADMIN users may search all requests.
+ */
+export const searchPermitRequests = async (
+    request: PermitRequestPaginationRequest,
+    actor: Actor
+): Promise<PaginatedPermitRequestResponse> => {
+    if (!actor?.user_id) {
+        throw new AppError(
+            "Authentication required.",
+            HTTP_STATUS.UNAUTHORIZED
+        );
+    }
+
+    const page = request.page ?? 1;
+    const pageSize = request.pageSize ?? 10;
+
+    if (!Number.isSafeInteger(page) || page < 1) {
+        throw new AppError(
+            "Page must be a positive integer.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    if (
+        !Number.isSafeInteger(pageSize) ||
+        pageSize < 1 ||
+        pageSize > 100
+    ) {
+        throw new AppError(
+            "Page size must be between 1 and 100.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const filters = normalizeSearchFilters(request);
+
+    const isAdmin = await authorizationService.hasRoles(
+        actor,
+        ["ADMIN", "SYSADMIN"]
+    );
+
+    if (!isAdmin) {
+        if (
+            filters.user_id !== undefined &&
+            filters.user_id !== actor.user_id
+        ) {
+            throw new AppError(
+                "You are not authorized to view another user's permit requests.",
+                HTTP_STATUS.FORBIDDEN
+            );
+        }
+
+        // Always restrict non-admin searches to the authenticated user.
+        filters.user_id = actor.user_id;
+    }
+
+    const result = await permitRequestDAO.searchPermitRequests(
+        filters,
+        page,
+        pageSize
+    );
+
+    const totalPages = Math.ceil(result.totalRecords / pageSize);
+
+    return {
+        permitRequests: result.permitRequests.map(
+            toPermitRequestResponse
+        ),
+        pagination: {
+            page,
+            pageSize,
+            totalRecords: result.totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1 && totalPages > 0
+        }
+    };
+};
+
 
 /**
  * Retrieve a single permit request or throw 404.

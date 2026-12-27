@@ -51,3 +51,33 @@ export interface VehicleResponse {
     vin: string | null;
     created?: string;
 };
+
+export interface VehicleSearchFilters {
+    search?: string;
+    plate_number?: string;
+    vin?: string;
+    user_id?: number;
+    make?: string;
+    color?: string;
+    state?: string;
+    year?: number;
+}
+
+export interface VehiclePaginationRequest extends VehicleSearchFilters {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface PaginationMetadata {
+    page: number;
+    pageSize: number;
+    totalRecords: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+}
+
+export interface PaginatedVehicleResponse {
+    vehicles: VehicleResponse[];
+    pagination: PaginationMetadata;
+}

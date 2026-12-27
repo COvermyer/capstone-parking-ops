@@ -9,9 +9,15 @@ import { executeWithExecutor, getExecutor } from "../../../services/mysql.connec
 import {
     PermitAssignment,
     CreatePermitAssignmentRequest,
-    UpdatePermitAssignmentRequest
+    UpdatePermitAssignmentRequest,
+    PermitAssignmentSearchFilters
 } from "./permit-assignment.model";
-import { buildUpdatePermitAssignmentQuery, PermitAssignmentQueries } from "./permit-assignment.queries";
+import { buildUpdatePermitAssignmentQuery, PermitAssignmentQueries, buildPermitAssignmentSearchQuery } from "./permit-assignment.queries";
+
+import {
+    PermitAssignmentWithUser
+} from "./permit-assignment.mapper";
+
 
 
 // =============================
@@ -75,6 +81,49 @@ export const getPermitAssignmentsByUserId = (
         [userId]
     );
 };
+
+
+export const searchPermitAssignments = async (
+    filters: PermitAssignmentSearchFilters,
+    page: number,
+    pageSize: number,
+    connection?: PoolConnection
+): Promise<{
+    permitAssignments: PermitAssignmentWithUser[];
+    totalRecords: number;
+}> => {
+    const executor = getExecutor(connection);
+
+    const searchQuery = buildPermitAssignmentSearchQuery(filters);
+    const offset = (page - 1) * pageSize;
+
+    const searchSql = PermitAssignmentQueries.searchPermitAssignments
+        .replace("{{WHERE}}", searchQuery.whereClause);
+
+    const countSql = PermitAssignmentQueries.countSearchPermitAssignments
+        .replace("{{WHERE}}", searchQuery.whereClause);
+
+    const permitAssignments =
+        await executeWithExecutor<PermitAssignmentWithUser[]>(
+            executor,
+            searchSql,
+            [...searchQuery.values, pageSize, offset]
+        );
+
+    const countResult = await executeWithExecutor<
+        { totalRecords: number }[]
+    >(
+        executor,
+        countSql,
+        searchQuery.values
+    );
+
+    return {
+        permitAssignments,
+        totalRecords: Number(countResult[0]?.totalRecords ?? 0)
+    };
+};
+
 
 // =============================
 //              UPDATE

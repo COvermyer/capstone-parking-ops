@@ -6,12 +6,73 @@
  */
 
 import { RequestHandler } from "express";
+
 import { asyncHandler } from "../../../middleware/async-handler.middleware";
+
 import * as vehicleService from "./vehicle.service";
+
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
-import { Vehicle, UpdateVehicleRequest } from "./vehicle.model";
+
+import {
+    Vehicle,
+    UpdateVehicleRequest,
+    VehiclePaginationRequest
+} from "./vehicle.model";
+
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
+
+// =============================
+//          QUERY HELPERS
+// =============================
+
+const getQueryString = (
+    value: unknown,
+    fieldName: string
+): string | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (typeof value !== "string") {
+        throw new AppError(
+            `Invalid ${fieldName} parameter`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return value.trim();
+};
+
+const getQueryInteger = (
+    value: unknown,
+    fieldName: string
+): number | undefined => {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    if (
+        typeof value !== "string" ||
+        !/^\d+$/.test(value)
+    ) {
+        throw new AppError(
+            `Invalid ${fieldName} parameter`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const parsedValue = Number(value);
+
+    if (!Number.isSafeInteger(parsedValue)) {
+        throw new AppError(
+            `Invalid ${fieldName} parameter`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return parsedValue;
+};
 
 // =============================
 //              CREATE
@@ -32,17 +93,47 @@ export const createVehicle: RequestHandler = asyncHandler(
 );
 
 // =============================
-//              READ
+//              READ / SEARCH
 // =============================
 
-// Retrieve all vehicles.
+// Retrieve all vehicles or search vehicles with pagination.
 export const getAllVehicles: RequestHandler = asyncHandler(
-    async (_req, res) => {
-        const vehicles = await vehicleService.getAllVehicles();
+    async (req, res) => {
+        const hasSearchParameters = Object.keys(req.query).length > 0;
+
+        // Preserve the original unfiltered response.
+        if (!hasSearchParameters) {
+            const vehicles = await vehicleService.getAllVehicles();
+
+            return res.json({
+                success: true,
+                vehicles
+            });
+        }
+
+        const searchRequest: VehiclePaginationRequest = {
+            page: getQueryInteger(req.query.page, "page"),
+            pageSize: getQueryInteger(req.query.pageSize, "pageSize"),
+
+            search: getQueryString(req.query.search, "search"),
+            plate_number: getQueryString(
+                req.query.plate_number,
+                "plate_number"
+            ),
+            vin: getQueryString(req.query.vin, "vin"),
+            make: getQueryString(req.query.make, "make"),
+            color: getQueryString(req.query.color, "color"),
+            state: getQueryString(req.query.state, "state"),
+
+            user_id: getQueryInteger(req.query.user_id, "user_id"),
+            year: getQueryInteger(req.query.year, "year")
+        };
+
+        const result = await vehicleService.searchVehicles(searchRequest);
 
         return res.json({
             success: true,
-            vehicles
+            ...result
         });
     }
 );

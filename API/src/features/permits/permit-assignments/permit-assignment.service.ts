@@ -12,7 +12,10 @@ import { AuthenticatedRequest } from "../../auth/authenticated-request";
 import {
     PermitAssignment,
     CreatePermitAssignmentRequest,
-    IssuePermitAssignmentRequest
+    IssuePermitAssignmentRequest,
+    PermitAssignmentPaginationRequest,
+    PermitAssignmentSearchFilters,
+    PaginatedPermitAssignmentResponse
 } from "./permit-assignment.model";
 
 import * as permitAssignmentDAO from "./permit-assignment.dao";
@@ -24,6 +27,10 @@ import lookupService from "../../../services/lookup.service";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
+
+import {
+    toPermitAssignmentResponse
+} from "./permit-assignment.mapper";
 
 type Actor = NonNullable<AuthenticatedRequest["user"]>;
 
@@ -242,6 +249,164 @@ export const issuePermitAssignment = async (
 // =============================
 //              READ
 // =============================
+
+
+/**
+ * Normalize and validate permit assignment search filters.
+ */
+const normalizeSearchFilters = (
+    filters: PermitAssignmentSearchFilters
+): PermitAssignmentSearchFilters => {
+    const normalized = Object.fromEntries(
+        Object.entries(filters)
+            .map(([key, value]) => [
+                key,
+                typeof value === "string" ? value.trim() : value
+            ])
+            .filter(([, value]) =>
+                value !== undefined && value !== ""
+            )
+    ) as PermitAssignmentSearchFilters;
+
+    const textFields: (keyof PermitAssignmentSearchFilters)[] = [
+        "search",
+        "barcode",
+        "expiration_date"
+    ];
+
+    for (const field of textFields) {
+        const value = normalized[field];
+
+        if (typeof value === "string" && value.length > 100) {
+            throw new AppError(
+                `${field} cannot exceed 100 characters.`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+    }
+
+    const numericFields: (keyof PermitAssignmentSearchFilters)[] = [
+        "permit_id",
+        "user_id",
+        "vehicle_id",
+        "lot_id",
+        "permit_status_code"
+    ];
+
+    for (const field of numericFields) {
+        const value = normalized[field];
+
+        if (
+            value !== undefined &&
+            (
+                typeof value !== "number" ||
+                !Number.isSafeInteger(value) ||
+                value <= 0
+            )
+        ) {
+            throw new AppError(
+                `Invalid ${field} filter.`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+    }
+
+    if (
+        normalized.expiration_date !== undefined &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(normalized.expiration_date)
+    ) {
+        throw new AppError(
+            "Expiration date must use YYYY-MM-DD format.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    return normalized;
+};
+
+/**
+ * Search permit assignments with pagination.
+ *
+ * ADMIN / SYSADMIN can search all assignments.
+ * Regular users are restricted to their own assignments.
+ */
+export const searchPermitAssignments = async (
+    request: PermitAssignmentPaginationRequest,
+    actor: Actor
+): Promise<PaginatedPermitAssignmentResponse> => {
+    const page = request.page ?? 1;
+    const pageSize = request.pageSize ?? 10;
+
+    if (!Number.isInteger(page) || page < 1) {
+        throw new AppError(
+            "Page must be a positive integer.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    if (
+        !Number.isInteger(pageSize) ||
+        pageSize < 1 ||
+        pageSize > 100
+    ) {
+        throw new AppError(
+            "Page size must be between 1 and 100.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const {
+        page: _page,
+        pageSize: _pageSize,
+        ...rawFilters
+    } = request;
+
+    const filters = normalizeSearchFilters(rawFilters);
+
+    const isAdmin = await authorizationService.hasRoles(
+        actor,
+        ["ADMIN", "SYSADMIN"]
+    );
+
+    if (!isAdmin) {
+        if (
+            filters.user_id !== undefined &&
+            filters.user_id !== actor.user_id
+        ) {
+            throw new AppError(
+                "You are not authorized to view another user's permit assignments.",
+                HTTP_STATUS.FORBIDDEN
+            );
+        }
+
+        filters.user_id = actor.user_id;
+    }
+
+    const result = await permitAssignmentDAO.searchPermitAssignments(
+        filters,
+        page,
+        pageSize
+    );
+
+    const permitAssignments = result.permitAssignments.map(
+        toPermitAssignmentResponse
+    );
+
+    const totalPages = Math.ceil(result.totalRecords / pageSize);
+
+    return {
+        permitAssignments,
+        pagination: {
+            page,
+            pageSize,
+            totalRecords: result.totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1
+        }
+    };
+};
+
 
 /**
  * Retrieve all permit assignments.

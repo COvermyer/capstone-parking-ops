@@ -20,10 +20,19 @@ import {
 
 import {
     buildUpdateUserQuery,
-    userQueries
+    userQueries,
+    buildUserSearchWhere
 } from "./user.queries";
 
 import { UpdateQuery } from "../../../types/update-query.model";
+
+import {
+    UserSearchFilters
+} from "./user.model";
+
+interface UserCountRow {
+    totalRecords: number;
+}
 
 /**
  * Raw database result before converting roles into an array.
@@ -159,6 +168,58 @@ export const readUserByCompanyId = async (
 
     return rows.map(mapUserResponse);
 };
+
+
+/**
+ * Search users with pagination and filtering.
+ */
+export const searchUsers = async (
+    filters: UserSearchFilters,
+    page: number,
+    pageSize: number,
+    connection?: PoolConnection
+): Promise<{
+    users: UserResponse[];
+    totalRecords: number;
+}> => {
+
+    const executor = getExecutor(connection);
+
+    const {
+        where,
+        values
+    } = buildUserSearchWhere(filters);
+
+    // Retrieve matching users.
+    const rows = await executeWithExecutor<UserResponseRow[]>(
+        executor,
+        `
+            ${userQueries.searchUsers
+                .replace("/* WHERE clause inserted dynamically */", where)}
+        `,
+        [
+            ...values,
+            pageSize,
+            (page - 1) * pageSize
+        ]
+    );
+
+    // Retrieve total matching records.
+    const countRows = await executeWithExecutor<UserCountRow[]>(
+        executor,
+        `
+            ${userQueries.countSearchUsers
+                .replace("/* WHERE clause inserted dynamically */", where)}
+        `,
+        values
+    );
+
+    return {
+        users: rows.map(mapUserResponse),
+        totalRecords: Number(countRows[0]?.totalRecords ?? 0)
+    };
+};
+
 
 // =============================
 //              UPDATE

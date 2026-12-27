@@ -167,6 +167,9 @@ class LookupService {
         }
         return undefined;
     }
+    getAllColorCodes(): Map<number, string> {
+        return this.colorCodes;
+    }
 
     
     // Getters for Make
@@ -179,6 +182,9 @@ class LookupService {
             if (value === makeName) return key;
         }
         return undefined;
+    }
+    getAllMakeCodes(): Map<number, string> {
+        return this.makeCodes;
     }
 
     // =============================
@@ -268,6 +274,8 @@ class LookupService {
             `[lookup.service][getPermitStatusCodeIdByMessage][Error] Unknown permit status: ${statusMessage}`
         );
     }
+
+    
 }
 
 export default new LookupService();

@@ -18,6 +18,11 @@ import {
     UpdateUserRequest
 } from "./user.model";
 
+import {
+    UserSearchFilters,
+    PaginatedUserResponse
+} from "./user.model";
+
 import { OkPacket, PoolConnection } from "mysql";
 import { transaction } from "../../../services/mysql.connector";
 
@@ -152,6 +157,89 @@ export const getUserByUsername = async (
 
     return populateUserResponse(users[0]);
 };
+
+
+
+/**
+ * Search users with filtering and pagination.
+ *
+ * Validates pagination parameters, normalizes search filters,
+ * retrieves matching users, and constructs pagination metadata.
+ */
+export const searchUsers = async (
+    page: number,
+    pageSize: number,
+    filters: UserSearchFilters = {}
+): Promise<PaginatedUserResponse> => {
+
+    // Validate pagination parameters.
+    if (
+        !Number.isInteger(page) ||
+        page <= 0 ||
+        !Number.isInteger(pageSize) ||
+        pageSize <= 0 ||
+        pageSize > 100
+    ) {
+        throw new AppError(
+            "Invalid pagination parameters. Page must be positive and pageSize must be between 1 and 100.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    // Validate company ID.
+    if (
+        filters.company_id !== undefined &&
+        (
+            !Number.isInteger(filters.company_id) ||
+            filters.company_id <= 0
+        )
+    ) {
+        throw new AppError(
+            "Invalid company ID filter.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    // Normalize and sanitize search filters.
+    const normalizedFilters = Object.fromEntries(
+        Object.entries(filters)
+            .map(([key, value]) => [
+                key,
+                typeof value === "string"
+                    ? value.trim()
+                    : value
+            ])
+            .filter(([, value]) =>
+                value !== undefined && value !== ""
+            )
+    ) as UserSearchFilters;
+
+    // Retrieve matching users and total record count.
+    const result = await userDAO.searchUsers(
+        normalizedFilters,
+        page,
+        pageSize
+    );
+
+    // Calculate pagination metadata.
+    const totalPages = Math.ceil(
+        result.totalRecords / pageSize
+    );
+
+    return {
+        users: result.users,
+        pagination: {
+            page,
+            pageSize,
+            totalRecords: result.totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1 && totalPages > 0
+        }
+    };
+};
+
+
 
 // =============================
 //             CREATE

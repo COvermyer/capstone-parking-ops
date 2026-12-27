@@ -21,7 +21,10 @@ import {
     Citation,
     CitationResponse,
     CreateCitationRequest,
-    UpdateCitationRequest
+    UpdateCitationRequest,
+    CitationSearchFilters,
+    CitationPaginationRequest,
+    PaginatedCitationResponse
 } from "./citation.model";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
@@ -373,6 +376,176 @@ export const getCitationsByVehicleId = async (
         )
     );
 };
+
+
+// =============================
+//          SEARCH / PAGINATION
+// =============================
+
+const normalizeCitationFilters = (
+    filters: CitationSearchFilters
+): CitationSearchFilters => {
+    const normalizedFilters = Object.fromEntries(
+        Object.entries(filters)
+            .map(([key, value]) => [
+                key,
+                typeof value === "string" ? value.trim() : value
+            ])
+            .filter(([, value]) =>
+                value !== undefined && value !== ""
+            )
+    ) as CitationSearchFilters;
+
+    const textFields: (keyof CitationSearchFilters)[] = [
+        "search",
+        "barcode",
+        "citation_status"
+    ];
+
+    for (const field of textFields) {
+        const value = normalizedFilters[field];
+
+        if (typeof value === "string" && value.length > 100) {
+            throw new AppError(
+                `${field} cannot exceed 100 characters`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+    }
+
+    const numericFields: (keyof CitationSearchFilters)[] = [
+        "citation_id",
+        "citation_status_code",
+        "vehicle_id",
+        "user_id",
+        "appeal_id",
+        "appeal_status_code",
+        "location_id"
+    ];
+
+    for (const field of numericFields) {
+        const value = normalizedFilters[field];
+
+        if (
+            value !== undefined &&
+            (!Number.isSafeInteger(value) || Number(value) <= 0)
+        ) {
+            throw new AppError(
+                `Invalid ${field} filter`,
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+    }
+
+    return normalizedFilters;
+};
+
+const getMatchingStatusIds = (
+    searchValue: string | undefined,
+    statusCodes: Map<number, string>
+): number[] => {
+    if (!searchValue) {
+        return [];
+    }
+
+    const normalizedSearch = searchValue.toLowerCase();
+
+    return Array.from(statusCodes.entries())
+        .filter(([, status]) =>
+            status.toLowerCase().includes(normalizedSearch)
+        )
+        .map(([id]) => id);
+};
+
+export const searchCitations = async (
+    request: CitationPaginationRequest
+): Promise<PaginatedCitationResponse> => {
+    const {
+        page = 1,
+        pageSize = 10,
+        ...rawFilters
+    } = request;
+
+    if (!Number.isInteger(page) || page < 1) {
+        throw new AppError(
+            "Page must be a positive integer",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    if (
+        !Number.isInteger(pageSize) ||
+        pageSize < 1 ||
+        pageSize > 100
+    ) {
+        throw new AppError(
+            "Page size must be between 1 and 100",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    const filters = normalizeCitationFilters(rawFilters);
+
+    const citationStatusCodes =
+        lookupService.getAllCitationStatusCodes();
+
+    const appealStatusCodes =
+        lookupService.getAllAppealStatusCodes();
+
+    const lookupIds = {
+        searchCitationStatusIds: filters.search
+            ? getMatchingStatusIds(
+                filters.search,
+                citationStatusCodes
+            )
+            : [],
+
+        searchAppealStatusIds: filters.search
+            ? getMatchingStatusIds(
+                filters.search,
+                appealStatusCodes
+            )
+            : [],
+
+        citationStatusIds: filters.citation_status
+            ? getMatchingStatusIds(
+                filters.citation_status,
+                citationStatusCodes
+            )
+            : []
+    };
+
+    const result = await citationDAO.searchCitations(
+        filters,
+        lookupIds,
+        page,
+        pageSize
+    );
+
+    // Build full citation responses only for the current page.
+    const citations = await Promise.all(
+        result.citations.map((citation) =>
+            buildCitationResponse(citation)
+        )
+    );
+
+    const totalPages = Math.ceil(
+        result.totalRecords / pageSize
+    );
+
+    return {
+        citations,
+        pagination: {
+            page,
+            pageSize,
+            totalRecords: result.totalRecords,
+            totalPages,
+            hasNextPage: page < totalPages,
+            hasPreviousPage: page > 1
+        }
+    };
+};
+
 
 
 /**
