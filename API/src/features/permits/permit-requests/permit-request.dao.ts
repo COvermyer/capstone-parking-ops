@@ -6,15 +6,29 @@
 
 import { OkPacket, PoolConnection } from "mysql";
 import { executeWithExecutor, getExecutor } from "../../../services/mysql.connector";
-import { buildUpdatePermitRequestQuery, permitRequestQueries } from "./permit-request.queries";
-import { PermitRequest, UpdatePermitRequestRequest } from "./permit-request.model";
+import {
+    buildUpdatePermitRequestQuery,
+    permitRequestQueries
+} from "./permit-request.queries";
+import {
+    CreatePermitRequestRecord,
+    PermitRequest,
+    UpdatePermitRequestRequest
+} from "./permit-request.model";
 
 // =============================
 //              CREATE
 // =============================
-export const createPermitRequest = (permitRequest: PermitRequest, connection?: PoolConnection) => {
+
+export const createPermitRequest = (
+    permitRequest: CreatePermitRequestRecord,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, permitRequestQueries.createPermitRequest, 
+
+    return executeWithExecutor<OkPacket>(
+        executor,
+        permitRequestQueries.createPermitRequest,
         [
             permitRequest.permit_request_status_code,
             permitRequest.lot_id,
@@ -27,29 +41,74 @@ export const createPermitRequest = (permitRequest: PermitRequest, connection?: P
 // =============================
 //              READ
 // =============================
-export const getAllPermitRequests = (requestId: number, connection?: PoolConnection) => {
+
+export const getAllPermitRequests = (connection?: PoolConnection) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<PermitRequest[]>(executor, permitRequestQueries.getAllPermitRequests, [requestId]);
+
+    return executeWithExecutor<PermitRequest[]>(
+        executor,
+        permitRequestQueries.getAllPermitRequests,
+        []
+    );
 };
 
-export const getPermitAssignmentById = (connection?: PoolConnection) => {
+export const getPermitRequestById = (
+    requestId: number,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<PermitRequest[]>(executor, permitRequestQueries.getPermitRequestById, []);
+
+    return executeWithExecutor<PermitRequest[]>(
+        executor,
+        permitRequestQueries.getPermitRequestById,
+        [requestId]
+    );
+};
+
+export const getPermitRequestsByUserId = (
+    userId: number,
+    connection?: PoolConnection
+) => {
+    const executor = getExecutor(connection);
+
+    return executeWithExecutor<PermitRequest[]>(
+        executor,
+        permitRequestQueries.getPermitRequestsByUserId,
+        [userId]
+    );
 };
 
 // =============================
 //              UPDATE
 // =============================
-export const updatePermitRequest = (updatePermitRequestRequest: UpdatePermitRequestRequest, connection?: PoolConnection) => {
-    const updateQuery= buildUpdatePermitRequestQuery(updatePermitRequestRequest);
+
+export const updatePermitRequest = (
+    updatePermitRequestRequest: UpdatePermitRequestRequest,
+    connection?: PoolConnection
+) => {
+    const updateQuery = buildUpdatePermitRequestQuery(updatePermitRequestRequest);
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, updateQuery.sql, updateQuery.values);
+
+    return executeWithExecutor<OkPacket>(
+        executor,
+        updateQuery.sql,
+        updateQuery.values
+    );
 };
 
 // =============================
 //              DELETE
 // =============================
-export const deletePermitRequest = (requestId: number, connection?: PoolConnection) => {
+
+export const deletePermitRequest = (
+    requestId: number,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, permitRequestQueries.deletePermitRequest, [requestId]);
+
+    return executeWithExecutor<OkPacket>(
+        executor,
+        permitRequestQueries.deletePermitRequest,
+        [requestId]
+    );
 };

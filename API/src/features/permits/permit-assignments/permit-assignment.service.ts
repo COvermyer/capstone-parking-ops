@@ -1,0 +1,281 @@
+
+/**
+ * Author: Caleb Overmyer
+ * Filename: permit-assignment.service.ts
+ * Created: 2026-12-26
+ */
+
+import { randomInt } from "crypto";
+import { AuthenticatedRequest } from "../../auth/authenticated-request";
+import { JwtPayload } from "../../../types/jwt-payload";
+
+import {
+    PermitAssignment,
+    CreatePermitAssignmentRequest,
+    IssuePermitAssignmentRequest
+} from "./permit-assignment.model";
+
+import * as permitAssignmentDAO from "./permit-assignment.dao";
+import * as lotDAO from "../../permits/lots/lot.dao";
+import * as vehicleService from "../../vehicles/vehicles/vehicle.service";
+import * as authorizationService from "../../../services/authorization.service";
+
+import lookupService from "../../../services/lookup.service";
+
+import { HTTP_STATUS } from "../../../common/errors/error-codes";
+import { AppError } from "../../../common/errors/app.error";
+
+// =============================
+//          AUTHORIZATION
+// =============================
+
+type PermitAssignmentActor = AuthenticatedRequest["user"];
+
+/**
+ * Ensure the requesting user has administrator privileges.
+ */
+const ensureAdmin = async (actor: PermitAssignmentActor): Promise<void> => {
+    const authorized = await authorizationService.hasRoles(
+        actor as JwtPayload,
+        ["ADMIN", "SYSADMIN"]
+    );
+
+    if (!authorized) {
+        throw new AppError(
+            "You are not authorized to manage permit assignments",
+            HTTP_STATUS.FORBIDDEN
+        );
+    }
+};
+
+// =============================
+//          VALIDATION
+// =============================
+
+/**
+ * Validate that an ID is a positive integer.
+ */
+const validateId = (id: number, fieldName: string): void => {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(
+            `Invalid ${fieldName}`,
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+};
+
+/**
+ * Ensure the specified lot exists.
+ */
+const validateLot = async (lotId: number): Promise<void> => {
+    const lots = await lotDAO.getLotsById(lotId);
+
+    if (lots.length === 0) {
+        throw new AppError(
+            "The specified parking lot does not exist",
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+};
+
+/**
+ * Ensure the vehicle exists and is assigned to the specified user.
+ */
+const validateVehicleOwnership = async (
+    vehicleId: number,
+    userId: number
+): Promise<void> => {
+    const vehicle = await vehicleService.getVehicleById(vehicleId);
+
+    if (vehicle.user_id === null || vehicle.user_id !== userId) {
+        throw new AppError(
+            "The specified vehicle is not assigned to the selected user",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+};
+
+/**
+ * Validate an optional expiration date.
+ */
+const validateExpirationDate = (
+    expirationDate?: string | null
+): void => {
+    if (expirationDate === undefined || expirationDate === null) {
+        return;
+    }
+
+    if (
+        typeof expirationDate !== "string" ||
+        Number.isNaN(Date.parse(expirationDate))
+    ) {
+        throw new AppError(
+            "Invalid permit expiration date",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+};
+
+// =============================
+//       LOOKUP HELPERS
+// =============================
+
+/**
+ * Retrieve the assignment status ID for active permits.
+ */
+const getActivePermitStatusId = (): number => {
+    try {
+        return lookupService.getPermitStatusCodeIdByMessage("active");
+    } catch {
+        throw new AppError(
+            "Unable to retrieve the active permit status",
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
+    }
+};
+
+// =============================
+//       BARCODE GENERATION
+// =============================
+
+/**
+ * Generate a unique permit barcode.
+ *
+ * Format: PER-YYYY-XXXXX
+ *
+ * Checks the database for an existing barcode before returning.
+ */
+const generatePermitBarcode = async (): Promise<string> => {
+    const currentYear = new Date().getFullYear();
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+        const barcodeNumber = randomInt(0, 100000)
+            .toString()
+            .padStart(5, "0");
+
+        const barcode = `PER-${currentYear}-${barcodeNumber}`;
+
+        const existing =
+            await permitAssignmentDAO.getPermitAssignmentByBarcode(barcode);
+
+        if (existing.length === 0) {
+            return barcode;
+        }
+    }
+
+    throw new AppError(
+        "Unable to generate a unique permit barcode",
+        HTTP_STATUS.INTERNAL_SERVER_ERROR
+    );
+};
+
+// =============================
+//              CREATE
+// =============================
+
+/**
+ * Directly issue a permit to a user without requiring a permit request.
+ *
+ * ADMIN / SYSADMIN only.
+ */
+export const issuePermitAssignment = async (
+    request: IssuePermitAssignmentRequest,
+    actor: PermitAssignmentActor
+): Promise<PermitAssignment> => {
+    await ensureAdmin(actor);
+
+    validateId(request.user_id, "user ID");
+    validateId(request.vehicle_id, "vehicle ID");
+    validateId(request.lot_id, "lot ID");
+
+    validateExpirationDate(request.expiration_date);
+
+    // Validate that the selected lot exists.
+    await validateLot(request.lot_id);
+
+    // Validate that the vehicle belongs to the selected user.
+    await validateVehicleOwnership(
+        request.vehicle_id,
+        request.user_id
+    );
+
+    // Generate backend-controlled assignment values.
+    const barcode = await generatePermitBarcode();
+    const activeStatusId = getActivePermitStatusId();
+
+    const assignmentRecord: CreatePermitAssignmentRequest = {
+        barcode,
+        vehicle_id: request.vehicle_id,
+        user_id: request.user_id,
+        lot_id: request.lot_id,
+        permit_status_code: activeStatusId,
+        expiration_date: request.expiration_date ?? null
+    };
+
+    const result = await permitAssignmentDAO.createPermitAssignment(
+        assignmentRecord
+    );
+
+    if (!result.insertId) {
+        throw new AppError(
+            "Failed to issue permit assignment",
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
+    }
+
+    const assignments = await permitAssignmentDAO.getPermitAssignmentsById(
+        result.insertId
+    );
+
+    if (assignments.length === 0) {
+        throw new AppError(
+            "Permit was issued but could not be retrieved",
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
+    }
+
+    return assignments[0];
+};
+
+// =============================
+//              READ
+// =============================
+
+/**
+ * Retrieve all permit assignments.
+ *
+ * ADMIN / SYSADMIN only.
+ */
+export const getAllPermitAssignments = async (
+    actor: PermitAssignmentActor
+): Promise<PermitAssignment[]> => {
+    await ensureAdmin(actor);
+
+    return permitAssignmentDAO.getAllPermitAssignments();
+};
+
+/**
+ * Retrieve a permit assignment by ID.
+ *
+ * ADMIN / SYSADMIN only.
+ */
+export const getPermitAssignmentById = async (
+    permitId: number,
+    actor: PermitAssignmentActor
+): Promise<PermitAssignment> => {
+    await ensureAdmin(actor);
+
+    validateId(permitId, "permit ID");
+
+    const assignments =
+        await permitAssignmentDAO.getPermitAssignmentsById(permitId);
+
+    if (assignments.length === 0) {
+        throw new AppError(
+            "Permit assignment not found",
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+
+    return assignments[0];
+};

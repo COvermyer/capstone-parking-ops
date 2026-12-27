@@ -20,6 +20,7 @@ import * as citationOffenseCodeService from '../features/citations/citation-offe
 import { CitationOffenseCode } from '../features/citations/citation-offense-codes/citation-offense-code.model';
 import * as citationStatusCodeService from '../features/citations/citation-status-codes/citation-status-code.service';
 import * as vehicleMakeCodeService from '../features/vehicles/vehicle-make-codes/vehicle-make-code.service';
+import * as permitRequestStatusCodeService from '../features/permits/permit-request-status-codes/permit-request-status-code.service';
 
 /**
  * Acts as a registry of all lookup tables to eliminate repeated database queries/excessive pool usage for static data
@@ -59,6 +60,15 @@ class LookupService {
             let permitStatusCodeEntities = await permitStatusCodeService.getPermitStatusCodes();
             permitStatusCodeEntities.forEach(status => {
                 this.permitStatusCodes.set(status.status_code, status.status_message);
+            });
+
+            // Permit Request Status Codes
+            const permitRequestStatusCodeEntities = await permitRequestStatusCodeService.getPermitRequestStatusCodes();
+            permitRequestStatusCodeEntities.forEach(status => {
+                this.permitRequestStatusCodes.set(
+                    status.status_code,
+                    status.status_message
+                );
             });
             
             // appeal status codes
@@ -101,6 +111,7 @@ class LookupService {
             // Log the number of entries in each lookup table
             console.log(`[lookup.service][initialize][Success]: Initialized userRoles lookup table with ${this.userRoles.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized permitStatusCodes lookup table with ${this.permitStatusCodes.size} entries`);
+            console.log(`[lookup.service][initialize][Success]: Initialized permitRequestStatusCodes lookup table with ${this.permitRequestStatusCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized appealStatusCodes lookup table with ${this.appealStatusCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized stateCodes lookup table with ${this.stateCodes.size} entries`);
             console.log(`[lookup.service][initialize][Success]: Initialized colorCodes lookup table with ${this.colorCodes.size} entries`);
@@ -201,6 +212,61 @@ class LookupService {
 
     getAllCitationStatusCodes(): Map<number, string> {
         return this.citationStatusCodes;
+    }
+
+    // =============================
+    //   PERMIT REQUEST STATUS CODES
+    // =============================
+
+    getPermitRequestStatusCode(id: number): string | undefined {
+        return this.permitRequestStatusCodes.get(id);
+    }
+
+    getAllPermitRequestStatusCodes(): Map<number, string> {
+        return this.permitRequestStatusCodes;
+    }
+
+    getPermitRequestStatusCodeIdByMessage(statusMessage: string): number {
+        for (const [key, value] of this.permitRequestStatusCodes) {
+            if (value === statusMessage) return key;
+        }
+
+        throw new Error(
+            `[lookup.service][getPermitRequestStatusCodeIdByMessage][Error] Unknown permit request status: ${statusMessage}`
+        );
+    }
+
+    // =============================
+    //  PERMIT ASSIGNMENT STATUS CODES
+    // =============================
+    
+    /**
+     * Retrieves a permit assignment status message by ID.
+     */
+    getPermitStatusCode(id: number): string | undefined {
+        return this.permitStatusCodes.get(id);
+    }
+    
+    /**
+     * Retrieves all permit assignment status codes.
+     */
+    getAllPermitStatusCodes(): Map<number, string> {
+        return this.permitStatusCodes;
+    }
+    
+    /**
+     * Retrieves a permit assignment status ID by its message.
+     */
+    getPermitStatusCodeIdByMessage(statusMessage: string): number {
+        for (const [key, value] of this.permitStatusCodes) {
+            if (value === statusMessage) {
+                return key;
+            }
+        }
+    
+        throw new Error(
+            `[lookup.service][getPermitStatusCodeIdByMessage][Error] Unknown permit status: ${statusMessage}`
+        );
     }
 }
 

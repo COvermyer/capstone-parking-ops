@@ -5,16 +5,16 @@
  */
 
 import { OkPacket, PoolConnection } from "mysql";
-import { PermitRequestStatusCode } from "./permit-request-status-code.model";
+import { PermitRequestStatusCode, CreatePermitRequestStatusCodeRequest } from "./permit-request-status-code.model";
 import { executeWithExecutor, getExecutor } from "../../../services/mysql.connector";
 import { permitRequestStatusCodeQueries } from "./permit-request-status-code.queries";
 
 // =============================
 //              CREATE
 // =============================
-export const createPermitRequestStatusCode = (permitRequestStatusCode: PermitRequestStatusCode, connection?: PoolConnection) => {
+export const createPermitRequestStatusCode = (request: CreatePermitRequestStatusCodeRequest, connection?: PoolConnection) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, permitRequestStatusCodeQueries.createPermitRequestStatusCode, [permitRequestStatusCode.status_message]);
+    return executeWithExecutor<OkPacket>(executor, permitRequestStatusCodeQueries.createPermitRequestStatusCode, [request.status_message]);
 };
 
 // =============================

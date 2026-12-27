@@ -21,6 +21,10 @@ import lookupService from './services/lookup.service';
 import userRoutes from './features/users/users/user.routes';
 import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
 import citationRoutes from './features/citations/citations/citation.router';
+import permitRequestRoutes from "./features/permits/permit-requests/permit-request.routes";
+import permitAssignmentRoutes from "./features/permits/permit-assignments/permit-assignment.routes";
+
+
 // import userRoleCodeRoutes from './features/user-role-codes/user-role-codes.routes';
 // import stateCodeRoutes from './features/state-codes/state-code.routes';
 // import appealStatusCodeRoutes from './features/appeal-status-codes/appeal-status-code.routes';
@@ -51,6 +55,8 @@ app.use(apiRateLimiter); // Limit api requests to 100 per minute per user
 app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/citations', citationRoutes);
+app.use("/api/permit-requests", permitRequestRoutes);
+app.use("/api/permit-assignments", permitAssignmentRoutes);
 
 // Authentication
 app.use('/auth', authRoutes);

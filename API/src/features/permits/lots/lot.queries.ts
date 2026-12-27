@@ -43,6 +43,10 @@ export const buildUpdateLotQuery = (
         setClauses.push('lot_code = ?');
         values.push(request.lot_code);
     }
+
+    if (setClauses.length === 0) {
+        throw new Error("No fields provided for lot update");
+    }
     
     values.push(request.lot_id);
 

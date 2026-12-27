@@ -14,6 +14,7 @@ export const PermitAssignmentQueries = {
     // Read
     getAllPermitAssignments: `SELECT * FROM permit_assignments;`,
     getPermitAssignmentById: `SELECT * FROM permit_assignments WHERE permit_id = ?;`,
+    getPermitAssignmentByBarcode: `SELECT * FROM permit_assignments WHERE barcode = ?;`,
 
     // Update
     // QB

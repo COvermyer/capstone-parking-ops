@@ -8,3 +8,7 @@ export interface PermitRequestStatusCode {
     status_message: string;
     created?: string;
 }
+
+export interface CreatePermitRequestStatusCodeRequest {
+    status_message: string;
+}

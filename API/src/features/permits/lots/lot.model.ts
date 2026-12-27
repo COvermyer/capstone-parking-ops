@@ -1,3 +1,4 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: lot.model.ts
@@ -10,6 +11,12 @@ export interface Lot {
     total_spaces: number;
     lot_code: string;
     created?: string;
+}
+
+export interface CreateLotRequest {
+    lot_name: string;
+    total_spaces: number;
+    lot_code: string;
 }
 
 export interface UpdateLotRequest {

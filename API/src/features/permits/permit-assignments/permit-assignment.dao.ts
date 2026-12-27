@@ -6,23 +6,33 @@
 
 import { OkPacket, PoolConnection } from "mysql";
 import { executeWithExecutor, getExecutor } from "../../../services/mysql.connector";
-import { PermitAssignment, UpdatePermitAssignmentRequest } from "./permit-assignment.model";
+import {
+    PermitAssignment,
+    CreatePermitAssignmentRequest,
+    UpdatePermitAssignmentRequest
+} from "./permit-assignment.model";
 import { buildUpdatePermitAssignmentQuery, PermitAssignmentQueries } from "./permit-assignment.queries";
 
 
 // =============================
 //              CREATE
 // =============================
-export const createPermitAssignment = (permitAssignment: PermitAssignment, connection?: PoolConnection) => {
+export const createPermitAssignment = (
+    permitAssignment: CreatePermitAssignmentRequest,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, PermitAssignmentQueries.createPermitAssignment, 
+
+    return executeWithExecutor<OkPacket>(
+        executor,
+        PermitAssignmentQueries.createPermitAssignment,
         [
             permitAssignment.barcode,
-            permitAssignment.vehicle_id, 
-            permitAssignment.user_id, 
-            permitAssignment.lot_id, 
-            permitAssignment.permit_status_code, 
-            permitAssignment.expiration_date
+            permitAssignment.vehicle_id,
+            permitAssignment.user_id,
+            permitAssignment.lot_id,
+            permitAssignment.permit_status_code,
+            permitAssignment.expiration_date ?? null
         ]
     );
 };
@@ -38,6 +48,19 @@ export const getAllPermitAssignments = (connection?: PoolConnection) => {
 export const getPermitAssignmentsById = (permitId: number, connection?: PoolConnection) => {
     const executor = getExecutor(connection);
     return executeWithExecutor<PermitAssignment[]>(executor, PermitAssignmentQueries.getPermitAssignmentById, [permitId]);
+};
+
+export const getPermitAssignmentByBarcode = (
+    barcode: string,
+    connection?: PoolConnection
+) => {
+    const executor = getExecutor(connection);
+
+    return executeWithExecutor<PermitAssignment[]>(
+        executor,
+        PermitAssignmentQueries.getPermitAssignmentByBarcode,
+        [barcode]
+    );
 };
 
 // =============================
