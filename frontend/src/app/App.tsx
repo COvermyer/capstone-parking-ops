@@ -5,6 +5,7 @@ import { AuthProvider } from '../contexts/AuthContext';
 
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
+import UserManagementPage from '../pages/UserManagementPage';
 
 import Unauthorized from '../pages/Unauthorized';
 
@@ -59,11 +60,6 @@ const App = () => (
                         />
 
                         <Route
-                            path="/users"
-                            element={<h1>Users</h1>}
-                        />
-
-                        <Route
                             path="/unauthorized"
                             element={<Unauthorized />}
                         />
@@ -77,6 +73,11 @@ const App = () => (
                             <Route
                                 path="/protected"
                                 element={<h1>Protected</h1>}
+                            />
+
+                            <Route
+                                path="/users"
+                                element={<UserManagementPage />}
                             />
 
                             {/* Test another user's summary */}

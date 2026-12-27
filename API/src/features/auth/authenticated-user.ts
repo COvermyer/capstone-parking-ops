@@ -11,7 +11,7 @@
  */
 export interface AuthenticatedUser {
     user_id: number;
-    company_id: number;
+    company_id: string | null;
     username: string;
     first_name: string;
     last_name: string;

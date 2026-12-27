@@ -10,7 +10,7 @@
  */
 export interface User {
     user_id: number;
-    company_id: number;
+    company_id: string | null;
     first_name: string;
     last_name: string;
     email: string;
@@ -46,7 +46,7 @@ export interface CreateUserRequest {
  */
 export interface UpdateUserRequest {
     user_id: number;
-    company_id?: number;
+    company_id?: string;
     first_name?: string;
     last_name?: string;
     email?: string;
@@ -64,7 +64,7 @@ export interface UserSearchFilters {
     last_name?: string;
     username?: string;
     email?: string;
-    company_id?: number;
+    company_id?: string;
     role?: string;
 }
 

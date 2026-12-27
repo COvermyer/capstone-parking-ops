@@ -120,7 +120,7 @@ export const getUsers: RequestHandler = asyncHandler(
                 : undefined,
 
             company_id: company_id !== undefined
-                ? Number(company_id)
+                ? String(company_id)
                 : undefined,
 
             role: role !== undefined

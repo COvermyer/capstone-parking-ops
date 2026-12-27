@@ -8,7 +8,7 @@ export const APP_NAVIGATION: NavigationGroup[] = [
         items: [
             {
                 label: 'Dashboard',
-                path: '/dashboard',
+                path: '/',
                 icon: <Icon name="dashboard" />,
             },
         ],

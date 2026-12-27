@@ -160,6 +160,7 @@ export const getUserByUsername = async (
 
 
 
+
 /**
  * Search users with filtering and pagination.
  *
@@ -186,18 +187,17 @@ export const searchUsers = async (
         );
     }
 
-    // Validate company ID.
-    if (
-        filters.company_id !== undefined &&
-        (
-            !Number.isInteger(filters.company_id) ||
-            filters.company_id <= 0
-        )
-    ) {
-        throw new AppError(
-            "Invalid company ID filter.",
-            HTTP_STATUS.BAD_REQUEST
-        );
+    // Validate company ID as a string.
+    if (filters.company_id !== undefined) {
+        if (
+            typeof filters.company_id !== "string" ||
+            filters.company_id.length > 15
+        ) {
+            throw new AppError(
+                "Invalid company ID filter. Company ID must be a string of no more than 15 characters.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
     }
 
     // Normalize and sanitize search filters.
@@ -238,6 +238,7 @@ export const searchUsers = async (
         }
     };
 };
+
 
 
 

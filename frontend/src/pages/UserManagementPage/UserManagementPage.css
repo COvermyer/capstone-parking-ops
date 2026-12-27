@@ -1,0 +1,188 @@
+
+.poms-user-management {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Create User action */
+
+.poms-user-management__create-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--poms-color-primary, #172B4D);
+    border-radius: 6px;
+    background: var(--poms-color-primary, #172B4D);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 150ms ease,
+        border-color 150ms ease;
+}
+
+.poms-user-management__create-button:hover {
+    background: var(--poms-color-primary-hover, #243E65);
+    border-color: var(--poms-color-primary-hover, #243E65);
+}
+
+.poms-user-management__create-button:focus-visible {
+    outline: 3px solid rgba(37, 99, 166, 0.25);
+    outline-offset: 2px;
+}
+
+.poms-user-management__create-button span {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* Filters */
+
+.poms-user-management__filters {
+    width: 100%;
+    min-width: 0;
+}
+
+.poms-user-management__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 150px;
+}
+
+.poms-user-management__filter-label {
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.poms-user-management__filter-control {
+    width: 100%;
+    min-width: 150px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--poms-color-border, #DCE2E9);
+    border-radius: 6px;
+    background: var(--poms-color-surface, #FFFFFF);
+    color: var(--poms-color-text, #172B4D);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.poms-user-management__filter-control:focus {
+    border-color: var(--poms-color-accent, #2563A6);
+    box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+}
+
+.poms-user-management__filter-control::placeholder {
+    color: var(--poms-color-text-muted, #94A3B8);
+}
+
+/* Results */
+
+.poms-user-management__results {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--poms-color-border, #DCE2E9);
+    border-radius: 8px;
+    background: var(--poms-color-surface, #FFFFFF);
+}
+
+.poms-user-management__results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--poms-color-border, #DCE2E9);
+}
+
+.poms-user-management__results-title {
+    margin: 0;
+    color: var(--poms-color-text, #172B4D);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.poms-user-management__results-description {
+    margin: 5px 0 0;
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 13px;
+}
+
+.poms-user-management__table {
+    width: 100%;
+}
+
+.poms-user-management__pagination {
+    padding: 16px 24px;
+    border-top: 1px solid var(--poms-color-border, #DCE2E9);
+}
+
+/* Error */
+
+.poms-user-management__error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 16px 24px;
+    padding: 12px 16px;
+    border: 1px solid rgba(192, 57, 57, 0.25);
+    border-radius: 6px;
+    background: rgba(192, 57, 57, 0.06);
+    color: var(--poms-color-danger, #C03939);
+    font-size: 13px;
+}
+
+.poms-user-management__error button {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .poms-user-management {
+        gap: 18px;
+    }
+
+    .poms-user-management__create-button {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    .poms-user-management__results-header {
+        padding: 16px;
+    }
+
+    .poms-user-management__pagination {
+        padding: 12px;
+    }
+
+    .poms-user-management__error {
+        align-items: flex-start;
+        margin: 12px;
+    }
+}
