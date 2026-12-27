@@ -5,12 +5,14 @@
  * Created: 2026-12-26
  */
 
+import { Response } from "express";
+import { AuthenticatedRequest } from "../../auth/authenticated-request";
 import { RequestHandler } from "express";
 import { asyncHandler } from "../../../middleware/async-handler.middleware";
 import * as citationService from "./citation.service";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
-import { CreateCitationRequest } from "./citation.model";
+import { CreateCitationRequest, UpdateCitationRequest } from "./citation.model";
 
 // =============================
 //              CREATE
@@ -89,6 +91,22 @@ export const getCitationsByUserId: RequestHandler = asyncHandler(
     }
 );
 
+/**
+ * Retrieves all citations associated with the authenticated user.
+ */
+export const getMyCitations = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const userId = req.user!.user_id;
+
+        const citations = await citationService.getCitationsByUserId(userId);
+
+        res.status(HTTP_STATUS.OK).json({
+            success: true,
+            citations
+        });
+    }
+);
+
 export const getCitationsByVehicleId: RequestHandler = asyncHandler(
     async (req, res) => {
         const vehicle_id = Number(req.params.vehicle_id);
@@ -107,5 +125,57 @@ export const getCitationsByVehicleId: RequestHandler = asyncHandler(
             success: true,
             citations
         });
+    }
+);
+
+// =============================
+//             UPDATE
+// =============================
+
+export const updateCitation: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const citation_id = Number(req.params.citation_id);
+
+        if (!Number.isInteger(citation_id) || citation_id <= 0) {
+            throw new AppError(
+                "Invalid citation ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const request: UpdateCitationRequest = {
+            ...req.body,
+            citation_id
+        };
+
+        const updatedCitation =
+            await citationService.updateCitation(request);
+
+        return res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: "Citation updated successfully",
+            citation: updatedCitation
+        });
+    }
+);
+
+// =============================
+//             DELETE
+// =============================
+
+export const deleteCitation: RequestHandler = asyncHandler(
+    async (req, res) => {
+        const citation_id = Number(req.params.citation_id);
+
+        if (!Number.isInteger(citation_id) || citation_id <= 0) {
+            throw new AppError(
+                "Invalid citation ID provided",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        await citationService.deleteCitation(citation_id);
+
+        return res.status(HTTP_STATUS.NO_CONTENT).send();
     }
 );

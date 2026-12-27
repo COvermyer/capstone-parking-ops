@@ -41,8 +41,35 @@ router.get(
 );
 
 router.get(
+    "/me",
+    requireAuthentication,
+    citationController.getMyCitations
+);
+
+router.get(
     "/:citation_id",
     citationController.getCitationById
+);
+
+// =============================
+//              UPDATE
+// =============================
+
+router.patch(
+    "/:citation_id",
+    requireAuthentication,
+    citationController.updateCitation
+);
+
+
+// =============================
+//              DELETE
+// =============================
+
+router.delete(
+    "/:citation_id",
+    requireAuthentication,
+    citationController.deleteCitation
 );
 
 export default router;
