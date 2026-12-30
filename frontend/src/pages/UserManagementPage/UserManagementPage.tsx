@@ -167,14 +167,14 @@ const UserManagementPage: React.FC = () => {
      * Navigates to the selected user's summary page.
      */
     const handleRowClick = (user: User) => {
-        navigate(`/test/user-summary/${user.user_id}`);
+        navigate(`/users/summary/${user.user_id}`);
     };
 
     /**
      * Navigates to the create user page.
      */
     const handleCreateUser = () => {
-        navigate('/test/users');
+        navigate('/users/create');
     };
 
     /**

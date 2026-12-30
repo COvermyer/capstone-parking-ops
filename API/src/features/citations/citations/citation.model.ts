@@ -22,13 +22,26 @@ export interface Citation {
     created?: string;
 }
 
+
 export interface CitationResponse extends Citation {
+    user: {
+        first_name: string;
+        last_name: string;
+    };
+
+    vehicle: {
+        make: string;
+        state: string;
+        plate_number: string;
+    };
+
     offenses: CitationOffenseCode[];
     total_charge: number;
     appeal_status: string;
     citation_status: string;
     comments: CitationComment[];
 }
+
 
 export type CreateCitationRequest =
     Omit<Citation, "citation_id" | "created"> & {
@@ -81,4 +94,59 @@ export interface CitationPaginationMetadata {
 export interface PaginatedCitationResponse {
     citations: CitationResponse[];
     pagination: CitationPaginationMetadata;
+}
+
+
+export interface CitationTableRecord {
+    citation_id: number;
+    barcode: string;
+
+    user: {
+        first_name: string;
+        last_name: string;
+    };
+
+    vehicle: {
+        make: string;
+        state: string;
+        plate_number: string;
+    };
+
+    citation_status: string;
+    total_charge: number;
+
+    offenses: {
+        offense_code_id: number;
+        offense_code: string;
+        offense_name: string;
+        charge: number;
+    }[];
+}
+
+/**
+ * Flat database result used to build CitationTableRecord.
+ */
+export interface CitationSearchRow extends Citation {
+    first_name: string | null;
+    last_name: string | null;
+    make: string;
+    state: string;
+    plate_number: string;
+}
+
+export interface PaginatedCitationTableResponse {
+    citations: CitationTableRecord[];
+    pagination: CitationPaginationMetadata;
+}
+
+
+/**
+ * Joined database result containing citation, user, and vehicle data.
+ */
+export interface CitationDetailRow extends Citation {
+    first_name: string | null;
+    last_name: string | null;
+    make: string | null;
+    state: string | null;
+    plate_number: string;
 }

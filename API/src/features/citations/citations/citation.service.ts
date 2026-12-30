@@ -19,18 +19,100 @@ import * as citationCommentService from "../citation-comments/citation-comment.s
 
 import {
     Citation,
+    CitationDetailRow,
     CitationResponse,
+    CitationTableRecord,
+    CitationSearchRow,
     CreateCitationRequest,
     UpdateCitationRequest,
     CitationSearchFilters,
     CitationPaginationRequest,
-    PaginatedCitationResponse
+    PaginatedCitationResponse,
+    PaginatedCitationTableResponse
 } from "./citation.model";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 
 import lookupService from "../../../services/lookup.service";
+
+
+/**
+ * Builds the simplified citation record used by citation search.
+ *
+ * Resolves citation status and offense information while using
+ * the joined user and vehicle information from the search query.
+ */
+const buildCitationTableRecord = async (
+    citation: CitationSearchRow
+): Promise<CitationTableRecord> => {
+
+    // Resolve citation status.
+    const citationStatus = lookupService.getCitationStatusCode(
+        citation.citation_status_code
+    );
+
+    if (!citationStatus) {
+        throw new AppError(
+            `Citation status code ${citation.citation_status_code} was not found.`,
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
+    }
+
+    // Retrieve citation-offense relationships.
+    const citationOffenses =
+        await citationOffenseDAO.getCitationOffensesByCitationId(
+            citation.citation_id
+        );
+
+    // Resolve offense records.
+    const offenses = citationOffenses.map((citationOffense) => {
+
+        const offenseCode = lookupService.getCitationOffenseCode(
+            citationOffense.offense_code_id
+        );
+
+        if (!offenseCode) {
+            throw new AppError(
+                `Offense code with ID ${citationOffense.offense_code_id} was not found.`,
+                HTTP_STATUS.INTERNAL_SERVER_ERROR
+            );
+        }
+
+        return {
+            offense_code_id: citationOffense.offense_code_id,
+            offense_code: offenseCode.offense_code,
+            offense_name: offenseCode.offense_name,
+            charge: Number(offenseCode.charge)
+        };
+    });
+
+    // Calculate total citation charge.
+    const total_charge = offenses.reduce(
+        (total, offense) => total + offense.charge,
+        0
+    );
+
+    return {
+        citation_id: citation.citation_id,
+        barcode: citation.barcode,
+
+        user: {
+            first_name: citation.first_name ?? "",
+            last_name: citation.last_name ?? ""
+        },
+
+        vehicle: {
+            make: citation.make,
+            state: citation.state,
+            plate_number: citation.plate_number
+        },
+
+        citation_status: citationStatus,
+        total_charge,
+        offenses
+    };
+};
 
 
 /**
@@ -174,11 +256,22 @@ const createCitationInternal = async (
  * Private comments are excluded unless explicitly requested
  * by an authorized caller.
  */
+
 const buildCitationResponse = async (
-    citation: Citation,
+    citation: CitationDetailRow,
     connection?: PoolConnection,
     includePrivateComments = false
 ): Promise<CitationResponse> => {
+
+    // Separate joined user and vehicle fields from the citation record.
+    const {
+        first_name,
+        last_name,
+        make,
+        state,
+        plate_number,
+        ...citationData
+    } = citation;
 
     // Retrieve citation-offense relationships.
     const citationOffenses =
@@ -266,7 +359,19 @@ const buildCitationResponse = async (
 
     // Return complete citation response.
     return {
-        ...citation,
+        ...citationData,
+
+        user: {
+            first_name: first_name ?? "",
+            last_name: last_name ?? ""
+        },
+
+        vehicle: {
+            make: make ?? "",
+            state: state ?? "",
+            plate_number
+        },
+
         offenses,
         total_charge,
         appeal_status,
@@ -274,6 +379,7 @@ const buildCitationResponse = async (
         comments
     };
 };
+
 
 
 /**
@@ -459,7 +565,8 @@ const getMatchingStatusIds = (
 
 export const searchCitations = async (
     request: CitationPaginationRequest
-): Promise<PaginatedCitationResponse> => {
+): Promise<PaginatedCitationTableResponse> => {
+
     const {
         page = 1,
         pageSize = 10,
@@ -522,10 +629,10 @@ export const searchCitations = async (
         pageSize
     );
 
-    // Build full citation responses only for the current page.
+    // Build table records only for the current page.
     const citations = await Promise.all(
         result.citations.map((citation) =>
-            buildCitationResponse(citation)
+            buildCitationTableRecord(citation)
         )
     );
 

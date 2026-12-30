@@ -21,6 +21,11 @@ export const APP_NAVIGATION: NavigationGroup[] = [
                 path: '/users',
                 icon: <Icon name="users" />,
             },
+            {
+                label: 'Citations',
+                path: '/citations',
+                icon: <Icon name="clipboard" />,
+            },
         ],
     },
     {

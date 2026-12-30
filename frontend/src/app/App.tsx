@@ -22,6 +22,7 @@ import CreateUserPage from '../pages/CreateUserPage/CreateUserPage';
 import UserSummaryPage from '../pages/UserSummaryPage';
 
 import '../styles/global.css';
+import CitationManagementPage from '../pages/CitationManagementPage';
 
 const App = () => (
     <AuthProvider>
@@ -54,35 +55,42 @@ const App = () => (
                             element={<ComponentTest />}
                         />
 
-                        <Route
-                            path="/test/users"
-                            element={<CreateUserPage />}
-                        />
+                        
 
+                        {/** Defines the Unauthorized page, in the event a user tries to access a resource they should not have access to */}
                         <Route
                             path="/unauthorized"
                             element={<Unauthorized />}
                         />
 
-                        {/* Role-restricted routes */}
+                        {/* Role-restricted routes - ADMIN ONLY */}
                         <Route
                             element={
                                 <ProtectedRoute allowedRoles={['ADMIN']} />
                             }
                         >
-                            <Route
-                                path="/protected"
-                                element={<h1>Protected</h1>}
-                            />
 
+                            {/* Search and manage users */}
                             <Route
                                 path="/users"
                                 element={<UserManagementPage />}
                             />
 
-                            {/* Test another user's summary */}
+                            {/* Search and manage citations */}
                             <Route
-                                path="/test/user-summary/:userId"
+                                path="/citations"
+                                element={<CitationManagementPage />}
+                            />
+
+                            {/** Create a new user acct as an admin */}
+                            <Route
+                                path="/users/create"
+                                element={<CreateUserPage />}
+                            />
+
+                            {/* View another users summary */}
+                            <Route
+                                path="/users/summary/:userId"
                                 element={<UserSummaryPage />}
                             />
                         </Route>

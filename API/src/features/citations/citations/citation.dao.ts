@@ -10,6 +10,8 @@ import { OkPacket, PoolConnection } from "mysql";
 
 import {
     Citation,
+    CitationDetailRow,
+    CitationSearchRow,
     CreateCitationRequest,
     UpdateCitationRequest,
     CitationSearchFilters
@@ -56,12 +58,13 @@ export const createCitation = async (
 //              READ
 // =============================
 
+
 export const getAllCitations = (
     connection?: PoolConnection
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Citation[]>(
+    return executeWithExecutor<CitationDetailRow[]>(
         executor,
         citationQueries.getAllCitations,
         []
@@ -74,7 +77,7 @@ export const getCitationById = (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Citation[]>(
+    return executeWithExecutor<CitationDetailRow[]>(
         executor,
         citationQueries.getCitationById,
         [citationId]
@@ -87,7 +90,7 @@ export const getCitationsByUserId = (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Citation[]>(
+    return executeWithExecutor<CitationDetailRow[]>(
         executor,
         citationQueries.getCitationsByUserId,
         [userId]
@@ -100,12 +103,13 @@ export const getCitationsByVehicleId = (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Citation[]>(
+    return executeWithExecutor<CitationDetailRow[]>(
         executor,
         citationQueries.getCitationsByVehicleId,
         [vehicleId]
     );
 };
+
 
 // =============================
 //          SEARCH / PAGINATION
@@ -122,7 +126,7 @@ export const searchCitations = async (
     pageSize: number,
     connection?: PoolConnection
 ): Promise<{
-    citations: Citation[];
+    citations: CitationSearchRow[];
     totalRecords: number;
 }> => {
     const executor = getExecutor(connection);
@@ -141,7 +145,7 @@ export const searchCitations = async (
         searchQuery.whereClause
     );
 
-    const citations = await executeWithExecutor<Citation[]>(
+    const citations = await executeWithExecutor<CitationSearchRow[]>(
         executor,
         searchSql,
         [...searchQuery.values, pageSize, offset]

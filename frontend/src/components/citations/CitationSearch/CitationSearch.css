@@ -1,0 +1,123 @@
+
+.citation-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--color-surface, #ffffff);
+    border: 1px solid var(--color-border, #dfe3e8);
+    border-radius: var(--border-radius-lg, 0.75rem);
+}
+
+.citation-search__header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text, #202938);
+}
+
+.citation-search__header p {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary, #687385);
+}
+
+.citation-search__fields {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr) minmax(160px, 1fr);
+    gap: 1rem;
+}
+
+.citation-search__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.citation-search__field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-secondary, #536071);
+}
+
+.citation-search__field input,
+.citation-search__field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--color-text, #202938);
+    background: var(--color-input-background, #ffffff);
+    border: 1px solid var(--color-border, #dfe3e8);
+    border-radius: var(--border-radius-md, 0.45rem);
+    box-sizing: border-box;
+}
+
+.citation-search__field input:focus,
+.citation-search__field select:focus {
+    outline: 2px solid var(--color-primary-light, #b8d5f5);
+    border-color: var(--color-primary, #2878c7);
+}
+
+.citation-search__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.citation-search__actions button {
+    min-height: 40px;
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: var(--border-radius-md, 0.45rem);
+    cursor: pointer;
+}
+
+.citation-search__reset {
+    color: var(--color-text, #202938);
+    background: transparent;
+    border: 1px solid var(--color-border, #dfe3e8);
+}
+
+.citation-search__submit {
+    color: #ffffff;
+    background: var(--color-primary, #2878c7);
+    border: 1px solid var(--color-primary, #2878c7);
+}
+
+.citation-search__actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 850px) {
+    .citation-search__fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .citation-search__field--search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 550px) {
+    .citation-search__fields {
+        grid-template-columns: 1fr;
+    }
+
+    .citation-search__field--search {
+        grid-column: auto;
+    }
+
+    .citation-search__actions {
+        flex-direction: column-reverse;
+    }
+
+    .citation-search__actions button {
+        width: 100%;
+    }
+}

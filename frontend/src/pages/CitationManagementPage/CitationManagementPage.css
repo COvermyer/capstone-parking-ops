@@ -1,0 +1,107 @@
+
+.citation-management {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.citation-management__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.citation-management__header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 650;
+    color: var(--color-text, #202938);
+}
+
+.citation-management__header p {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    color: var(--color-text-secondary, #687385);
+}
+
+.citation-management__search,
+.citation-management__results,
+.citation-management__summary {
+    width: 100%;
+    min-width: 0;
+}
+
+.citation-management__results {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.citation-management__section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.citation-management__section-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text, #202938);
+}
+
+.citation-management__section-header p {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary, #687385);
+}
+
+.citation-management__result-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-secondary, #687385);
+    white-space: nowrap;
+}
+
+.citation-management__summary {
+    padding-top: 0.5rem;
+    animation: citation-summary-enter 0.2s ease-out;
+}
+
+.citation-management__error {
+    padding: 0.85rem 1rem;
+    color: var(--color-danger, #c0392b);
+    background: var(--color-danger-light, #fcebea);
+    border: 1px solid var(--color-danger-border, #f2c5c2);
+    border-radius: var(--border-radius-md, 0.45rem);
+    font-size: 0.875rem;
+}
+
+@keyframes citation-summary-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .citation-management__header {
+        align-items: flex-start;
+    }
+
+    .citation-management__header h1 {
+        font-size: 1.35rem;
+    }
+
+    .citation-management__section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
