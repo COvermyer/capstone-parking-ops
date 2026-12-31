@@ -286,6 +286,7 @@ const CitationManagementPage = () => {
                     loading={searchLoading}
                     onSelect={handleSelectCitation}
                     onPageChange={handlePageChange}
+                    emptyMessage='Try adjusting your search criteria or filters.'
                 />
             </section>
 

@@ -1,4 +1,3 @@
-// Import your existing navigation types.
 import { Icon } from '../components/common';
 import { NavigationGroup } from '../components/layout/Sidebar/Sidebar.types';
 
@@ -11,10 +10,16 @@ export const APP_NAVIGATION: NavigationGroup[] = [
                 path: '/',
                 icon: <Icon name="dashboard" />,
             },
+            {
+                label: 'My Citations',
+                path: '/my-citations',
+                icon: <Icon name="clipboard" />,
+            },
         ],
     },
     {
         label: 'Administration',
+        requiredRoles: ['ADMIN', 'SYSADMIN'],
         items: [
             {
                 label: 'Users',
@@ -47,5 +52,5 @@ export const APP_NAVIGATION: NavigationGroup[] = [
                 icon: <Icon name="settings" />,
             },
         ],
-    }
+    },
 ];

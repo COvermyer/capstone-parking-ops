@@ -42,6 +42,7 @@ interface CitationDataTableProps {
     loading?: boolean;
     onSelect: (citationId: number) => void;
     onPageChange: (page: number) => void;
+    emptyMessage?: string;
 }
 
 const formatCurrency = (amount: number): string =>
@@ -92,6 +93,7 @@ const CitationDataTable = ({
     loading = false,
     onSelect,
     onPageChange,
+    emptyMessage = 'Nothing found...'
 }: CitationDataTableProps) => {
     const columns: DataTableColumn<CitationTableRecord>[] = [
         {
@@ -158,7 +160,7 @@ const CitationDataTable = ({
                 data={citations}
                 rowKey="citation_id"
                 loading={loading}
-                emptyMessage="Try adjusting your search criteria or filters."
+                emptyMessage={emptyMessage}
                 onRowClick={(citation) =>
                     onSelect(citation.citation_id)
                 }

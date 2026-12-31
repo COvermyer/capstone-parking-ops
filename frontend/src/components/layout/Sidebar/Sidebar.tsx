@@ -23,6 +23,21 @@ const Sidebar = ({
             .toUpperCase();
     };
 
+    // Use the roles array when available, falling back to the
+    // single role property for compatibility with existing callers.
+    const userRoles = user?.roles ?? (user?.role ? [user.role] : []);
+
+    // Filter navigation groups based on their required roles.
+    const visibleGroups = groups.filter((group) => {
+        if (!group.requiredRoles?.length) {
+            return true;
+        }
+
+        return group.requiredRoles.some((role) =>
+            userRoles.includes(role)
+        );
+    });
+
     return (
         <>
             <div
@@ -52,6 +67,7 @@ const Sidebar = ({
                         <span className="poms-sidebar__brand-name">
                             {brandName}
                         </span>
+
                         <span className="poms-sidebar__brand-subtitle">
                             {brandSubtitle}
                         </span>
@@ -68,7 +84,7 @@ const Sidebar = ({
                 </div>
 
                 <nav className="poms-sidebar__navigation">
-                    {groups.map((group, groupIndex) => (
+                    {visibleGroups.map((group, groupIndex) => (
                         <div
                             className="poms-sidebar__group"
                             key={`${group.label ?? 'navigation'}-${groupIndex}`}
@@ -85,7 +101,11 @@ const Sidebar = ({
                                         <div
                                             key={item.path}
                                             className="poms-sidebar__item poms-sidebar__item--disabled"
-                                            title={collapsed ? item.label : undefined}
+                                            title={
+                                                collapsed
+                                                    ? item.label
+                                                    : undefined
+                                            }
                                             aria-disabled="true"
                                         >
                                             <span className="poms-sidebar__item-icon">
@@ -105,7 +125,11 @@ const Sidebar = ({
                                         to={item.path}
                                         end={item.end}
                                         onClick={onClose}
-                                        title={collapsed ? item.label : undefined}
+                                        title={
+                                            collapsed
+                                                ? item.label
+                                                : undefined
+                                        }
                                         className={({ isActive }) =>
                                             [
                                                 'poms-sidebar__item',
@@ -162,9 +186,12 @@ const Sidebar = ({
                                 type="button"
                                 className="poms-sidebar__logout"
                                 onClick={onLogout}
-                                title={collapsed ? 'Sign out' : undefined}
+                                title={
+                                    collapsed ? 'Sign out' : undefined
+                                }
                             >
                                 <span aria-hidden="true">↪</span>
+
                                 <span className="poms-sidebar__item-label">
                                     Sign out
                                 </span>

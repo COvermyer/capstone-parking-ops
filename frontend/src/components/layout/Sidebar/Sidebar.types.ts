@@ -12,11 +12,13 @@ export interface NavigationItem {
 export interface NavigationGroup {
     label?: string;
     items: NavigationItem[];
+    requiredRoles?: string[];
 }
 
 export interface SidebarUser {
     name: string;
     role?: string;
+    roles?: string[];
     initials?: string;
 }
 

@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
@@ -23,6 +24,7 @@ import UserSummaryPage from '../pages/UserSummaryPage';
 
 import '../styles/global.css';
 import CitationManagementPage from '../pages/CitationManagementPage';
+import MyCitationsPage from '../pages/MyCitationsPage';
 
 const App = () => (
     <AuthProvider>
@@ -41,6 +43,11 @@ const App = () => (
                         />
 
                         <Route
+                            path="/my-citations"
+                            element={<MyCitationsPage />}
+                        />
+
+                        <Route
                             path="/test/layout"
                             element={<LayoutTest />}
                         />
@@ -55,9 +62,7 @@ const App = () => (
                             element={<ComponentTest />}
                         />
 
-                        
-
-                        {/** Defines the Unauthorized page, in the event a user tries to access a resource they should not have access to */}
+                        {/* Unauthorized page */}
                         <Route
                             path="/unauthorized"
                             element={<Unauthorized />}
@@ -69,7 +74,6 @@ const App = () => (
                                 <ProtectedRoute allowedRoles={['ADMIN']} />
                             }
                         >
-
                             {/* Search and manage users */}
                             <Route
                                 path="/users"
@@ -82,13 +86,13 @@ const App = () => (
                                 element={<CitationManagementPage />}
                             />
 
-                            {/** Create a new user acct as an admin */}
+                            {/* Create a new user account */}
                             <Route
                                 path="/users/create"
                                 element={<CreateUserPage />}
                             />
 
-                            {/* View another users summary */}
+                            {/* View another user's summary */}
                             <Route
                                 path="/users/summary/:userId"
                                 element={<UserSummaryPage />}

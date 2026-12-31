@@ -12,7 +12,7 @@ import {
     Citation,
     CitationDetailRow,
     CitationSearchRow,
-    CreateCitationRequest,
+    CreateCitationRecord,
     UpdateCitationRequest,
     CitationSearchFilters
 } from "./citation.model";
@@ -34,7 +34,7 @@ import {
 // =============================
 
 export const createCitation = async (
-    citation: CreateCitationRequest,
+    citation: CreateCitationRecord,
     connection?: PoolConnection
 ) => {
     const executor = getExecutor(connection);

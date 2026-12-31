@@ -8,6 +8,7 @@
 import { PoolConnection } from "mysql";
 
 import { transaction } from "../../../services/mysql.connector";
+import * as barcodeService from "../../../services/barcode.service";
 
 import * as citationDAO from "./citation.dao";
 import * as citationOffenseDAO from "../citation-offenses/citation-offense.dao";
@@ -30,7 +31,6 @@ import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 
 import lookupService from "../../lookups/lookup.service";
-
 
 /**
  * Builds the simplified citation record used by citation search.
@@ -102,12 +102,14 @@ const buildCitationTableRecord = async (
     };
 };
 
-
 /**
  * Creates a citation, its associated offenses, and its comments.
  *
  * If a connection is supplied, the operation participates in the
  * existing transaction. Otherwise, a new transaction is created.
+ *
+ * The barcode is generated internally and is never supplied by the
+ * frontend.
  *
  * Private comments are excluded unless explicitly requested by
  * an authorized caller.
@@ -146,7 +148,6 @@ export const createCitation = async (
     }
 };
 
-
 /**
  * Performs citation creation using an existing database connection.
  *
@@ -163,8 +164,15 @@ const createCitationInternal = async (
         comments = []
     } = request;
 
+    // Generate a sequential citation barcode.
+    const barcode = await barcodeService.generateBarcode("CIT");
+
+    // Insert the citation using the internally generated barcode.
     const citationResult = await citationDAO.createCitation(
-        request,
+        {
+            ...request,
+            barcode
+        },
         connection
     );
 
@@ -221,7 +229,6 @@ const createCitationInternal = async (
     );
 };
 
-
 /**
  * Builds a complete citation response.
  *
@@ -251,18 +258,18 @@ const buildCitationResponse = async (
 
     // Resolve offense relationships.
     const offenses = citationOffenses.map((citationOffense) => {
-        
+
         const offenseCode = lookupService.getCitationOffenseCode(
             citationOffense.offense_code_id
         );
-    
+
         if (!offenseCode) {
             throw new AppError(
                 `Offense code with ID ${citationOffense.offense_code_id} was not found in the lookup service.`,
                 HTTP_STATUS.INTERNAL_SERVER_ERROR
             );
         }
-    
+
         return {
             offense_id: citationOffense.offense_id,
             ...offenseCode
@@ -351,7 +358,6 @@ const buildCitationResponse = async (
     };
 };
 
-
 /**
  * Retrieves all citations.
  *
@@ -373,7 +379,6 @@ export const getAllCitations = async (
         )
     );
 };
-
 
 /**
  * Retrieves a citation by its ID.
@@ -402,7 +407,6 @@ export const getCitationById = async (
     );
 };
 
-
 /**
  * Retrieves all citations associated with a user.
  *
@@ -426,7 +430,6 @@ export const getCitationsByUserId = async (
     );
 };
 
-
 /**
  * Retrieves all citations associated with a vehicle.
  *
@@ -449,7 +452,6 @@ export const getCitationsByVehicleId = async (
         )
     );
 };
-
 
 // =============================
 //          SEARCH / PAGINATION
@@ -518,7 +520,6 @@ const normalizeCitationFilters = (
     return normalizedFilters;
 };
 
-
 /**
  * Finds lookup IDs whose readable status names match a search term.
  */
@@ -539,7 +540,6 @@ const getMatchingStatusIds = (
         )
         .map(([id]) => id);
 };
-
 
 /**
  * Searches citations using filters and pagination.
@@ -634,7 +634,6 @@ export const searchCitations = async (
     };
 };
 
-
 // =============================
 //       OFFENSE MANAGEMENT
 // =============================
@@ -697,7 +696,6 @@ export const addCitationOffense = async (
     );
 };
 
-
 /**
  * Removes an offense association from a citation.
  *
@@ -738,7 +736,6 @@ export const removeCitationOffense = async (
     );
 };
 
-
 // =============================
 //             UPDATE
 // =============================
@@ -765,7 +762,6 @@ export const updateCitation = async (
         includePrivateComments
     );
 };
-
 
 // =============================
 //             DELETE

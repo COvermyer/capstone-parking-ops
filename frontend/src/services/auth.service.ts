@@ -19,6 +19,7 @@ const login = async (
 
 const logout = (): void => {
     localStorage.removeItem('token');
+    // localStorage
 };
 
 const getToken = (): string | null => {

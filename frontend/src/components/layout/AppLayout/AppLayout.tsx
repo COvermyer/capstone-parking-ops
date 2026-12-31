@@ -24,6 +24,7 @@ const AppLayout = () => {
         ? {
             name: `${user.first_name} ${user.last_name}`,
             role: user.roles?.[0],
+            roles: user.roles ?? [],
             initials: `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`,
         }
         : undefined;

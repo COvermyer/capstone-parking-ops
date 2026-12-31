@@ -5,8 +5,6 @@
  * Created: 2026-12-26
  */
 
-import { randomInt } from "crypto";
-
 import { AuthenticatedRequest } from "../../auth/authenticated-request";
 
 import {
@@ -22,6 +20,7 @@ import * as permitAssignmentDAO from "./permit-assignment.dao";
 import * as lotDAO from "../../permits/lots/lot.dao";
 import * as vehicleService from "../../vehicles/vehicles/vehicle.service";
 import * as authorizationService from "../../../services/authorization.service";
+import * as barcodeService from "../../../services/barcode.service";
 
 import lookupService from "../../lookups/lookup.service";
 
@@ -143,44 +142,6 @@ const getActivePermitStatusId = (): number => {
 };
 
 // =============================
-//       BARCODE GENERATION
-// =============================
-
-/**
- * Generate a unique permit barcode.
- *
- * Format: PER-YYYY-XXXXX
- *
- * A unique database index on barcode is recommended to protect
- * against concurrent barcode generation.
- */
-const generatePermitBarcode = async (): Promise<string> => {
-    const currentYear = new Date().getFullYear();
-
-    for (let attempt = 0; attempt < 10; attempt++) {
-        const barcodeNumber = randomInt(0, 100000)
-            .toString()
-            .padStart(5, "0");
-
-        const barcode = `PER-${currentYear}-${barcodeNumber}`;
-
-        const existing =
-            await permitAssignmentDAO.getPermitAssignmentByBarcode(
-                barcode
-            );
-
-        if (existing.length === 0) {
-            return barcode;
-        }
-    }
-
-    throw new AppError(
-        "Unable to generate a unique permit barcode.",
-        HTTP_STATUS.INTERNAL_SERVER_ERROR
-    );
-};
-
-// =============================
 //              CREATE
 // =============================
 
@@ -208,7 +169,9 @@ export const issuePermitAssignment = async (
         request.user_id
     );
 
-    const barcode = await generatePermitBarcode();
+    // Generate a sequential permit barcode.
+    const barcode = await barcodeService.generateBarcode("PER");
+
     const activeStatusId = getActivePermitStatusId();
 
     const assignmentRecord: CreatePermitAssignmentRequest = {
@@ -249,7 +212,6 @@ export const issuePermitAssignment = async (
 // =============================
 //              READ
 // =============================
-
 
 /**
  * Normalize and validate permit assignment search filters.
@@ -406,7 +368,6 @@ export const searchPermitAssignments = async (
         }
     };
 };
-
 
 /**
  * Retrieve all permit assignments.
