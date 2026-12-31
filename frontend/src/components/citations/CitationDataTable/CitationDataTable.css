@@ -1,69 +1,25 @@
 
-.citation-table {
+.citation-data-table {
+    width: 100%;
+    min-width: 0;
     overflow: hidden;
     background: var(--color-surface, #ffffff);
     border: 1px solid var(--color-border, #dfe3e8);
     border-radius: var(--border-radius-lg, 0.75rem);
 }
 
-.citation-table__container {
-    width: 100%;
-    overflow-x: auto;
+.citation-data-table .poms-data-table {
+    border-radius: inherit;
 }
 
-.citation-table table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
-
-.citation-table th,
-.citation-table td {
-    padding: 0.9rem 1rem;
-    border-bottom: 1px solid var(--color-border, #e5e8ed);
-    vertical-align: middle;
-}
-
-.citation-table th {
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-secondary, #687385);
-    background: var(--color-surface-secondary, #f7f8fa);
-    white-space: nowrap;
-}
-
-.citation-table td {
-    font-size: 0.875rem;
-    color: var(--color-text, #202938);
-}
-
-.citation-table tbody tr {
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-.citation-table tbody tr:hover {
-    background: var(--color-surface-hover, #f5f7fa);
-}
-
-.citation-table tbody tr.is-selected {
+.citation-data-table .poms-data-table tbody tr.is-selected {
     background: var(--color-primary-light, #eaf3fc);
     box-shadow: inset 3px 0 var(--color-primary, #2878c7);
 }
 
-.citation-table tbody tr:focus-visible {
-    outline: 2px solid var(--color-primary, #2878c7);
-    outline-offset: -2px;
-}
-
-.citation-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
 .citation-table__primary {
     font-weight: 600;
+    color: var(--color-text, #202938);
 }
 
 .citation-table__secondary {
@@ -79,90 +35,13 @@
     white-space: nowrap;
 }
 
-.citation-table__status {
-    display: inline-flex;
-    padding: 0.3rem 0.6rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 999px;
-    background: var(--color-surface-secondary, #f0f2f5);
-}
-
-.citation-table__status--open {
-    color: #956000;
-    background: #fff3d6;
-}
-
-.citation-table__status--closed {
-    color: #247344;
-    background: #e3f4e9;
-}
-
 .citation-table__amount {
-    text-align: right;
     white-space: nowrap;
     font-weight: 600;
+    color: var(--color-text, #202938);
 }
 
-.citation-table__pagination {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
+.citation-data-table__pagination {
+    padding: 0.75rem 1rem;
     border-top: 1px solid var(--color-border, #e5e8ed);
-    font-size: 0.8rem;
-    color: var(--color-text-secondary, #687385);
-}
-
-.citation-table__pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.citation-table__pagination-controls button {
-    padding: 0.45rem 0.75rem;
-    font: inherit;
-    font-weight: 600;
-    color: var(--color-text, #202938);
-    background: var(--color-surface, #ffffff);
-    border: 1px solid var(--color-border, #dfe3e8);
-    border-radius: var(--border-radius-md, 0.45rem);
-    cursor: pointer;
-}
-
-.citation-table__pagination-controls button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-.citation-table__state {
-    padding: 2.5rem 1rem;
-    text-align: center;
-    color: var(--color-text-secondary, #687385);
-    background: var(--color-surface, #ffffff);
-    border: 1px solid var(--color-border, #dfe3e8);
-    border-radius: var(--border-radius-lg, 0.75rem);
-}
-
-.citation-table__state h3 {
-    margin: 0 0 0.5rem;
-    color: var(--color-text, #202938);
-}
-
-.citation-table__state p {
-    margin: 0;
-}
-
-@media (max-width: 650px) {
-    .citation-table__pagination {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .citation-table__pagination-controls {
-        width: 100%;
-        justify-content: space-between;
-    }
 }

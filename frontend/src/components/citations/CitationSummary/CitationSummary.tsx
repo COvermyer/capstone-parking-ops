@@ -26,9 +26,11 @@ export interface CitationSummaryData {
     };
 
     citation_status: string;
+    citation_status_code: number;
     total_charge: number;
 
     offenses: {
+        offense_id: number;
         offense_code_id: number;
         offense_code: string;
         offense_name: string;
@@ -252,6 +254,8 @@ const CitationSummary = ({
             {onCitationUpdated && (
                 <CitationManagement
                     citationId={citation.citation_id}
+                    citationStatusCode={citation.citation_status_code}
+                    offenses={citation.offenses ?? []}
                     onCitationUpdated={onCitationUpdated}
                 />
             )}

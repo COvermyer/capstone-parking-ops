@@ -68,7 +68,9 @@ const CitationManagementPage = () => {
 
             setCitations([]);
             setPagination(null);
-            setSearchError('Unable to retrieve citations. Please try again.');
+            setSearchError(
+                'Unable to retrieve citations. Please try again.'
+            );
 
         } finally {
             setSearchLoading(false);
@@ -76,7 +78,7 @@ const CitationManagementPage = () => {
     }, []);
 
     /**
-     * Load citation results whenever the search filters change.
+     * Loads citation results whenever the search filters change.
      */
     useEffect(() => {
         loadCitations(searchFilters);
@@ -138,53 +140,64 @@ const CitationManagementPage = () => {
     }, [selectedCitationId]);
 
     /**
-     * Refreshes the currently selected citation.
+     * Refreshes both the selected citation and paginated search results.
      *
-     * Used by CitationManagement after a successful operation
-     * to retrieve the latest citation data from the API.
+     * Called after a successful citation management operation.
+     * Preserves the active search filters and current page.
      */
     const handleRefreshSelectedCitation = useCallback(async () => {
         if (selectedCitationId === undefined) {
             return;
         }
 
-        try {
-            setSummaryLoading(true);
-            setSummaryError(null);
+        setSummaryLoading(true);
+        setSummaryError(null);
 
-            const citation = await citationService.getCitationById(
-                selectedCitationId
-            );
+        const refreshSummary = async () => {
+            try {
+                const citation = await citationService.getCitationById(
+                    selectedCitationId
+                );
 
-            setSelectedCitation(
-                citation as unknown as CitationSummaryData
-            );
+                setSelectedCitation(
+                    citation as unknown as CitationSummaryData
+                );
 
-        } catch (error) {
-            console.error(
-                '[CitationManagementPage] Failed to refresh citation:',
-                error
-            );
+            } catch (error) {
+                console.error(
+                    '[CitationManagementPage] Failed to refresh citation:',
+                    error
+                );
 
-            setSummaryError(
-                'The citation was updated, but its details could not be refreshed.'
-            );
+                setSummaryError(
+                    'The citation was updated, but its details could not be refreshed.'
+                );
 
-        } finally {
-            setSummaryLoading(false);
-        }
-    }, [selectedCitationId]);
+            } finally {
+                setSummaryLoading(false);
+            }
+        };
+
+        await Promise.all([
+            refreshSummary(),
+            loadCitations(searchFilters)
+        ]);
+
+    }, [selectedCitationId, searchFilters, loadCitations]);
 
     /**
      * Handles a new citation search.
+     *
+     * Resets pagination and passes all selected filters
+     * to the citation search service.
      */
     const handleSearch = (filters: CitationSearchFilters) => {
         const request: CitationSearchRequest = {
             page: 1,
             pageSize: PAGE_SIZE,
-            search: filters.search || undefined,
-            citation_status_code:
-                filters.citation_status_code || undefined
+            search: filters.search.trim() || undefined,
+            offense_code_id: filters.offense_code_id,
+            citation_status_code: filters.citation_status_code
         };
 
         setSelectedCitationId(undefined);
@@ -194,7 +207,7 @@ const CitationManagementPage = () => {
     };
 
     /**
-     * Handles pagination.
+     * Handles pagination while preserving active search filters.
      */
     const handlePageChange = (page: number) => {
         const request: CitationSearchRequest = {
@@ -237,14 +250,15 @@ const CitationManagementPage = () => {
             <section className="citation-management__search">
                 <CitationSearch
                     onSearch={handleSearch}
-                    offenseOptions={[]}
-                    statusOptions={[]}
                     loading={searchLoading}
                 />
             </section>
 
             {searchError && (
-                <div className="citation-management__error" role="alert">
+                <div
+                    className="citation-management__error"
+                    role="alert"
+                >
                     {searchError}
                 </div>
             )}

@@ -4,6 +4,7 @@
     flex-direction: column;
     gap: 1.5rem;
     width: 100%;
+    min-width: 0;
 }
 
 .citation-management__header {

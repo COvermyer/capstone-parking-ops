@@ -35,7 +35,9 @@ export interface CitationResponse extends Citation {
         plate_number: string;
     };
 
-    offenses: CitationOffenseCode[];
+    offenses: (CitationOffenseCode & {
+        offense_id: number;
+    })[];
     total_charge: number;
     appeal_status: string;
     citation_status: string;
@@ -68,6 +70,7 @@ export interface CitationSearchFilters {
     search?: string;
     barcode?: string;
     citation_id?: number;
+    offense_code_id?: number;
     citation_status?: string;
     citation_status_code?: number;
     vehicle_id?: number;

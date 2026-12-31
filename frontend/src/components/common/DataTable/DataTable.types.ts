@@ -33,4 +33,7 @@ export interface DataTableProps<T> {
     onRowClick?: (row: T) => void;
 
     className?: string;
+
+    rowClassName?: (row: T) => string;
+    isRowSelected?: (row: T) => boolean;
 }

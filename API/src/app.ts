@@ -92,7 +92,7 @@ app.use(sanitizeInput);
 app.use('/auth', authRoutes, sanitizeParams);
 
 // Lookup service
-app.use('/api/lookup', lookupRoutes, sanitizeParams);
+app.use('/api/lookups', lookupRoutes, sanitizeParams);
 
 // Users
 app.use('/api/users', userRoutes, sanitizeParams);

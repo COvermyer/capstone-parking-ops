@@ -50,3 +50,13 @@ export interface GetMyCitationsResponse {
     success: boolean;
     citations: CitationResponse[];
 }
+
+export interface UpdateCitationRequest {
+    barcode?: string;
+    citation_status_code?: number;
+    vehicle_id?: number;
+    user_id?: number;
+    appeal_id?: number;
+    appeal_status_code?: number;
+    location_id?: number;
+}

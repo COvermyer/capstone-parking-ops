@@ -7,18 +7,14 @@
 
 import { PoolConnection } from "mysql";
 
-import {
-    transaction
-} from "../../../services/mysql.connector";
+import { transaction } from "../../../services/mysql.connector";
 
 import * as citationDAO from "./citation.dao";
-
 import * as citationOffenseDAO from "../citation-offenses/citation-offense.dao";
-
+import * as citationOffenseService from "../citation-offenses/citation-offense.service";
 import * as citationCommentService from "../citation-comments/citation-comment.service";
 
 import {
-    Citation,
     CitationDetailRow,
     CitationResponse,
     CitationTableRecord,
@@ -27,7 +23,6 @@ import {
     UpdateCitationRequest,
     CitationSearchFilters,
     CitationPaginationRequest,
-    PaginatedCitationResponse,
     PaginatedCitationTableResponse
 } from "./citation.model";
 
@@ -39,15 +34,11 @@ import lookupService from "../../lookups/lookup.service";
 
 /**
  * Builds the simplified citation record used by citation search.
- *
- * Resolves citation status and offense information while using
- * the joined user and vehicle information from the search query.
  */
 const buildCitationTableRecord = async (
     citation: CitationSearchRow
 ): Promise<CitationTableRecord> => {
 
-    // Resolve citation status.
     const citationStatus = lookupService.getCitationStatusCode(
         citation.citation_status_code
     );
@@ -59,13 +50,11 @@ const buildCitationTableRecord = async (
         );
     }
 
-    // Retrieve citation-offense relationships.
     const citationOffenses =
         await citationOffenseDAO.getCitationOffensesByCitationId(
             citation.citation_id
         );
 
-    // Resolve offense records.
     const offenses = citationOffenses.map((citationOffense) => {
 
         const offenseCode = lookupService.getCitationOffenseCode(
@@ -87,7 +76,6 @@ const buildCitationTableRecord = async (
         };
     });
 
-    // Calculate total citation charge.
     const total_charge = offenses.reduce(
         (total, offense) => total + offense.charge,
         0
@@ -120,6 +108,9 @@ const buildCitationTableRecord = async (
  *
  * If a connection is supplied, the operation participates in the
  * existing transaction. Otherwise, a new transaction is created.
+ *
+ * Private comments are excluded unless explicitly requested by
+ * an authorized caller.
  */
 export const createCitation = async (
     request: CreateCitationRequest,
@@ -127,7 +118,6 @@ export const createCitation = async (
     includePrivateComments = false
 ): Promise<CitationResponse> => {
 
-    // An existing transaction owns this connection.
     if (connection) {
         return createCitationInternal(
             request,
@@ -136,7 +126,6 @@ export const createCitation = async (
         );
     }
 
-    // Otherwise, create and manage a new transaction.
     try {
         return await transaction(async (transactionConnection) => {
 
@@ -161,10 +150,6 @@ export const createCitation = async (
 /**
  * Performs citation creation using an existing database connection.
  *
- * Creates the citation record, all associated offense relationships,
- * and all supplied comments.
- *
- * This method does not begin, commit, roll back, or release transactions.
  * Transaction management belongs to the calling method.
  */
 const createCitationInternal = async (
@@ -175,17 +160,9 @@ const createCitationInternal = async (
 
     const {
         offense_code_ids,
-        comments = [],
-        ...citationData
+        comments = []
     } = request;
 
-    // Prepare citation record.
-    // const citation: Citation = {
-    //     citation_id: -1,
-    //     ...citationData
-    // };
-
-    // Create citation.
     const citationResult = await citationDAO.createCitation(
         request,
         connection
@@ -225,7 +202,6 @@ const createCitationInternal = async (
         );
     }
 
-    // Retrieve the completed citation.
     const createdCitation = await citationDAO.getCitationById(
         citationId,
         connection
@@ -249,21 +225,14 @@ const createCitationInternal = async (
 /**
  * Builds a complete citation response.
  *
- * Resolves associated offense codes and lookup values,
- * calculates the total charge, determines appeal status,
- * and retrieves the citation's comments.
- *
- * Private comments are excluded unless explicitly requested
- * by an authorized caller.
+ * Private comments are excluded unless explicitly authorized.
  */
-
 const buildCitationResponse = async (
     citation: CitationDetailRow,
     connection?: PoolConnection,
     includePrivateComments = false
 ): Promise<CitationResponse> => {
 
-    // Separate joined user and vehicle fields from the citation record.
     const {
         first_name,
         last_name,
@@ -280,21 +249,24 @@ const buildCitationResponse = async (
             connection
         );
 
-    // Resolve offense relationships into complete offense records.
+    // Resolve offense relationships.
     const offenses = citationOffenses.map((citationOffense) => {
-
+        
         const offenseCode = lookupService.getCitationOffenseCode(
             citationOffense.offense_code_id
         );
-
+    
         if (!offenseCode) {
             throw new AppError(
                 `Offense code with ID ${citationOffense.offense_code_id} was not found in the lookup service.`,
                 HTTP_STATUS.INTERNAL_SERVER_ERROR
             );
         }
-
-        return offenseCode;
+    
+        return {
+            offense_id: citationOffense.offense_id,
+            ...offenseCode
+        };
     });
 
     // Calculate total citation charge.
@@ -345,19 +317,18 @@ const buildCitationResponse = async (
         );
     }
 
-    // Retrieve citation comments.
+    // Retrieve all comments.
     const allComments =
         await citationCommentService.getCitationCommentsByCitationId(
             citation.citation_id,
             connection
         );
 
-    // Filter private comments unless explicitly authorized.
+    // Include private comments only when explicitly authorized.
     const comments = includePrivateComments
         ? allComments
         : allComments.filter((comment) => comment.is_public);
 
-    // Return complete citation response.
     return {
         ...citationData,
 
@@ -381,11 +352,9 @@ const buildCitationResponse = async (
 };
 
 
-
 /**
  * Retrieves all citations.
  *
- * Returns an empty array if no citations exist.
  * Private comments are excluded by default.
  */
 export const getAllCitations = async (
@@ -437,7 +406,6 @@ export const getCitationById = async (
 /**
  * Retrieves all citations associated with a user.
  *
- * Returns an empty array if the user has no citations.
  * Private comments are excluded by default.
  */
 export const getCitationsByUserId = async (
@@ -462,7 +430,6 @@ export const getCitationsByUserId = async (
 /**
  * Retrieves all citations associated with a vehicle.
  *
- * Returns an empty array if the vehicle has no citations.
  * Private comments are excluded by default.
  */
 export const getCitationsByVehicleId = async (
@@ -488,9 +455,13 @@ export const getCitationsByVehicleId = async (
 //          SEARCH / PAGINATION
 // =============================
 
+/**
+ * Normalizes and validates citation search filters.
+ */
 const normalizeCitationFilters = (
     filters: CitationSearchFilters
 ): CitationSearchFilters => {
+
     const normalizedFilters = Object.fromEntries(
         Object.entries(filters)
             .map(([key, value]) => [
@@ -521,6 +492,7 @@ const normalizeCitationFilters = (
 
     const numericFields: (keyof CitationSearchFilters)[] = [
         "citation_id",
+        "offense_code_id",
         "citation_status_code",
         "vehicle_id",
         "user_id",
@@ -546,10 +518,15 @@ const normalizeCitationFilters = (
     return normalizedFilters;
 };
 
+
+/**
+ * Finds lookup IDs whose readable status names match a search term.
+ */
 const getMatchingStatusIds = (
     searchValue: string | undefined,
     statusCodes: Map<number, string>
 ): number[] => {
+
     if (!searchValue) {
         return [];
     }
@@ -563,6 +540,10 @@ const getMatchingStatusIds = (
         .map(([id]) => id);
 };
 
+
+/**
+ * Searches citations using filters and pagination.
+ */
 export const searchCitations = async (
     request: CitationPaginationRequest
 ): Promise<PaginatedCitationTableResponse> => {
@@ -629,7 +610,7 @@ export const searchCitations = async (
         pageSize
     );
 
-    // Build table records only for the current page.
+    // Build table records for the current page only.
     const citations = await Promise.all(
         result.citations.map((citation) =>
             buildCitationTableRecord(citation)
@@ -654,12 +635,122 @@ export const searchCitations = async (
 };
 
 
+// =============================
+//       OFFENSE MANAGEMENT
+// =============================
+
+/**
+ * Adds an offense to an existing citation.
+ *
+ * The offense_code_id identifies the offense type in the lookup table.
+ * The citation-offense service creates the individual join-table row.
+ */
+export const addCitationOffense = async (
+    citationId: number,
+    offenseCodeId: number,
+    includePrivateComments = false
+): Promise<CitationResponse> => {
+
+    // Verify that the citation exists.
+    await getCitationById(citationId);
+
+    // Verify that the offense type exists.
+    const offenseCode = lookupService.getCitationOffenseCode(
+        offenseCodeId
+    );
+
+    if (!offenseCode) {
+        throw new AppError(
+            `Offense code with ID ${offenseCodeId} was not found.`,
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+
+    // Retrieve existing associations for this citation.
+    const existingOffenses =
+        await citationOffenseService.getCitationOffensesByCitationId(
+            citationId
+        );
+
+    // Prevent duplicate offense types on the same citation.
+    const alreadyAssociated = existingOffenses.some(
+        existing => existing.offense_code_id === offenseCodeId
+    );
+
+    if (alreadyAssociated) {
+        throw new AppError(
+            "This offense is already associated with the citation.",
+            HTTP_STATUS.BAD_REQUEST
+        );
+    }
+
+    // Create the join-table record.
+    await citationOffenseService.createCitationOffense({
+        citation_id: citationId,
+        offense_code_id: offenseCodeId
+    });
+
+    // Return the updated citation.
+    return getCitationById(
+        citationId,
+        includePrivateComments
+    );
+};
+
+
+/**
+ * Removes an offense association from a citation.
+ *
+ * offense_id identifies the specific join-table row.
+ */
+export const removeCitationOffense = async (
+    citationId: number,
+    offenseId: number,
+    includePrivateComments = false
+): Promise<CitationResponse> => {
+
+    // Verify that the citation exists.
+    await getCitationById(citationId);
+
+    // Retrieve the specific join-table record.
+    const citationOffense =
+        await citationOffenseService.getCitationOffenseById(
+            offenseId
+        );
+
+    // Verify that this association belongs to the requested citation.
+    if (citationOffense.citation_id !== citationId) {
+        throw new AppError(
+            "The offense association does not belong to this citation.",
+            HTTP_STATUS.NOT_FOUND
+        );
+    }
+
+    // Delete the specific join-table record.
+    await citationOffenseService.deleteCitationOffense(
+        offenseId
+    );
+
+    // Return the updated citation.
+    return getCitationById(
+        citationId,
+        includePrivateComments
+    );
+};
+
+
+// =============================
+//             UPDATE
+// =============================
 
 /**
  * Updates an existing citation.
+ *
+ * Private comments are excluded by default in the returned record.
  */
 export const updateCitation = async (
-    citation: UpdateCitationRequest
+    citation: UpdateCitationRequest,
+    includePrivateComments = false
 ): Promise<CitationResponse> => {
 
     // Verify citation exists.
@@ -669,9 +760,16 @@ export const updateCitation = async (
     await citationDAO.updateCitation(citation);
 
     // Return updated citation.
-    return getCitationById(citation.citation_id);
+    return getCitationById(
+        citation.citation_id,
+        includePrivateComments
+    );
 };
 
+
+// =============================
+//             DELETE
+// =============================
 
 /**
  * Deletes an existing citation.

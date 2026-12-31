@@ -2,6 +2,7 @@
 import React from 'react';
 
 import './DataTable.css';
+
 import {
     DataTableProps,
     DataTableSort,
@@ -21,6 +22,8 @@ function DataTable<T>({
     sort,
     onSortChange,
     onRowClick,
+    rowClassName,
+    isRowSelected,
     className = '',
 }: DataTableProps<T>) {
     const getRowKey = (row: T): string | number => {
@@ -36,20 +39,17 @@ function DataTable<T>({
             return;
         }
 
-        let nextSort: DataTableSort;
-
-        if (sort?.key === key) {
-            nextSort = {
-                key,
-                direction:
-                    sort.direction === 'asc' ? 'desc' : 'asc',
-            };
-        } else {
-            nextSort = {
-                key,
-                direction: 'asc',
-            };
-        }
+        const nextSort: DataTableSort =
+            sort?.key === key
+                ? {
+                      key,
+                      direction:
+                          sort.direction === 'asc' ? 'desc' : 'asc',
+                  }
+                : {
+                      key,
+                      direction: 'asc',
+                  };
 
         onSortChange(nextSort);
     };
@@ -103,7 +103,7 @@ function DataTable<T>({
                 <table>
                     <thead>
                         <tr>
-                            {columns.map((column, index) => {
+                            {columns.map((column) => {
                                 const key = String(column.key);
                                 const isSorted = sort?.key === key;
 
@@ -154,50 +154,76 @@ function DataTable<T>({
                     </thead>
 
                     <tbody>
-                        {data.map((row) => (
-                            <tr
-                                key={getRowKey(row)}
-                                onClick={
-                                    onRowClick
-                                        ? () => onRowClick(row)
-                                        : undefined
-                                }
-                                tabIndex={onRowClick ? 0 : undefined}
-                                onKeyDown={
-                                    onRowClick
-                                        ? (event) => {
-                                              if (
-                                                  event.key === 'Enter' ||
-                                                  event.key === ' '
-                                              ) {
-                                                  event.preventDefault();
-                                                  onRowClick(row);
-                                              }
-                                          }
-                                        : undefined
-                                }
-                            >
-                                {columns.map((column) => {
-                                    const key = String(column.key);
+                        {data.map((row) => {
+                            const selected = isRowSelected?.(row) ?? false;
 
-                                    const value = column.render
-                                        ? column.render(row)
-                                        : (row as Record<string, unknown>)[key] as React.ReactNode;
+                            const customRowClass = rowClassName?.(row) ?? '';
 
-                                    return (
-                                        <td
-                                            key={key}
-                                            style={{
-                                                textAlign:
-                                                    column.align ?? 'left',
-                                            }}
-                                        >
-                                            {value ?? '—'}
-                                        </td>
-                                    );
-                                })}
-                            </tr>
-                        ))}
+                            const rowClasses = [
+                                customRowClass,
+                                selected ? 'is-selected' : '',
+                            ]
+                                .filter(Boolean)
+                                .join(' ');
+
+                            const handleRowKeyDown = (
+                                event: React.KeyboardEvent<HTMLTableRowElement>
+                            ) => {
+                                if (
+                                    !onRowClick ||
+                                    (event.key !== 'Enter' &&
+                                        event.key !== ' ')
+                                ) {
+                                    return;
+                                }
+
+                                event.preventDefault();
+                                onRowClick(row);
+                            };
+
+                            return (
+                                <tr
+                                    key={getRowKey(row)}
+                                    className={rowClasses || undefined}
+                                    aria-selected={
+                                        onRowClick ? selected : undefined
+                                    }
+                                    onClick={
+                                        onRowClick
+                                            ? () => onRowClick(row)
+                                            : undefined
+                                    }
+                                    tabIndex={onRowClick ? 0 : undefined}
+                                    onKeyDown={
+                                        onRowClick
+                                            ? handleRowKeyDown
+                                            : undefined
+                                    }
+                                >
+                                    {columns.map((column) => {
+                                        const key = String(column.key);
+
+                                        const value = column.render
+                                            ? column.render(row)
+                                            : (row as Record<string, unknown>)[
+                                                  key
+                                              ] as React.ReactNode;
+
+                                        return (
+                                            <td
+                                                key={key}
+                                                style={{
+                                                    textAlign:
+                                                        column.align ?? 'left',
+                                                }}
+                                            >
+                                                {value ?? '—'}
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>

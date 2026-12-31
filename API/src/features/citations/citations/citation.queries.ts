@@ -262,6 +262,20 @@ export const buildCitationSearchQuery = (
         conditions.push("c.citation_id = ?");
         values.push(filters.citation_id);
     }
+
+    // Offense code
+    if (filters.offense_code_id !== undefined) {
+        conditions.push(`
+            EXISTS (
+                SELECT 1
+                FROM citation_offenses co
+                WHERE co.citation_id = c.citation_id
+                  AND co.offense_code_id = ?
+            )
+        `);
+        
+        values.push(filters.offense_code_id);
+    }
     
     // Citation status by readable name
     if (filters.citation_status) {

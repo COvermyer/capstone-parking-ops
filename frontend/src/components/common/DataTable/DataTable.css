@@ -19,7 +19,7 @@
 }
 
 .poms-data-table thead {
-    background-color: #F8FAFC;
+    background-color: var(--color-surface-secondary, #F8FAFC);
 }
 
 .poms-data-table th {
@@ -44,7 +44,7 @@
 }
 
 .poms-data-table tbody tr:hover {
-    background-color: #F8FAFC;
+    background-color: var(--color-surface-hover, #F8FAFC);
 }
 
 .poms-data-table--clickable tbody tr {
@@ -55,6 +55,19 @@
     outline: 2px solid var(--color-accent, #2563A6);
     outline-offset: -2px;
 }
+
+/* Selected row */
+
+.poms-data-table tbody tr.is-selected {
+    background-color: var(--color-primary-light, #EAF3FC);
+    box-shadow: inset 3px 0 var(--color-primary, #2878C7);
+}
+
+.poms-data-table tbody tr.is-selected:hover {
+    background-color: var(--color-primary-light, #EAF3FC);
+}
+
+/* Sorting */
 
 .poms-data-table__sort-button {
     display: inline-flex;

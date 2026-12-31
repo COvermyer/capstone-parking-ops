@@ -8,23 +8,35 @@
     overflow: hidden;
 }
 
+/* Expandable Header */
+
 .citation-management__toggle {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
     padding: 1rem 1.25rem;
+
     color: var(--color-text, #202938);
     background: var(--color-surface-secondary, #f7f8fa);
+
     border: none;
     cursor: pointer;
+
     font-size: 1rem;
     font-weight: 600;
     text-align: left;
+
+    transition: background-color 0.2s ease;
 }
 
 .citation-management__toggle:hover {
     background: var(--color-border, #e5e8ed);
+}
+
+.citation-management__toggle:focus-visible {
+    outline: 2px solid var(--color-primary, #2878c7);
+    outline-offset: -2px;
 }
 
 .citation-management__toggle-icon {
@@ -32,7 +44,12 @@
     color: var(--color-text-secondary, #687385);
 }
 
+/* Main Content */
+
 .citation-management__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
     padding: 1.25rem;
 }
 
@@ -44,9 +61,11 @@
 
 .citation-management__section h3 {
     margin: 0;
+
+    color: var(--color-text, #202938);
+
     font-size: 1rem;
     font-weight: 600;
-    color: var(--color-text, #202938);
 }
 
 .citation-management__section form {
@@ -55,91 +74,174 @@
     gap: 1rem;
 }
 
+/* Form Fields */
+
 .citation-management__field {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
+    min-width: 0;
 }
 
-.citation-management__field label {
+.citation-management__field > label {
+    color: var(--color-text, #202938);
+
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-text, #202938);
 }
 
-.citation-management__field textarea,
-.citation-management__field select {
-    width: 100%;
-    padding: 0.75rem;
-    color: var(--color-text, #202938);
-    background: var(--color-surface, #ffffff);
+/* Assigned Offenses */
+
+.citation-management__assigned-offenses {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.citation-management__offense {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+
+    padding: 0.85rem 1rem;
+
+    background: var(--color-surface-secondary, #f7f8fa);
     border: 1px solid var(--color-border, #dfe3e8);
     border-radius: var(--border-radius-md, 0.45rem);
-    font: inherit;
 }
 
-.citation-management__field textarea {
-    resize: vertical;
-    min-height: 100px;
-    line-height: 1.5;
+.citation-management__offense-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
 }
 
-.citation-management__field textarea:focus,
-.citation-management__field select:focus {
-    outline: 2px solid var(--color-primary, #2878c7);
-    outline-offset: 1px;
+.citation-management__offense-info strong {
+    color: var(--color-text, #202938);
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
-.citation-management__field textarea:disabled,
-.citation-management__field select:disabled {
-    opacity: 0.6;
+.citation-management__offense-info span {
+    color: var(--color-text-secondary, #687385);
+    font-size: 0.8rem;
+}
+
+.citation-management__empty {
+    margin: 0;
+    padding: 0.85rem 1rem;
+
+    color: var(--color-text-secondary, #687385);
+    background: var(--color-surface-secondary, #f7f8fa);
+
+    border: 1px dashed var(--color-border, #dfe3e8);
+    border-radius: var(--border-radius-md, 0.45rem);
+
+    font-size: 0.875rem;
+}
+
+.citation-management__remove-button {
+    flex-shrink: 0;
+
+    padding: 0.4rem 0.7rem;
+
+    color: var(--color-danger, #c0392b);
+    background: transparent;
+
+    border: 1px solid var(--color-danger-border, #f2c5c2);
+    border-radius: var(--border-radius-md, 0.45rem);
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.citation-management__remove-button:hover:not(:disabled) {
+    background: var(--color-danger-light, #fcebea);
+    border-color: var(--color-danger, #c0392b);
+}
+
+.citation-management__remove-button:focus-visible {
+    outline: 2px solid var(--color-danger, #c0392b);
+    outline-offset: 2px;
+}
+
+.citation-management__remove-button:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
-.citation-management__hint {
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: var(--color-text-secondary, #687385);
+/* Section Divider */
+
+.citation-management__divider {
+    width: 100%;
+    height: 1px;
+    background: var(--color-border, #dfe3e8);
 }
+
+/* Form Actions */
 
 .citation-management__actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
 }
 
-.citation-management__actions button {
-    padding: 0.65rem 1.1rem;
-    color: #ffffff;
-    background: var(--color-primary, #2878c7);
-    border: 1px solid var(--color-primary, #2878c7);
-    border-radius: var(--border-radius-md, 0.45rem);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.citation-management__actions button:hover:not(:disabled) {
-    background: var(--color-primary-hover, #1d5f9e);
-}
-
-.citation-management__actions button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
+/* Success and Error Messages */
 
 .citation-management__message {
     margin: 0;
     padding: 0.75rem;
+
     border-radius: var(--border-radius-md, 0.45rem);
+
     font-size: 0.875rem;
+    line-height: 1.4;
 }
 
 .citation-management__message--error {
     color: var(--color-danger, #c0392b);
     background: #fdf0ef;
+    border: 1px solid #f5d0cc;
 }
 
 .citation-management__message--success {
     color: #166534;
     background: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+/* Responsive Adjustments */
+
+@media (max-width: 600px) {
+    .citation-management__content {
+        padding: 1rem;
+        gap: 1.25rem;
+    }
+
+    .citation-management__toggle {
+        padding: 0.875rem 1rem;
+    }
+
+    .citation-management__offense {
+        align-items: flex-start;
+    }
+
+    .citation-management__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .citation-management__actions .poms-button {
+        width: 100%;
+    }
 }

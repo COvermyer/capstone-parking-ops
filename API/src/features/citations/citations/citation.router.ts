@@ -6,11 +6,14 @@
  */
 
 import { Router } from "express";
+
 import * as citationController from "./citation.controller";
+
 import { requireAuthentication } from "../../../middleware/request-auth.middleware";
 import { requiredRoles } from "../../../middleware/authorization.middleware";
 
 const router = Router();
+
 
 // =============================
 //              CREATE
@@ -21,6 +24,7 @@ router.post(
     requireAuthentication,
     citationController.createCitation
 );
+
 
 // =============================
 //              READ
@@ -54,8 +58,28 @@ router.get(
     citationController.getCitationById
 );
 
+
 // =============================
-//              UPDATE
+//       OFFENSE MANAGEMENT
+// =============================
+
+router.post(
+    "/:citation_id/offenses",
+    requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
+    citationController.addCitationOffense
+);
+
+router.delete(
+    "/:citation_id/offenses/:offense_id",
+    requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
+    citationController.removeCitationOffense
+);
+
+
+// =============================
+//             UPDATE
 // =============================
 
 router.patch(
@@ -66,7 +90,7 @@ router.patch(
 
 
 // =============================
-//              DELETE
+//             DELETE
 // =============================
 
 router.delete(
@@ -74,5 +98,6 @@ router.delete(
     requireAuthentication,
     citationController.deleteCitation
 );
+
 
 export default router;
