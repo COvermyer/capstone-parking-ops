@@ -27,6 +27,7 @@ import path from 'path';
 import logger from './middleware/logger.middleware';
 import { apiRateLimiter } from './middleware/rate-limit.middleware';
 import { errorHandler } from './middleware/error-handler.middleware';
+import { sanitizeInput, sanitizeParams } from './middleware/sanitize.middleware';
 
 // Services
 import lookupService from './features/lookups/lookup.service';
@@ -80,34 +81,37 @@ app.use(express.urlencoded({ extended: true }));
 // Global API rate limiting
 app.use(apiRateLimiter);
 
+// Global input sanitization
+app.use(sanitizeInput);
+
 // =============================
 //          API ROUTES
 // =============================
 
 // Authentication
-app.use('/auth', authRoutes);
+app.use('/auth', authRoutes, sanitizeParams);
 
 // Lookup service
-app.use('/api/lookup', lookupRoutes);
+app.use('/api/lookup', lookupRoutes, sanitizeParams);
 
 // Users
-app.use('/api/users', userRoutes);
+app.use('/api/users', userRoutes, sanitizeParams);
 
 // Vehicles
-app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/vehicles', vehicleRoutes, sanitizeParams);
 
 // Citations
-app.use('/api/citations', citationRoutes);
-app.use('/api/citations', citationCommentRoutes);
+app.use('/api/citations', citationRoutes, sanitizeParams);
+app.use('/api/citations', citationCommentRoutes, sanitizeParams);
 
 // Parking lots
-app.use('/api/lots', lotRoutes);
+app.use('/api/lots', lotRoutes, sanitizeParams);
 
 // Permit requests
-app.use('/api/permit-requests', permitRequestRoutes);
+app.use('/api/permit-requests', permitRequestRoutes, sanitizeParams);
 
 // Permit assignments
-app.use('/api/permit-assignments', permitAssignmentRoutes);
+app.use('/api/permit-assignments', permitAssignmentRoutes, sanitizeParams);
 
 // =============================
 //         HEALTH CHECK
@@ -118,7 +122,7 @@ app.get('/health', (_req: Request, res: Response) => {
         status: 'OK',
         timestamp: new Date()
     });
-});
+}, sanitizeParams);
 
 // =============================
 //       ERROR HANDLING
