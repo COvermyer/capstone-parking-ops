@@ -12,6 +12,7 @@ import {
 } from "./permit-request-status-code.model";
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
+import lookupService from "../../lookups/lookup.service";
 
 // =============================
 //              CREATE
@@ -22,7 +23,8 @@ export const createPermitRequestStatusCode = async (
 ): Promise<PermitRequestStatusCode> => {
     const result =
         await permitRequestStatusCodeDAO.createPermitRequestStatusCode(request);
-
+    
+    await lookupService.refreshPermitRequestStatusCodes(); // lookup service refresh
     return getPermitRequestStatusCodeById(result.insertId);
 };
 
@@ -76,6 +78,7 @@ export const updatePermitRequestStatusCode = async (
         permitRequestStatusCode
     );
 
+    await lookupService.refreshPermitRequestStatusCodes(); // lookup service refresh
     return getPermitRequestStatusCodeById(
         permitRequestStatusCode.status_code
     );
@@ -94,4 +97,5 @@ export const deletePermitRequestStatusCode = async (
     await getPermitRequestStatusCodeById(statusCode);
 
     await permitRequestStatusCodeDAO.deletePermitRequestStatusCode(statusCode);
+    await lookupService.refreshPermitRequestStatusCodes(); // lookup service refresh
 };

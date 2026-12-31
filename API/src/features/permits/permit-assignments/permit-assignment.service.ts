@@ -23,7 +23,7 @@ import * as lotDAO from "../../permits/lots/lot.dao";
 import * as vehicleService from "../../vehicles/vehicles/vehicle.service";
 import * as authorizationService from "../../../services/authorization.service";
 
-import lookupService from "../../../services/lookup.service";
+import lookupService from "../../lookups/lookup.service";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";

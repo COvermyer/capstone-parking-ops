@@ -18,7 +18,7 @@ import {
 import * as vehicleMapper from "./vehicle.mapper";
 import * as vehicleDAO from "./vehicle.dao";
 
-import lookupService from "../../../services/lookup.service";
+import lookupService from "../../lookups/lookup.service";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";

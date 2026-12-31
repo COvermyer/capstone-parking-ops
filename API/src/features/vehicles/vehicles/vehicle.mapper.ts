@@ -1,5 +1,5 @@
 import { Vehicle, VehicleResponse } from './vehicle.model';
-import lookupService from '../../../services/lookup.service';
+import lookupService from '../../lookups/lookup.service';
 import { AppError } from '../../../common/errors/app.error';
 import { HTTP_STATUS } from '../../../common/errors/error-codes';
 

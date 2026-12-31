@@ -27,7 +27,7 @@ import * as permitAssignmentDAO from "../permit-assignments/permit-assignment.da
 import * as vehicleService from "../../vehicles/vehicles/vehicle.service";
 import * as authorizationService from "../../../services/authorization.service";
 
-import lookupService from "../../../services/lookup.service";
+import lookupService from "../../lookups/lookup.service";
 import { transaction } from "../../../services/mysql.connector";
 
 import { HTTP_STATUS } from "../../../common/errors/error-codes";

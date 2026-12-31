@@ -29,10 +29,12 @@ import { apiRateLimiter } from './middleware/rate-limit.middleware';
 import { errorHandler } from './middleware/error-handler.middleware';
 
 // Services
-import lookupService from './services/lookup.service';
+import lookupService from './features/lookups/lookup.service';
 
 // Routes
 import authRoutes from './features/auth/auth.routes';
+
+import lookupRoutes from './features/lookups/lookup.routes'
 
 import userRoutes from './features/users/users/user.routes';
 import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
@@ -85,6 +87,9 @@ app.use(apiRateLimiter);
 // Authentication
 app.use('/auth', authRoutes);
 
+// Lookup service
+app.use('/api/lookup', lookupRoutes);
+
 // Users
 app.use('/api/users', userRoutes);
 
@@ -93,7 +98,7 @@ app.use('/api/vehicles', vehicleRoutes);
 
 // Citations
 app.use('/api/citations', citationRoutes);
-app.use('/api/citations', citationCommentRoutes)
+app.use('/api/citations', citationCommentRoutes);
 
 // Parking lots
 app.use('/api/lots', lotRoutes);

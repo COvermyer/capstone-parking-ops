@@ -10,7 +10,7 @@ import * as userDAO from "./user.dao";
 import * as userRoleAssignmentService from "../user-role-assignments/user-role-assignment.service";
 import * as userCredentialService from "../user-credentials/user-credential.service";
 
-import lookupService from "../../../services/lookup.service";
+import lookupService from "../../lookups/lookup.service";
 
 import {
     UserResponse,
