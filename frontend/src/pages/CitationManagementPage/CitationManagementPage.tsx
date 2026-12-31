@@ -76,19 +76,20 @@ const CitationManagementPage = () => {
     }, []);
 
     /**
-     * Load the initial citation results.
+     * Load citation results whenever the search filters change.
      */
     useEffect(() => {
         loadCitations(searchFilters);
-    }, [loadCitations]);
+    }, [loadCitations, searchFilters]);
 
     /**
-     * Retrieve the selected citation's full details.
+     * Retrieves the selected citation's full details.
      */
     useEffect(() => {
         if (selectedCitationId === undefined) {
             setSelectedCitation(null);
             setSummaryError(null);
+            setSummaryLoading(false);
             return;
         }
 
@@ -137,6 +138,44 @@ const CitationManagementPage = () => {
     }, [selectedCitationId]);
 
     /**
+     * Refreshes the currently selected citation.
+     *
+     * Used by CitationManagement after a successful operation
+     * to retrieve the latest citation data from the API.
+     */
+    const handleRefreshSelectedCitation = useCallback(async () => {
+        if (selectedCitationId === undefined) {
+            return;
+        }
+
+        try {
+            setSummaryLoading(true);
+            setSummaryError(null);
+
+            const citation = await citationService.getCitationById(
+                selectedCitationId
+            );
+
+            setSelectedCitation(
+                citation as unknown as CitationSummaryData
+            );
+
+        } catch (error) {
+            console.error(
+                '[CitationManagementPage] Failed to refresh citation:',
+                error
+            );
+
+            setSummaryError(
+                'The citation was updated, but its details could not be refreshed.'
+            );
+
+        } finally {
+            setSummaryLoading(false);
+        }
+    }, [selectedCitationId]);
+
+    /**
      * Handles a new citation search.
      */
     const handleSearch = (filters: CitationSearchFilters) => {
@@ -148,19 +187,17 @@ const CitationManagementPage = () => {
                 filters.citation_status_code || undefined
         };
 
-        // Offense filtering is not yet supported by the backend.
         setSelectedCitationId(undefined);
         setSelectedCitation(null);
 
         setSearchFilters(request);
-        loadCitations(request);
     };
 
     /**
      * Handles pagination.
      */
     const handlePageChange = (page: number) => {
-        const request = {
+        const request: CitationSearchRequest = {
             ...searchFilters,
             page
         };
@@ -169,7 +206,6 @@ const CitationManagementPage = () => {
         setSelectedCitation(null);
 
         setSearchFilters(request);
-        loadCitations(request);
     };
 
     /**
@@ -188,7 +224,7 @@ const CitationManagementPage = () => {
     };
 
     return (
-        <div className="citation-management">
+        <div className="citation-management-page">
             <header className="citation-management__header">
                 <div>
                     <h1>Citation Management</h1>
@@ -246,6 +282,7 @@ const CitationManagementPage = () => {
                         loading={summaryLoading}
                         error={summaryError}
                         onClose={handleCloseSummary}
+                        onCitationUpdated={handleRefreshSelectedCitation}
                     />
                 </section>
             )}

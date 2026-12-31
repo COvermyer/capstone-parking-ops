@@ -37,6 +37,7 @@ import authRoutes from './features/auth/auth.routes';
 import userRoutes from './features/users/users/user.routes';
 import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
 import citationRoutes from './features/citations/citations/citation.router';
+import citationCommentRoutes from './features/citations/citation-comments/citation-comment.routes';
 
 import lotRoutes from './features/permits/lots/lot.routes';
 import permitRequestRoutes from './features/permits/permit-requests/permit-request.routes';
@@ -92,6 +93,7 @@ app.use('/api/vehicles', vehicleRoutes);
 
 // Citations
 app.use('/api/citations', citationRoutes);
+app.use('/api/citations', citationCommentRoutes)
 
 // Parking lots
 app.use('/api/lots', lotRoutes);

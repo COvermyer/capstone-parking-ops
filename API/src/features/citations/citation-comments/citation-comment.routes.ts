@@ -6,7 +6,7 @@ import { requireAuthentication } from "../../../middleware/request-auth.middlewa
 const router = Router();
 
 router.post(
-    "/:citation_id/comments",
+    "/comment",
     requireAuthentication,
     citationCommentController.createCitationComment
 );

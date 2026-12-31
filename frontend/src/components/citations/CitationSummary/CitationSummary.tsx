@@ -109,7 +109,9 @@ const CitationSummary = ({
         );
     }
 
-    if (!citation) return null;
+    if (!citation) {
+        return null;
+    }
 
     return (
         <div className="citation-summary-container">
@@ -247,10 +249,12 @@ const CitationSummary = ({
                 </div>
             </section>
 
-            <CitationManagement
-                citationId={citation.citation_id}
-                onCitationUpdated={onCitationUpdated ?? (() => {})}
-            />
+            {onCitationUpdated && (
+                <CitationManagement
+                    citationId={citation.citation_id}
+                    onCitationUpdated={onCitationUpdated}
+                />
+            )}
         </div>
     );
 };
