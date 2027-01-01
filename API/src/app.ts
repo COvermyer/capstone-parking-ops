@@ -38,7 +38,7 @@ import authRoutes from './features/auth/auth.routes';
 import lookupRoutes from './features/lookups/lookup.routes'
 
 import userRoutes from './features/users/users/user.routes';
-import vehicleRoutes from './features/vehicles/vehicles/vehicle.router';
+import vehicleRoutes from './features/vehicles/vehicles/vehicle.routes';
 import citationRoutes from './features/citations/citations/citation.router';
 import citationCommentRoutes from './features/citations/citation-comments/citation-comment.routes';
 
@@ -165,8 +165,8 @@ async function start() {
 
         server.listen(port, () => {
             // console.log(`Server is running on port ${port}`);
-            console.log(`[app.ts][start][Info] Running at: https://localhost:${port}`);
-            console.log(`[app.ts][start][Info] Environment: ${process.env.NODE_ENV}`);
+            console.log(`[app][start][Info] Running at: https://localhost:${port}`);
+            console.log(`[app][start][Info] Environment: ${process.env.NODE_ENV}`);
         });
     } catch (error) {
         console.log(`[app.ts][start][ERROR] Failed to start: ${error}`);

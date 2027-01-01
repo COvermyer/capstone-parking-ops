@@ -3,26 +3,24 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import { AuthProvider } from '../contexts/AuthContext';
 
-import LoginPage from '../pages/LoginPage';
-import RegisterPage from '../pages/RegisterPage';
-import UserManagementPage from '../pages/UserManagementPage';
-import CitationManagementPage from '../pages/CitationManagementPage';
-import MyCitationsPage from '../pages/MyCitationsPage';
-import CreateCitationPage from '../pages/CreateCitationPage';
-
-import Unauthorized from '../pages/Unauthorized';
+import {
+    LoginPage,
+    RegisterPage,
+    PrivacyPolicyPage,
+    Unauthorized,
+    CreateUserPage,
+    UserSummaryPage,
+    UserManagementPage,
+    CitationManagementPage,
+    MyCitationsPage,
+    CreateCitationPage,
+    VehicleManagementPage,
+    CreateVehiclePage,
+    ComponentTest,
+} from '../pages';
 
 import ProtectedRoute from '../components/ProtectedRoute';
 import { AppLayout } from '../components/layout';
-
-import {
-    ComponentTest,
-    LayoutTest,
-    PageLayoutTest,
-} from '../pages';
-
-import CreateUserPage from '../pages/CreateUserPage/CreateUserPage';
-import UserSummaryPage from '../pages/UserSummaryPage';
 
 import '../styles/global.css';
 
@@ -33,6 +31,7 @@ const App = () => (
                 {/* Public routes */}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/privacy" element={<PrivacyPolicyPage />} />
 
                 {/* Authenticated application */}
                 <Route element={<AppLayout />}>
@@ -43,18 +42,23 @@ const App = () => (
                         />
 
                         <Route
+                            path="/vehicles"
+                            element={<VehicleManagementPage />}
+                        />
+
+                        <Route
+                            path="/vehicles/create"
+                            element={<CreateVehiclePage />}
+                        />
+                        
+                        <Route
+                            path="/vehicles/:vehicleId/edit"
+                            element={<CreateVehiclePage />}
+                        />
+
+                        <Route
                             path="/my-citations"
                             element={<MyCitationsPage />}
-                        />
-
-                        <Route
-                            path="/test/layout"
-                            element={<LayoutTest />}
-                        />
-
-                        <Route
-                            path="/test/page-layout"
-                            element={<PageLayoutTest />}
                         />
 
                         <Route

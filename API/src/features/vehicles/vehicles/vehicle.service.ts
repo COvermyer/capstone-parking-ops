@@ -27,8 +27,10 @@ import { AppError } from "../../../common/errors/app.error";
 // =============================
 
 export const createVehicle = async (
-    vehicle: CreateVehicleRequest
+    request: CreateVehicleRequest
 ): Promise<VehicleResponse> => {
+    const vehicle = vehicleMapper.toVehicleCreateRecord(request);
+
     const result = await vehicleDAO.createVehicle(vehicle);
 
     if (!result.insertId) {
@@ -286,9 +288,15 @@ export const updateVehicle = async (
 ): Promise<VehicleResponse> => {
     const { vehicle_id } = updateRequest;
 
+    // Confirm the vehicle exists before attempting an update.
     await getVehicleById(vehicle_id);
 
-    const updateFields = Object.keys(updateRequest).filter(
+    // Convert readable lookup values into database IDs.
+    const updateRecord = vehicleMapper.toVehicleUpdateRecord(
+        updateRequest
+    );
+
+    const updateFields = Object.keys(updateRecord).filter(
         key => key !== "vehicle_id"
     );
 
@@ -299,7 +307,7 @@ export const updateVehicle = async (
         );
     }
 
-    await vehicleDAO.updateVehicle(updateRequest);
+    await vehicleDAO.updateVehicle(updateRecord);
 
     return getVehicleById(vehicle_id);
 };

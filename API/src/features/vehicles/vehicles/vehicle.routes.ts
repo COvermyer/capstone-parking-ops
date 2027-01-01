@@ -6,7 +6,7 @@
  */
 
 import { Router } from "express";
-import * as vehicleController from "../vehicles/vehicle.controller";
+import * as vehicleController from "./vehicle.controller";
 import { requireAuthentication } from "../../../middleware/request-auth.middleware";
 import { requiredRoles } from '../../../middleware/authorization.middleware';
 
@@ -68,9 +68,8 @@ router.get(
 
 // Retrieve a vehicle by ID.
 router.get(
-    "/:vehicle_id",
-    requireAuthentication,
-    requiredRoles("ADMIN", "SYSADMIN"),
+    "/:vehicle_id", 
+    requireAuthentication, 
     vehicleController.getVehicleById
 );
 
@@ -91,6 +90,7 @@ router.patch(
 router.delete(
     "/:vehicle_id",
     requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
     vehicleController.deleteVehicle
 );
 

@@ -1,0 +1,124 @@
+
+.poms-privacy {
+    min-height: 100vh;
+    padding: 3rem 1.5rem;
+    background-color: #f8fafc;
+    color: #172b4d;
+}
+
+.poms-privacy__container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 3rem;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.poms-privacy__back {
+    display: inline-block;
+    margin-bottom: 1.75rem;
+    color: #2563a6;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.poms-privacy__back:hover {
+    color: #172b4d;
+    text-decoration: underline;
+}
+
+.poms-privacy__back:focus-visible {
+    outline: 2px solid #2563a6;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.poms-privacy__header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.poms-privacy__header h1 {
+    margin: 0 0 0.75rem;
+    color: #172b4d;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.poms-privacy__effective {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+.poms-privacy__section {
+    margin-bottom: 2rem;
+}
+
+.poms-privacy__section h2 {
+    margin: 0 0 0.85rem;
+    color: #172b4d;
+    font-size: 1.2rem;
+    font-weight: 650;
+}
+
+.poms-privacy__section p {
+    margin: 0 0 0.85rem;
+    color: #475569;
+    font-size: 0.95rem;
+    line-height: 1.75;
+}
+
+.poms-privacy__section ul {
+    margin: 0.5rem 0 1rem;
+    padding-left: 1.5rem;
+    color: #475569;
+}
+
+.poms-privacy__section li {
+    margin-bottom: 0.65rem;
+    padding-left: 0.25rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.poms-privacy__section strong {
+    color: #334155;
+}
+
+.poms-privacy__footer {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.poms-privacy__footer p {
+    margin: 0.25rem 0;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    .poms-privacy {
+        padding: 1rem;
+    }
+
+    .poms-privacy__container {
+        padding: 1.5rem;
+    }
+
+    .poms-privacy__header h1 {
+        font-size: 1.7rem;
+    }
+
+    .poms-privacy__section h2 {
+        font-size: 1.1rem;
+    }
+}

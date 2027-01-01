@@ -1,0 +1,118 @@
+
+.poms-create-vehicle-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Page header */
+
+.poms-create-vehicle-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.poms-create-vehicle-page__title {
+    margin: 0;
+    color: var(--poms-color-text, #172B4D);
+    font-size: 1.6rem;
+    font-weight: 650;
+}
+
+.poms-create-vehicle-page__description {
+    margin: 5px 0 0;
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Page content */
+
+.poms-create-vehicle-page__content {
+    width: 100%;
+    max-width: 1100px;
+    min-width: 0;
+}
+
+/* Form card */
+
+.poms-create-vehicle-page__card {
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--poms-color-border, #DCE2E9);
+    border-radius: 8px;
+    background: var(--poms-color-surface, #FFFFFF);
+}
+
+/* Loading and error states */
+
+.poms-create-vehicle-page__loading {
+    padding: 2rem;
+    color: var(--poms-color-text-secondary, #64748B);
+    text-align: center;
+}
+
+.poms-create-vehicle-page__error {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--error-text, #b42318);
+}
+
+.poms-create-vehicle-page__error p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.poms-create-vehicle-page__error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.poms-create-vehicle-page__secondary-button,
+.poms-create-vehicle-page__retry-button {
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--poms-color-border, #DCE2E9);
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.poms-create-vehicle-page__secondary-button {
+    background: var(--poms-color-surface, #FFFFFF);
+    color: var(--poms-color-text, #172B4D);
+}
+
+.poms-create-vehicle-page__retry-button {
+    border-color: var(--poms-color-primary, #2563EB);
+    background: var(--poms-color-primary, #2563EB);
+    color: #FFFFFF;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .poms-create-vehicle-page {
+        gap: 18px;
+    }
+
+    .poms-create-vehicle-page__title {
+        font-size: 1.35rem;
+    }
+
+    .poms-create-vehicle-page__card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .poms-create-vehicle-page__card {
+        padding: 14px;
+    }
+}

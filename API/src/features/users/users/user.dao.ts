@@ -182,7 +182,6 @@ export const searchUsers = async (
     users: UserResponse[];
     totalRecords: number;
 }> => {
-
     const executor = getExecutor(connection);
 
     const {
@@ -190,27 +189,35 @@ export const searchUsers = async (
         values
     } = buildUserSearchWhere(filters);
 
+    // Calculate pagination values.
+    const limit = pageSize;
+    const offset = (page - 1) * pageSize;
+
     // Retrieve matching users.
+    const searchSql = userQueries.searchUsers.replace(
+        "/* WHERE clause inserted dynamically */",
+        where
+    );
+
     const rows = await executeWithExecutor<UserResponseRow[]>(
         executor,
-        `
-            ${userQueries.searchUsers
-                .replace("/* WHERE clause inserted dynamically */", where)}
-        `,
+        searchSql,
         [
             ...values,
-            pageSize,
-            (page - 1) * pageSize
+            limit,
+            offset
         ]
     );
 
     // Retrieve total matching records.
+    const countSql = userQueries.countSearchUsers.replace(
+        "/* WHERE clause inserted dynamically */",
+        where
+    );
+
     const countRows = await executeWithExecutor<UserCountRow[]>(
         executor,
-        `
-            ${userQueries.countSearchUsers
-                .replace("/* WHERE clause inserted dynamically */", where)}
-        `,
+        countSql,
         values
     );
 
@@ -219,6 +226,7 @@ export const searchUsers = async (
         totalRecords: Number(countRows[0]?.totalRecords ?? 0)
     };
 };
+
 
 
 // =============================

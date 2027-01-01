@@ -136,10 +136,33 @@
 }
 
 .poms-login__copyright {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
     margin-top: 24px;
     color: #94a3b8;
     font-size: 12px;
     text-align: center;
+}
+
+.poms-login__copyright a {
+    color: #64748b;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.poms-login__copyright a:hover {
+    color: #2563a6;
+    text-decoration: underline;
+}
+
+.poms-login__copyright a:focus-visible {
+    outline: 2px solid #2563a6;
+    outline-offset: 3px;
+    border-radius: 2px;
 }
 
 .poms-login__form > button {

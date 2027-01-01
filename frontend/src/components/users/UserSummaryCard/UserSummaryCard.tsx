@@ -53,7 +53,7 @@ const UserSummaryCard: React.FC<UserSummaryCardProps> = ({ user }) => {
 
                     <div className="poms-user-summary-card__name">
                         <h2>{fullName || 'Unknown User'}</h2>
-                        <span>@{user.username}</span>
+                        <span>@{user.username} [{user.company_id}]</span>
                     </div>
                 </div>
             </div>

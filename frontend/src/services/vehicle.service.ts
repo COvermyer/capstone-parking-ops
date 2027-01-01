@@ -1,44 +1,33 @@
 import api from './api';
 
-import { VehicleResponse } from '../models/vehicle.model';
+import {
+    VehicleResponse,
+    GetVehiclesResponse,
+    GetVehicleResponse,
+    VehicleSearchRequest,
+    SearchVehiclesResponse,
+    CreateVehicleRequest,
+    CreateVehicleResponse,
+    UpdateVehicleRequest,
+    UpdateVehicleResponse,
+} from '../models/vehicle.model';
 
-export interface VehicleSearchRequest {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-    plate_number?: string;
-    vin?: string;
-    user_id?: number;
-    make?: string;
-    color?: string;
-    state?: string;
-    year?: number;
-}
 
-export interface VehiclePagination {
-    page: number;
-    pageSize: number;
-    totalRecords: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-}
+// =============================
+//              CREATE
+// =============================
 
-export interface SearchVehiclesResponse {
-    success: boolean;
-    vehicles: VehicleResponse[];
-    pagination: VehiclePagination;
-}
+const createVehicle = async (
+    request: CreateVehicleRequest
+): Promise<VehicleResponse> => {
+    const response = await api.post<CreateVehicleResponse>(
+        '/api/vehicles',
+        request
+    );
 
-export interface GetVehiclesResponse {
-    success: boolean;
-    vehicles: VehicleResponse[];
-}
+    return response.data.vehicle;
+};
 
-export interface GetVehicleResponse {
-    success: boolean;
-    vehicle: VehicleResponse;
-}
 
 // =============================
 //              READ
@@ -62,6 +51,16 @@ const getVehiclesByUserId = async (
     return response.data.vehicles;
 };
 
+const getVehicleById = async (
+    vehicle_id: number
+): Promise<VehicleResponse> => {
+    const response = await api.get<GetVehicleResponse>(
+        `/api/vehicles/${vehicle_id}`
+    );
+
+    return response.data.vehicle;
+};
+
 const searchVehicles = async (
     request: VehicleSearchRequest
 ): Promise<SearchVehiclesResponse> => {
@@ -75,14 +74,35 @@ const searchVehicles = async (
     return response.data;
 };
 
+
+// =============================
+//              UPDATE
+// =============================
+
+const updateVehicle = async (
+    vehicle_id: number,
+    request: UpdateVehicleRequest
+): Promise<VehicleResponse> => {
+    const response = await api.patch<UpdateVehicleResponse>(
+        `/api/vehicles/${vehicle_id}`,
+        request
+    );
+
+    return response.data.vehicle;
+};
+
+
 // =============================
 //              EXPORT
 // =============================
 
 const vehicleService = {
+    createVehicle,
     getMyVehicles,
     getVehiclesByUserId,
-    searchVehicles
+    getVehicleById,
+    searchVehicles,
+    updateVehicle
 };
 
 export default vehicleService;

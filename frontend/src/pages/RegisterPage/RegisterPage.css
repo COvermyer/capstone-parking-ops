@@ -1,3 +1,4 @@
+
 .poms-register {
     display: flex;
     align-items: center;
@@ -205,6 +206,33 @@
     min-width: 200px;
 }
 
+.poms-register__copyright {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #E8EDF2;
+    font-size: 12px;
+}
+
+.poms-register__copyright a {
+    color: #64748B;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.poms-register__copyright a:hover {
+    color: #2563A6;
+    text-decoration: underline;
+}
+
+.poms-register__copyright a:focus-visible {
+    outline: 2px solid #2563A6;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
 @media (max-width: 600px) {
     .poms-register {
         align-items: flex-start;
@@ -221,5 +249,11 @@
 
     .poms-register__actions > button {
         width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .poms-register * {
+        transition: none !important;
     }
 }

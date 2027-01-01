@@ -1,0 +1,122 @@
+
+.poms-vehicle-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.poms-vehicle-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.poms-vehicle-form__section h3 {
+    margin: 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color, #ddd);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.poms-vehicle-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.poms-vehicle-form__owner {
+    width: 100%;
+}
+
+.poms-vehicle-form__selected-owner,
+.poms-vehicle-form__unassigned-owner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 6px;
+    background: var(--surface-secondary, #f8f9fa);
+}
+
+.poms-vehicle-form__selected-owner > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.poms-vehicle-form__selected-owner span {
+    color: var(--text-secondary, #666);
+    font-size: 0.875rem;
+}
+
+.poms-vehicle-form__owner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.poms-vehicle-form__unassigned-owner {
+    flex-wrap: wrap;
+}
+
+.poms-vehicle-form__unassigned-owner span {
+    color: var(--text-secondary, #666);
+    font-size: 0.9rem;
+}
+
+.poms-vehicle-form__loading {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-secondary, #666);
+}
+
+.poms-vehicle-form__error,
+.poms-vehicle-form__success {
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.poms-vehicle-form__error {
+    color: var(--error-text, #b42318);
+    background: var(--error-background, #fef3f2);
+    border: 1px solid var(--error-border, #fecdca);
+}
+
+.poms-vehicle-form__success {
+    color: var(--success-text, #067647);
+    background: var(--success-background, #ecfdf3);
+    border: 1px solid var(--success-border, #abefc6);
+}
+
+.poms-vehicle-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color, #ddd);
+}
+
+@media (max-width: 640px) {
+    .poms-vehicle-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .poms-vehicle-form__selected-owner,
+    .poms-vehicle-form__unassigned-owner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .poms-vehicle-form__actions {
+        flex-direction: column-reverse;
+    }
+
+    .poms-vehicle-form__actions button {
+        width: 100%;
+    }
+}

@@ -1,3 +1,4 @@
+
 import { useState, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -92,24 +93,26 @@ const RegisterPage = () => {
 
             setRegistered(true);
         } catch (err) {
-    if (axios.isAxiosError(err)) {
-        console.error('Registration API error:', {
-            status: err.response?.status,
-            data: err.response?.data,
-            message: err.message,
-            url: err.config?.url,
-            baseURL: err.config?.baseURL,
-        });
+            if (axios.isAxiosError(err)) {
+                console.error('Registration API error:', {
+                    status: err.response?.status,
+                    data: err.response?.data,
+                    message: err.message,
+                    url: err.config?.url,
+                    baseURL: err.config?.baseURL,
+                });
 
-        setError(
-            err.response?.data?.message ||
-            `Registration failed (${err.response?.status || 'Network Error'}).`
-        );
-    } else {
-        console.error('Unexpected registration error:', err);
-        setError('An unexpected error occurred while creating your account.');
-    }
-} finally {
+                setError(
+                    err.response?.data?.message ||
+                    `Registration failed (${err.response?.status || 'Network Error'}).`
+                );
+            } else {
+                console.error('Unexpected registration error:', err);
+                setError(
+                    'An unexpected error occurred while creating your account.'
+                );
+            }
+        } finally {
             setLoading(false);
         }
     };
@@ -137,6 +140,12 @@ const RegisterPage = () => {
                     >
                         Continue to Login
                     </Button>
+
+                    <footer className="poms-register__copyright">
+                        <Link to="/privacy">
+                            Privacy Policy
+                        </Link>
+                    </footer>
                 </div>
             </div>
         );
@@ -325,6 +334,12 @@ const RegisterPage = () => {
                     <span>Already have an account?</span>
                     <Link to="/login">Sign in</Link>
                 </div>
+
+                <footer className="poms-register__copyright">
+                    <Link to="/privacy" state={{ from: '/register' }}>
+                        Privacy Policy
+                    </Link>
+                </footer>
             </div>
         </div>
     );

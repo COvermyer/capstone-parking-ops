@@ -1,3 +1,4 @@
+
 import { OkPacket, PoolConnection } from "mysql";
 
 import {
@@ -7,8 +8,8 @@ import {
 
 import {
     VehicleWithUser,
-    UpdateVehicleRequest,
-    CreateVehicleRequest,
+    VehicleUpdateRecord,
+    VehicleCreateRecord,
     VehicleSearchFilters
 } from "./vehicle.model";
 
@@ -24,7 +25,7 @@ import {
 // =============================
 
 export const createVehicle = async (
-    vehicle: CreateVehicleRequest,
+    vehicle: VehicleCreateRecord,
     connection?: PoolConnection
 ) => {
     const executor = getExecutor(connection);
@@ -169,7 +170,7 @@ export const searchVehicles = async (
 // =============================
 
 export const updateVehicle = async (
-    updateRequest: UpdateVehicleRequest,
+    updateRequest: VehicleUpdateRecord,
     connection?: PoolConnection
 ) => {
     const updateQuery = buildUpdateVehicleQuery(updateRequest);

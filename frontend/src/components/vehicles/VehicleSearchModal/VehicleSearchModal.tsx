@@ -13,11 +13,12 @@ import {
 
 import { DataTableColumn } from '../../common/DataTable/DataTable.types';
 
-import { VehicleResponse } from '../../../models/vehicle.model';
-
-import vehicleService, {
+import { 
+    VehicleResponse,
     VehiclePagination
-} from '../../../services/vehicle.service';
+ } from '../../../models/vehicle.model';
+
+import vehicleService from '../../../services/vehicle.service';
 
 import './VehicleSearchModal.css';
 

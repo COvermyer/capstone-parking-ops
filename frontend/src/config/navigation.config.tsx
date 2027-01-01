@@ -37,6 +37,11 @@ export const APP_NAVIGATION: NavigationGroup[] = [
         label: 'Parking Management',
         items: [
             {
+                label: 'Vehicles',
+                path: '/vehicles',
+                icon: <Icon name="car" />,
+            },
+            {
                 label: 'Parking Lots',
                 path: '/parking-lots',
                 icon: <Icon name="parking" />,
@@ -49,6 +54,11 @@ export const APP_NAVIGATION: NavigationGroup[] = [
             {
                 label: 'Test Items',
                 path: '/test/components',
+                icon: <Icon name="settings" />,
+            },
+            {
+                label: 'Create Vehicle Test Route',
+                path: '/vehicles/create',
                 icon: <Icon name="settings" />,
             },
         ],

@@ -32,7 +32,7 @@ export const hasRoles = async (
     )
     .filter((role): role is string => typeof role === 'string');
 
-    console.log(`[AuthorizationService][hasRole] UserId: ${user.user_id}, Roles: ${userRoles}`);
+    // console.log(`[AuthorizationService][hasRole] UserId: ${user.user_id}, Roles: ${userRoles}`);
     
     // Return true if the user possesses any required Role
     return requiredRoles.some(role => 

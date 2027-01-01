@@ -194,7 +194,13 @@ const LoginPage = () => {
                 </section>
 
                 <footer className="poms-login__copyright">
-                    POMS · Parking Operations Management
+                    <span>
+                        POMS · Parking Operations Management
+                    </span>
+
+                    <Link to="/privacy" state={{ from: '/login' }}>
+                        Privacy Policy
+                    </Link>
                 </footer>
             </main>
         </div>

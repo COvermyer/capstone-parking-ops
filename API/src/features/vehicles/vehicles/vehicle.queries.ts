@@ -1,7 +1,7 @@
 import { UpdateQuery } from "../../../types/update-query.model";
 
 import {
-    UpdateVehicleRequest,
+    VehicleUpdateRecord,
     VehicleSearchFilters
 } from "./vehicle.model";
 
@@ -224,7 +224,7 @@ export const buildVehicleSearchQuery = (
 };
 
 export const buildUpdateVehicleQuery = (
-    request: UpdateVehicleRequest
+    request: VehicleUpdateRecord
 ): UpdateQuery => {
     const setClauses: string[] = [];
     const values: unknown[] = [];
