@@ -1,30 +1,50 @@
-
 .citation-management-page {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 24px;
     width: 100%;
     min-width: 0;
 }
 
-.citation-management__header {
-    display: flex;
-    justify-content: space-between;
+/* Create Citation action */
+
+.citation-management__create-button {
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--poms-color-primary, #172B4D);
+    border-radius: 6px;
+    background: var(--poms-color-primary, #172B4D);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background 150ms ease,
+        border-color 150ms ease;
 }
 
-.citation-management__header h1 {
-    margin: 0;
-    font-size: 1.6rem;
-    font-weight: 650;
-    color: var(--color-text, #202938);
+.citation-management__create-button:hover {
+    background: var(--poms-color-primary-hover, #243E65);
+    border-color: var(--poms-color-primary-hover, #243E65);
 }
 
-.citation-management__header p {
-    margin: 0.4rem 0 0;
-    font-size: 0.9rem;
-    color: var(--color-text-secondary, #687385);
+.citation-management__create-button:focus-visible {
+    outline: 3px solid rgba(37, 99, 166, 0.25);
+    outline-offset: 2px;
 }
+
+.citation-management__create-button span {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* Search and results */
 
 .citation-management__search,
 .citation-management__results,
@@ -48,36 +68,40 @@
 
 .citation-management__section-header h2 {
     margin: 0;
-    font-size: 1.1rem;
+    color: var(--poms-color-text, #172B4D);
+    font-size: 16px;
     font-weight: 600;
-    color: var(--color-text, #202938);
 }
 
 .citation-management__section-header p {
-    margin: 0.3rem 0 0;
-    font-size: 0.85rem;
-    color: var(--color-text-secondary, #687385);
+    margin: 5px 0 0;
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 13px;
 }
 
 .citation-management__result-count {
-    font-size: 0.8rem;
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 13px;
     font-weight: 600;
-    color: var(--color-text-secondary, #687385);
     white-space: nowrap;
 }
+
+/* Selected citation summary */
 
 .citation-management__summary {
     padding-top: 0.5rem;
     animation: citation-summary-enter 0.2s ease-out;
 }
 
+/* Error */
+
 .citation-management__error {
-    padding: 0.85rem 1rem;
-    color: var(--color-danger, #c0392b);
-    background: var(--color-danger-light, #fcebea);
-    border: 1px solid var(--color-danger-border, #f2c5c2);
-    border-radius: var(--border-radius-md, 0.45rem);
-    font-size: 0.875rem;
+    padding: 12px 16px;
+    border: 1px solid rgba(192, 57, 57, 0.25);
+    border-radius: 6px;
+    background: rgba(192, 57, 57, 0.06);
+    color: var(--poms-color-danger, #C03939);
+    font-size: 13px;
 }
 
 @keyframes citation-summary-enter {
@@ -92,13 +116,17 @@
     }
 }
 
-@media (max-width: 600px) {
-    .citation-management__header {
-        align-items: flex-start;
+/* Responsive */
+
+@media (max-width: 767px) {
+    .citation-management-page {
+        gap: 18px;
     }
 
-    .citation-management__header h1 {
-        font-size: 1.35rem;
+    .citation-management__create-button {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 13px;
     }
 
     .citation-management__section-header {

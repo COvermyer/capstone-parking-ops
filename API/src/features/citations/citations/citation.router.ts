@@ -22,6 +22,7 @@ const router = Router();
 router.post(
     "/",
     requireAuthentication,
+    requiredRoles("ADMIN", "SYSADMIN"),
     citationController.createCitation
 );
 

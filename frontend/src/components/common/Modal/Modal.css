@@ -71,11 +71,12 @@
 }
 
 .poms-modal__description {
-  margin-top: var(--spacing-2);
+    margin: 0;
+    padding: var(--spacing-3) var(--spacing-6) 0;
 
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
 }
 
 .poms-modal__close {

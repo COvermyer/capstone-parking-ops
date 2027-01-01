@@ -3,8 +3,9 @@
  * Filename: vehicle.model.ts
  * Created: 07/15/2026
  */
+
 /**
- * Defines the contract for a Vehicle object
+ * Defines the contract for a Vehicle object.
  */
 export interface Vehicle {
     vehicle_id: number;
@@ -16,7 +17,7 @@ export interface Vehicle {
     plate_number: string;
     vin: string | null;
     created?: string;
-};
+}
 
 export type CreateVehicleRequest = Omit<
     Vehicle,
@@ -24,8 +25,32 @@ export type CreateVehicleRequest = Omit<
 >;
 
 /**
- * Defines the contract for an UpdateVehicleRequest, allowing field exclusion for partial/PATCH updates
+ * Vehicle record returned by queries that join the associated user.
  */
+export interface VehicleWithUser extends Vehicle {
+    first_name: string | null;
+    last_name: string | null;
+}
+
+/**
+ * Application-level vehicle response with human-readable lookup values
+ * and associated user information.
+ */
+export interface VehicleResponse {
+    vehicle_id: number;
+    user_id: number | null;
+    first_name: string | null;
+    last_name: string | null;
+    color: string;
+    year: number;
+    make: string;
+    state_name: string;
+    state_abbreviation: string;
+    plate_number: string;
+    vin: string | null;
+    created?: string;
+}
+
 export interface UpdateVehicleRequest {
     vehicle_id: number;
     user_id?: number;
@@ -35,22 +60,7 @@ export interface UpdateVehicleRequest {
     state_id?: number;
     plate_number?: string;
     vin?: string;
-};
-
-/**
- * Defines the application-level contract for a VehicleResponse, which includes the human-readable values for color, make, and state
- */
-export interface VehicleResponse {
-    vehicle_id: number;
-    user_id: number | null;
-    color: string;
-    year: number;
-    make: string;
-    state: string;
-    plate_number: string;
-    vin: string | null;
-    created?: string;
-};
+}
 
 export interface VehicleSearchFilters {
     search?: string;

@@ -1,0 +1,216 @@
+.poms-citation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+}
+
+.poms-citation-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--poms-color-border);
+}
+
+.poms-citation-form__section:last-of-type {
+    border-bottom: none;
+}
+
+.poms-citation-form__section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.poms-citation-form__section-title {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.poms-citation-form__section-description {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.poms-citation-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.poms-citation-form__vehicle {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.poms-citation-form__vehicle-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px;
+    border: 1px dashed var(--poms-color-border);
+    border-radius: 8px;
+    background: var(--poms-color-surface);
+}
+
+.poms-citation-form__vehicle-empty p {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+}
+
+.poms-citation-form__vehicle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px;
+    border: 1px solid var(--poms-color-border);
+    border-radius: 8px;
+    background: var(--poms-color-surface);
+}
+
+.poms-citation-form__vehicle-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.poms-citation-form__vehicle-plate {
+    color: var(--poms-color-text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.poms-citation-form__selected-offenses {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--poms-color-border);
+    border-radius: 8px;
+    background: var(--poms-color-surface);
+}
+
+.poms-citation-form__selected-offenses h4 {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: 0.95rem;
+}
+
+.poms-citation-form__offense-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--poms-color-border);
+    color: var(--poms-color-text);
+}
+
+.poms-citation-form__offense-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.poms-citation-form__offense-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.poms-citation-form__offense-row strong {
+    font-size: 0.9rem;
+}
+
+.poms-citation-form__offense-row span {
+    color: var(--poms-color-text-secondary);
+    font-size: 0.85rem;
+}
+
+.poms-citation-form__total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--poms-color-surface);
+    color: var(--poms-color-text);
+}
+
+.poms-citation-form__total strong {
+    font-size: 1.2rem;
+}
+
+.poms-citation-form__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    color: var(--poms-color-text);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.poms-citation-form__checkbox input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--poms-color-primary, #2563eb);
+}
+
+.poms-citation-form__help {
+    margin: -10px 0 0;
+    color: var(--poms-color-text-secondary);
+    font-size: 0.85rem;
+}
+
+.poms-citation-form__error {
+    margin: 0;
+    color: var(--poms-color-danger, #dc2626);
+    font-size: 0.85rem;
+}
+
+.poms-citation-form__alert {
+    padding: 12px 14px;
+    border: 1px solid var(--poms-color-danger, #dc2626);
+    border-radius: 6px;
+    color: var(--poms-color-danger, #dc2626);
+    font-size: 0.9rem;
+}
+
+.poms-citation-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+@media (max-width: 640px) {
+    .poms-citation-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .poms-citation-form__vehicle-card,
+    .poms-citation-form__vehicle-empty {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .poms-citation-form__actions {
+        flex-direction: column-reverse;
+    }
+
+    .poms-citation-form__actions > button {
+        width: 100%;
+    }
+}

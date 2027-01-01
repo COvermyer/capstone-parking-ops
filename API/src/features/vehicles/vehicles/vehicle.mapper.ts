@@ -1,48 +1,78 @@
-import { Vehicle, VehicleResponse } from './vehicle.model';
+import {
+    Vehicle,
+    VehicleWithUser,
+    VehicleResponse
+} from './vehicle.model';
+
 import lookupService from '../../lookups/lookup.service';
+
 import { AppError } from '../../../common/errors/app.error';
 import { HTTP_STATUS } from '../../../common/errors/error-codes';
 
 export const toVehicleResponse = (
-    vehicle: Vehicle,
+    vehicle: VehicleWithUser
 ): VehicleResponse => {
-    // Plaintext values for color, make, and state are retrieved from the lookup service based on their respective IDs
     const color = lookupService.getColorById(vehicle.color_id);
     const make = lookupService.getMakeById(vehicle.make_id);
+    const state = lookupService.getStateCode(vehicle.state_id);
 
-    const stateArray = lookupService.getStateCode(vehicle.state_id);
-    const state = stateArray ? stateArray[0] : undefined;
-
-    if (color === undefined || make === undefined || state === undefined) {
-        throw new AppError('Failed to map vehicle to VehicleResponse: Missing lookup values for color, make, or state.', HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    if (
+        !color ||
+        !make ||
+        !state ||
+        state.length < 2
+    ) {
+        throw new AppError(
+            "Unable to map vehicle lookup values.",
+            500
+        );
     }
 
-    let response: VehicleResponse = {
-        ...vehicle,
+    return {
+        vehicle_id: vehicle.vehicle_id,
+        user_id: vehicle.user_id,
+        first_name: vehicle.first_name,
+        last_name: vehicle.last_name,
         color,
+        year: vehicle.year,
         make,
-        state
+        state_name: state[0],
+        state_abbreviation: state[1],
+        plate_number: vehicle.plate_number,
+        vin: vehicle.vin,
+        created: vehicle.created
     };
-    return response;
-}
+};
 
 export const toVehicle = (
-    response: VehicleResponse,
+    response: VehicleResponse
 ): Vehicle => {
-    // Retrieve IDs for color, make, and state based on their plaintext values from the lookup service
     const color_id = lookupService.getColorIdByName(response.color);
     const make_id = lookupService.getMakeIdByName(response.make);
-    const state_id = lookupService.getStateIdByCode(response.state);
+    const state_id = lookupService.getStateIdByCode(
+        response.state_abbreviation
+    );
 
-    if (color_id === undefined || make_id === undefined || state_id === undefined) {
-        throw new AppError('Failed to map VehicleResponse to vehicle: Missing lookup IDs for color, make, or state.', HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    if (
+        color_id === undefined ||
+        make_id === undefined ||
+        state_id === undefined
+    ) {
+        throw new AppError(
+            "Unable to map vehicle response lookup values.",
+            500
+        );
     }
 
-    let vehicle: Vehicle = {
-        ...response,
+    return {
+        vehicle_id: response.vehicle_id,
+        user_id: response.user_id,
         color_id,
+        year: response.year,
         make_id,
-        state_id
+        state_id,
+        plate_number: response.plate_number,
+        vin: response.vin,
+        created: response.created
     };
-    return vehicle;
 };

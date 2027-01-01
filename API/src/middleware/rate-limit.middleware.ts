@@ -6,7 +6,7 @@
 import { rateLimit } from 'express-rate-limit';
 
 export const apiRateLimiter = rateLimit({
-    limit: 100, // 100 requests
+    limit: 500, // 100 requests
     windowMs: 60 * 1000, // per minute
     standardHeaders: true,
     legacyHeaders: false

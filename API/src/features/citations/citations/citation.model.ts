@@ -31,7 +31,8 @@ export interface CitationResponse extends Citation {
 
     vehicle: {
         make: string;
-        state: string;
+        state_name: string;
+        state_abbreviation: string;
         plate_number: string;
     };
 

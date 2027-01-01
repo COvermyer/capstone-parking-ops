@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -544,6 +543,13 @@ const UserSummaryPage = () => {
 
     const vehicleColumns = [
         {
+            key: 'state_abbreviation',
+            header: 'State',
+            sortable: false,
+            render: (vehicle: VehicleResponse) =>
+                vehicle.state_abbreviation
+        },
+        {
             key: 'plate_number',
             header: 'License Plate',
             sortable: false,
@@ -554,10 +560,10 @@ const UserSummaryPage = () => {
             )
         },
         {
-            key: 'make',
-            header: 'Make',
+            key: 'color',
+            header: 'Color',
             sortable: false,
-            render: (vehicle: VehicleResponse) => vehicle.make
+            render: (vehicle: VehicleResponse) => vehicle.color
         },
         {
             key: 'year',
@@ -565,14 +571,10 @@ const UserSummaryPage = () => {
             sortable: false
         },
         {
-            key: 'color',
-            header: 'Color',
-            sortable: false
-        },
-        {
-            key: 'state',
-            header: 'State',
-            sortable: false
+            key: 'make',
+            header: 'Make',
+            sortable: false,
+            render: (vehicle: VehicleResponse) => vehicle.make
         },
         {
             key: 'vin',
@@ -584,7 +586,8 @@ const UserSummaryPage = () => {
             key: 'created',
             header: 'Date Added',
             sortable: false,
-            render: (vehicle: VehicleResponse) => formatDate(vehicle.created)
+            render: (vehicle: VehicleResponse) =>
+                formatDate(vehicle.created)
         }
     ];
 

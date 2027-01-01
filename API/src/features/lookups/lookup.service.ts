@@ -1,21 +1,12 @@
 /**
-
 Author: Caleb Overmyer
-
 Filename: lookup.service.ts
-
 Created: 2024-07-10
-
 Last Modified: 2026-12-30
 
-
-
 Description:
-
 Centralized in-memory registry for static lookup tables.
-
 Lookup data is initialized from the database and maintained
-
 through refresh methods whenever lookup records are modified.
 */
 
@@ -34,7 +25,6 @@ import { CitationOffenseCode } from "../citations/citation-offense-codes/citatio
 /**
 
 Acts as a registry of all lookup tables to eliminate repeated
-
 database queries and excessive connection pool usage.
 */
 class LookupService {

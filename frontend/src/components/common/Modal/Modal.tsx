@@ -194,7 +194,7 @@ const Modal = forwardRef<HTMLDivElement, ModalProps>(
 
         return createPortal(
             <div
-                className="poms-modal-overlay"
+                className="poms-modal-backdrop"
                 onMouseDown={handleBackdropMouseDown}
             >
                 <div

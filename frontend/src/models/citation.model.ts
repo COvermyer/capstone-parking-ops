@@ -30,7 +30,7 @@ export interface CitationResponse extends Citation {
 }
 
 export type CreateCitationRequest =
-    Omit<Citation, 'citation_id' | 'created'> & {
+    Omit<Citation, 'citation_id' | 'created' | 'barcode'> & {
         offense_code_ids: number[];
         comments?: Omit<CreateCitationCommentRequest, 'citation_id'>[];
     };

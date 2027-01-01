@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
@@ -7,6 +6,9 @@ import { AuthProvider } from '../contexts/AuthContext';
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import UserManagementPage from '../pages/UserManagementPage';
+import CitationManagementPage from '../pages/CitationManagementPage';
+import MyCitationsPage from '../pages/MyCitationsPage';
+import CreateCitationPage from '../pages/CreateCitationPage';
 
 import Unauthorized from '../pages/Unauthorized';
 
@@ -23,8 +25,6 @@ import CreateUserPage from '../pages/CreateUserPage/CreateUserPage';
 import UserSummaryPage from '../pages/UserSummaryPage';
 
 import '../styles/global.css';
-import CitationManagementPage from '../pages/CitationManagementPage';
-import MyCitationsPage from '../pages/MyCitationsPage';
 
 const App = () => (
     <AuthProvider>
@@ -62,40 +62,49 @@ const App = () => (
                             element={<ComponentTest />}
                         />
 
-                        {/* Unauthorized page */}
                         <Route
                             path="/unauthorized"
                             element={<Unauthorized />}
                         />
 
-                        {/* Role-restricted routes - ADMIN ONLY */}
+                        {/* ADMIN-only routes */}
                         <Route
                             element={
                                 <ProtectedRoute allowedRoles={['ADMIN']} />
                             }
                         >
-                            {/* Search and manage users */}
                             <Route
                                 path="/users"
                                 element={<UserManagementPage />}
                             />
 
-                            {/* Search and manage citations */}
-                            <Route
-                                path="/citations"
-                                element={<CitationManagementPage />}
-                            />
-
-                            {/* Create a new user account */}
                             <Route
                                 path="/users/create"
                                 element={<CreateUserPage />}
                             />
 
-                            {/* View another user's summary */}
                             <Route
                                 path="/users/summary/:userId"
                                 element={<UserSummaryPage />}
+                            />
+                        </Route>
+
+                        {/* ADMIN and SYSADMIN routes */}
+                        <Route
+                            element={
+                                <ProtectedRoute
+                                    allowedRoles={['ADMIN', 'SYSADMIN']}
+                                />
+                            }
+                        >
+                            <Route
+                                path="/citations"
+                                element={<CitationManagementPage />}
+                            />
+
+                            <Route
+                                path="/citations/create"
+                                element={<CreateCitationPage />}
                             />
                         </Route>
                     </Route>

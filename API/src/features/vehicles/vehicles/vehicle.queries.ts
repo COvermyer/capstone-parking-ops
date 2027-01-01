@@ -1,10 +1,9 @@
-
 import { UpdateQuery } from "../../../types/update-query.model";
+
 import {
     UpdateVehicleRequest,
     VehicleSearchFilters
 } from "./vehicle.model";
-
 
 export interface VehicleLookupIds {
     searchMakeIds: number[];
@@ -15,7 +14,6 @@ export interface VehicleLookupIds {
     colorIds: number[];
     stateIds: number[];
 }
-
 
 export interface VehicleSearchQuery {
     whereClause: string;
@@ -31,36 +29,87 @@ export const vehicleQueries = {
     `,
 
     // Read
-    getAllVehicles: `SELECT * FROM vehicles;`,
-    getVehiclesByUserId: `SELECT * FROM vehicles WHERE user_id = ?;`,
-    getVehiclesById: `SELECT * FROM vehicles WHERE vehicle_id = ?;`,
+    getAllVehicles: `
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id;
+    `,
+
+    getVehiclesByUserId: `
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
+        WHERE v.user_id = ?;
+    `,
+
+    getVehiclesById: `
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
+        WHERE v.vehicle_id = ?;
+    `,
 
     getVehiclesByPlate: `
-        SELECT * FROM vehicles
-        WHERE plate_number LIKE ?;
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
+        WHERE v.plate_number LIKE ?;
     `,
 
     getVehiclesByVin: `
-        SELECT * FROM vehicles
-        WHERE vin LIKE ?;
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
+        WHERE v.vin LIKE ?;
     `,
 
     // Search
     searchVehicles: `
-        SELECT * FROM vehicles
+        SELECT
+            v.*,
+            u.first_name,
+            u.last_name
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
         {{WHERE}}
-        ORDER BY vehicle_id DESC
+        ORDER BY v.vehicle_id DESC
         LIMIT ? OFFSET ?;
     `,
 
     countSearchVehicles: `
         SELECT COUNT(*) AS totalRecords
-        FROM vehicles
+        FROM vehicles v
+        LEFT JOIN users u
+            ON v.user_id = u.user_id
         {{WHERE}};
     `,
 
     // Delete
-    deleteVehicle: `DELETE FROM vehicles WHERE vehicle_id = ?;`
+    deleteVehicle: `
+        DELETE FROM vehicles
+        WHERE vehicle_id = ?;
+    `
 };
 
 export const buildVehicleSearchQuery = (
@@ -75,30 +124,30 @@ export const buildVehicleSearchQuery = (
         const searchTerm = `%${filters.search}%`;
 
         const searchConditions: string[] = [
-            "plate_number LIKE ?",
-            "vin LIKE ?",
-            "CAST(year AS CHAR) LIKE ?"
+            "v.plate_number LIKE ?",
+            "v.vin LIKE ?",
+            "CAST(v.year AS CHAR) LIKE ?"
         ];
 
         values.push(searchTerm, searchTerm, searchTerm);
 
         if (lookupIds.makeIds.length > 0) {
             searchConditions.push(
-                `make_id IN (${lookupIds.makeIds.map(() => "?").join(", ")})`
+                `v.make_id IN (${lookupIds.makeIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.makeIds);
         }
 
         if (lookupIds.colorIds.length > 0) {
             searchConditions.push(
-                `color_id IN (${lookupIds.colorIds.map(() => "?").join(", ")})`
+                `v.color_id IN (${lookupIds.colorIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.colorIds);
         }
 
         if (lookupIds.stateIds.length > 0) {
             searchConditions.push(
-                `state_id IN (${lookupIds.stateIds.map(() => "?").join(", ")})`
+                `v.state_id IN (${lookupIds.stateIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.stateIds);
         }
@@ -108,25 +157,25 @@ export const buildVehicleSearchQuery = (
 
     // License plate filter
     if (filters.plate_number) {
-        conditions.push("plate_number LIKE ?");
+        conditions.push("v.plate_number LIKE ?");
         values.push(`%${filters.plate_number}%`);
     }
 
     // VIN filter
     if (filters.vin) {
-        conditions.push("vin LIKE ?");
+        conditions.push("v.vin LIKE ?");
         values.push(`%${filters.vin}%`);
     }
 
     // User filter
     if (filters.user_id !== undefined) {
-        conditions.push("user_id = ?");
+        conditions.push("v.user_id = ?");
         values.push(filters.user_id);
     }
 
     // Year filter
     if (filters.year !== undefined) {
-        conditions.push("year = ?");
+        conditions.push("v.year = ?");
         values.push(filters.year);
     }
 
@@ -136,7 +185,7 @@ export const buildVehicleSearchQuery = (
             conditions.push("1 = 0");
         } else {
             conditions.push(
-                `make_id IN (${lookupIds.makeIds.map(() => "?").join(", ")})`
+                `v.make_id IN (${lookupIds.makeIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.makeIds);
         }
@@ -148,7 +197,7 @@ export const buildVehicleSearchQuery = (
             conditions.push("1 = 0");
         } else {
             conditions.push(
-                `color_id IN (${lookupIds.colorIds.map(() => "?").join(", ")})`
+                `v.color_id IN (${lookupIds.colorIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.colorIds);
         }
@@ -160,7 +209,7 @@ export const buildVehicleSearchQuery = (
             conditions.push("1 = 0");
         } else {
             conditions.push(
-                `state_id IN (${lookupIds.stateIds.map(() => "?").join(", ")})`
+                `v.state_id IN (${lookupIds.stateIds.map(() => "?").join(", ")})`
             );
             values.push(...lookupIds.stateIds);
         }

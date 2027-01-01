@@ -1,4 +1,3 @@
-
 /**
  * Author: Caleb Overmyer
  * Filename: citation.service.ts
@@ -324,6 +323,22 @@ const buildCitationResponse = async (
         );
     }
 
+    // Resolve the vehicle's state name and abbreviation.
+    const stateId = state
+        ? lookupService.getStateIdByCode(state)
+        : undefined;
+
+    const stateCode = stateId !== undefined
+        ? lookupService.getStateCode(stateId)
+        : undefined;
+
+    if (!stateCode || stateCode.length < 2) {
+        throw new AppError(
+            `Unable to resolve vehicle state: ${state ?? "Unknown"}`,
+            HTTP_STATUS.INTERNAL_SERVER_ERROR
+        );
+    }
+
     // Retrieve all comments.
     const allComments =
         await citationCommentService.getCitationCommentsByCitationId(
@@ -346,7 +361,8 @@ const buildCitationResponse = async (
 
         vehicle: {
             make: make ?? "",
-            state: state ?? "",
+            state_name: stateCode[0],
+            state_abbreviation: stateCode[1],
             plate_number
         },
 
@@ -710,7 +726,7 @@ export const removeCitationOffense = async (
     // Verify that the citation exists.
     await getCitationById(citationId);
 
-    // Retrieve the specific join-table record.
+    // Retrieve the specific citation-offense record.
     const citationOffense =
         await citationOffenseService.getCitationOffenseById(
             offenseId
@@ -719,12 +735,12 @@ export const removeCitationOffense = async (
     // Verify that this association belongs to the requested citation.
     if (citationOffense.citation_id !== citationId) {
         throw new AppError(
-            "The offense association does not belong to this citation.",
+            "The offense association does not belong to the citation.",
             HTTP_STATUS.NOT_FOUND
         );
     }
 
-    // Delete the specific join-table record.
+    // Delete the specific citation-offense record.
     await citationOffenseService.deleteCitationOffense(
         offenseId
     );

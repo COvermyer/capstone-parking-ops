@@ -8,10 +8,13 @@
 export interface VehicleResponse {
     vehicle_id: number;
     user_id: number | null;
+    first_name: string | null;
+    last_name: string | null;
     color: string;
     year: number;
     make: string;
-    state: string;
+    state_name: string;
+    state_abbreviation: string;
     plate_number: string;
     vin: string | null;
     created?: string;

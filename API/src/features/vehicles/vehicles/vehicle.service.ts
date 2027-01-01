@@ -1,4 +1,3 @@
-
 /**
  * Author: Caleb Overmyer
  * Filename: vehicle.service.ts
@@ -6,7 +5,7 @@
  */
 
 import {
-    Vehicle,
+    VehicleWithUser,
     VehicleResponse,
     UpdateVehicleRequest,
     CreateVehicleRequest,
@@ -47,7 +46,8 @@ export const createVehicle = async (
 // =============================
 
 export const getAllVehicles = async (): Promise<VehicleResponse[]> => {
-    const vehicles: Vehicle[] = await vehicleDAO.getAllVehicles();
+    const vehicles: VehicleWithUser[] =
+        await vehicleDAO.getAllVehicles();
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
 };
@@ -55,7 +55,7 @@ export const getAllVehicles = async (): Promise<VehicleResponse[]> => {
 export const getVehicleById = async (
     vehicle_id: number
 ): Promise<VehicleResponse> => {
-    const vehicle: Vehicle | undefined =
+    const vehicle: VehicleWithUser | undefined =
         (await vehicleDAO.getVehiclesById(vehicle_id))[0];
 
     if (!vehicle) {
@@ -71,7 +71,7 @@ export const getVehicleById = async (
 export const getVehiclesByUserId = async (
     user_id: number
 ): Promise<VehicleResponse[]> => {
-    const vehicles: Vehicle[] =
+    const vehicles: VehicleWithUser[] =
         await vehicleDAO.getVehiclesByUserId(user_id);
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
@@ -80,7 +80,7 @@ export const getVehiclesByUserId = async (
 export const getVehiclesByPlate = async (
     plate_number: string
 ): Promise<VehicleResponse[]> => {
-    const vehicles: Vehicle[] =
+    const vehicles: VehicleWithUser[] =
         await vehicleDAO.getVehiclesByPlate(plate_number);
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
@@ -89,7 +89,7 @@ export const getVehiclesByPlate = async (
 export const getVehiclesByVin = async (
     vin: string
 ): Promise<VehicleResponse[]> => {
-    const vehicles: Vehicle[] =
+    const vehicles: VehicleWithUser[] =
         await vehicleDAO.getVehiclesByVin(vin);
 
     return vehicles.map(vehicleMapper.toVehicleResponse);
@@ -229,23 +229,23 @@ export const searchVehicles = async (
         searchMakeIds: filters.search
             ? getMatchingLookupIds(filters.search, makeCodes)
             : [],
-        
+
         searchColorIds: filters.search
             ? getMatchingLookupIds(filters.search, colorCodes)
             : [],
-        
+
         searchStateIds: filters.search
             ? getMatchingStateIds(filters.search)
             : [],
-        
+
         makeIds: filters.make
             ? getMatchingLookupIds(filters.make, makeCodes)
             : [],
-        
+
         colorIds: filters.color
             ? getMatchingLookupIds(filters.color, colorCodes)
             : [],
-        
+
         stateIds: filters.state
             ? getMatchingStateIds(filters.state)
             : []
@@ -258,10 +258,14 @@ export const searchVehicles = async (
         pageSize
     );
 
-    const totalPages = Math.ceil(result.totalRecords / pageSize);
+    const totalPages = Math.ceil(
+        result.totalRecords / pageSize
+    );
 
     return {
-        vehicles: result.vehicles.map(vehicleMapper.toVehicleResponse),
+        vehicles: result.vehicles.map(
+            vehicleMapper.toVehicleResponse
+        ),
         pagination: {
             page,
             pageSize,

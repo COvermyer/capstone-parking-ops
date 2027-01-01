@@ -1,5 +1,5 @@
-
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
     CitationSearch,
@@ -14,6 +14,8 @@ import type {
     CitationSummaryData
 } from '../../components/citations';
 
+import { PageHeader } from '../../components/layout';
+
 import citationService, {
     CitationSearchRequest
 } from '../../services/citation.service';
@@ -23,6 +25,8 @@ import './CitationManagementPage.css';
 const PAGE_SIZE = 10;
 
 const CitationManagementPage = () => {
+    const navigate = useNavigate();
+
     const [citations, setCitations] = useState<CitationTableRecord[]>([]);
     const [pagination, setPagination] =
         useState<CitationPagination | null>(null);
@@ -236,16 +240,29 @@ const CitationManagementPage = () => {
         setSelectedCitation(null);
     };
 
+    /**
+     * Navigates to the citation creation page.
+     */
+    const handleCreateCitation = () => {
+        navigate('/citations/create');
+    };
+
     return (
         <div className="citation-management-page">
-            <header className="citation-management__header">
-                <div>
-                    <h1>Citation Management</h1>
-                    <p>
-                        Search, review, and manage parking citations.
-                    </p>
-                </div>
-            </header>
+            <PageHeader
+                title="Citation Management"
+                description="Search, review, and manage parking citations."
+                actions={
+                    <button
+                        type="button"
+                        className="citation-management__create-button"
+                        onClick={handleCreateCitation}
+                    >
+                        <span aria-hidden="true">+</span>
+                        Create Citation
+                    </button>
+                }
+            />
 
             <section className="citation-management__search">
                 <CitationSearch
@@ -286,7 +303,7 @@ const CitationManagementPage = () => {
                     loading={searchLoading}
                     onSelect={handleSelectCitation}
                     onPageChange={handlePageChange}
-                    emptyMessage='Try adjusting your search criteria or filters.'
+                    emptyMessage="Try adjusting your search criteria or filters."
                 />
             </section>
 

@@ -4,6 +4,7 @@ import api from './api';
 import {
     GetMyCitationsResponse,
     CitationResponse,
+    CreateCitationRequest,
     UpdateCitationRequest
 } from '../models/citation.model';
 
@@ -50,6 +51,25 @@ export interface GetCitationResponse {
     success: boolean;
     citation: CitationResponse;
 }
+
+
+// =============================
+//              CREATE
+// =============================
+
+
+const createCitation = async (
+    request: CreateCitationRequest
+): Promise<CitationResponse> => {
+
+    const response = await api.post<GetCitationResponse>(
+        '/api/citations',
+        request
+    );
+
+    return response.data.citation;
+};
+
 
 
 // =============================
@@ -192,6 +212,7 @@ const citationService = {
     getCitationsByUserId,
     searchCitations,
     getCitationById,
+    createCitation,
     createCitationComment,
     addCitationOffense,
     updateCitation,

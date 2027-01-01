@@ -1,4 +1,3 @@
-
 import './CitationSummary.css';
 
 import StatusBadge from '../../common/StatusBadge';
@@ -20,10 +19,11 @@ export interface CitationSummaryData {
     };
 
     vehicle: {
-        make: string;
-        state: string;
-        plate_number: string;
-    };
+    make: string;
+    state_name: string;
+    state_abbreviation: string;
+    plate_number: string;
+};
 
     citation_status: string;
     citation_status_code: number;
@@ -171,7 +171,7 @@ const CitationSummary = ({
                             <span>Vehicle</span>
                             <strong>
                                 {citation.vehicle.make} (
-                                {citation.vehicle.state}-
+                                {citation.vehicle.state_abbreviation}-
                                 {citation.vehicle.plate_number})
                             </strong>
                         </div>

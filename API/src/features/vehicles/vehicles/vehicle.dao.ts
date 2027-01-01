@@ -1,4 +1,3 @@
-
 import { OkPacket, PoolConnection } from "mysql";
 
 import {
@@ -7,9 +6,10 @@ import {
 } from "../../../services/mysql.connector";
 
 import {
-    Vehicle,
+    VehicleWithUser,
     UpdateVehicleRequest,
-    CreateVehicleRequest
+    CreateVehicleRequest,
+    VehicleSearchFilters
 } from "./vehicle.model";
 
 import {
@@ -53,7 +53,7 @@ export const getAllVehicles = async (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Vehicle[]>(
+    return executeWithExecutor<VehicleWithUser[]>(
         executor,
         vehicleQueries.getAllVehicles,
         []
@@ -66,7 +66,7 @@ export const getVehiclesByUserId = async (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Vehicle[]>(
+    return executeWithExecutor<VehicleWithUser[]>(
         executor,
         vehicleQueries.getVehiclesByUserId,
         [userId]
@@ -79,7 +79,7 @@ export const getVehiclesById = async (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Vehicle[]>(
+    return executeWithExecutor<VehicleWithUser[]>(
         executor,
         vehicleQueries.getVehiclesById,
         [vehicleId]
@@ -92,7 +92,7 @@ export const getVehiclesByPlate = async (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Vehicle[]>(
+    return executeWithExecutor<VehicleWithUser[]>(
         executor,
         vehicleQueries.getVehiclesByPlate,
         [`%${plateNumber}%`]
@@ -105,7 +105,7 @@ export const getVehiclesByVin = async (
 ) => {
     const executor = getExecutor(connection);
 
-    return executeWithExecutor<Vehicle[]>(
+    return executeWithExecutor<VehicleWithUser[]>(
         executor,
         vehicleQueries.getVehiclesByVin,
         [`%${vin}%`]
@@ -121,13 +121,13 @@ interface VehicleCountRow {
 }
 
 export const searchVehicles = async (
-    filters: import("./vehicle.model").VehicleSearchFilters,
+    filters: VehicleSearchFilters,
     lookupIds: VehicleLookupIds,
     page: number,
     pageSize: number,
     connection?: PoolConnection
 ): Promise<{
-    vehicles: Vehicle[];
+    vehicles: VehicleWithUser[];
     totalRecords: number;
 }> => {
     const executor = getExecutor(connection);
@@ -146,7 +146,7 @@ export const searchVehicles = async (
         searchQuery.whereClause
     );
 
-    const vehicles = await executeWithExecutor<Vehicle[]>(
+    const vehicles = await executeWithExecutor<VehicleWithUser[]>(
         executor,
         searchSql,
         [...searchQuery.values, pageSize, offset]

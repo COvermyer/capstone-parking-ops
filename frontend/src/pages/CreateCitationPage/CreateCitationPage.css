@@ -1,0 +1,82 @@
+.poms-create-citation-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Page header */
+
+.poms-create-citation-page__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.poms-create-citation-page__title {
+    margin: 0;
+    color: var(--poms-color-text, #172B4D);
+    font-size: 1.6rem;
+    font-weight: 650;
+}
+
+.poms-create-citation-page__description {
+    margin: 5px 0 0;
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Page content */
+
+.poms-create-citation-page__content {
+    width: 100%;
+    max-width: 1100px;
+    min-width: 0;
+}
+
+/* Form card */
+
+.poms-create-citation-page__card {
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--poms-color-border, #DCE2E9);
+    border-radius: 8px;
+    background: var(--poms-color-surface, #FFFFFF);
+}
+
+/* Error */
+
+.poms-create-citation-page__error {
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    border: 1px solid rgba(192, 57, 57, 0.25);
+    border-radius: 6px;
+    background: rgba(192, 57, 57, 0.06);
+    color: var(--poms-color-danger, #C03939);
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .poms-create-citation-page {
+        gap: 18px;
+    }
+
+    .poms-create-citation-page__title {
+        font-size: 1.35rem;
+    }
+
+    .poms-create-citation-page__card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .poms-create-citation-page__card {
+        padding: 14px;
+    }
+}
