@@ -1,0 +1,110 @@
+
+.permit-search {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--color-surface, #ffffff);
+    border: 1px solid var(--color-border, #dfe3e8);
+    border-radius: var(--border-radius-lg, 0.75rem);
+}
+
+/* Header */
+
+.permit-search__header h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text, #202938);
+}
+
+.permit-search__header p {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary, #687385);
+}
+
+/* Search fields */
+
+.permit-search__fields {
+    display: grid;
+    grid-template-columns:
+        minmax(220px, 2fr)
+        minmax(180px, 1fr)
+        minmax(180px, 1fr);
+    gap: 1rem;
+}
+
+.permit-search__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.permit-search__field > label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-secondary, #536071);
+}
+
+.permit-search__field--search {
+    min-width: 0;
+}
+
+/* Lookup error */
+
+.permit-search__error {
+    margin: 0;
+    padding: 0.75rem;
+    color: var(--color-danger, #c0392b);
+    background: #fdf0ef;
+    border: 1px solid #f5d0cc;
+    border-radius: var(--border-radius-md, 0.45rem);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+/* Actions */
+
+.permit-search__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Responsive layout */
+
+@media (max-width: 850px) {
+    .permit-search__fields {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .permit-search__field--search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 550px) {
+    .permit-search {
+        padding: 1rem;
+    }
+
+    .permit-search__fields {
+        grid-template-columns: 1fr;
+    }
+
+    .permit-search__field--search {
+        grid-column: auto;
+    }
+
+    .permit-search__actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .permit-search__actions .poms-button {
+        width: 100%;
+    }
+}

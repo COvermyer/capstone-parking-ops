@@ -1,11 +1,12 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: permit-assignment.queries.ts
  * Created: 2026-11-29
  */
 
-
 import { UpdateQuery } from "../../../types/update-query.model";
+
 import {
     UpdatePermitAssignmentRequest,
     PermitAssignmentSearchFilters
@@ -15,6 +16,41 @@ export interface PermitAssignmentSearchQuery {
     whereClause: string;
     values: unknown[];
 }
+
+const permitAssignmentResponseSelect = `
+    SELECT
+        pa.*,
+
+        u.first_name AS user_first_name,
+        u.last_name AS user_last_name,
+        u.company_id AS user_company_id,
+
+        v.color_id AS vehicle_color_id,
+        v.year AS vehicle_year,
+        v.make_id AS vehicle_make_id,
+        v.state_id AS vehicle_state_id,
+        v.plate_number AS vehicle_plate_number,
+        v.vin AS vehicle_vin,
+
+        l.lot_code,
+        l.lot_name,
+
+        psc.status_message AS permit_status
+
+    FROM permit_assignments pa
+
+    INNER JOIN users u
+        ON pa.user_id = u.user_id
+
+    INNER JOIN vehicles v
+        ON pa.vehicle_id = v.vehicle_id
+
+    INNER JOIN lots l
+        ON pa.lot_id = l.lot_id
+
+    INNER JOIN permit_status_codes psc
+        ON pa.permit_status_code = psc.status_code
+`;
 
 export const PermitAssignmentQueries = {
     createPermitAssignment: `
@@ -31,6 +67,11 @@ export const PermitAssignmentQueries = {
         SELECT * FROM permit_assignments WHERE permit_id = ?;
     `,
 
+    getPermitAssignmentResponseById: `
+        ${permitAssignmentResponseSelect}
+        WHERE pa.permit_id = ?;
+    `,
+
     getPermitAssignmentByBarcode: `
         SELECT * FROM permit_assignments WHERE barcode = ?;
     `,
@@ -41,14 +82,14 @@ export const PermitAssignmentQueries = {
         ORDER BY created DESC;
     `,
 
+    getPermitAssignmentResponsesByUserId: `
+        ${permitAssignmentResponseSelect}
+        WHERE pa.user_id = ?
+        ORDER BY pa.created DESC, pa.permit_id DESC;
+    `,
+
     searchPermitAssignments: `
-        SELECT
-            pa.*,
-            u.first_name AS user_first_name,
-            u.last_name AS user_last_name,
-            u.company_id AS user_company_id
-        FROM permit_assignments pa
-        INNER JOIN users u ON pa.user_id = u.user_id
+        ${permitAssignmentResponseSelect}
         {{WHERE}}
         ORDER BY pa.created DESC, pa.permit_id DESC
         LIMIT ? OFFSET ?;
@@ -57,8 +98,26 @@ export const PermitAssignmentQueries = {
     countSearchPermitAssignments: `
         SELECT COUNT(*) AS totalRecords
         FROM permit_assignments pa
-        INNER JOIN users u ON pa.user_id = u.user_id
+
+        INNER JOIN users u
+            ON pa.user_id = u.user_id
+
+        INNER JOIN vehicles v
+            ON pa.vehicle_id = v.vehicle_id
+
+        INNER JOIN lots l
+            ON pa.lot_id = l.lot_id
+
+        INNER JOIN permit_status_codes psc
+            ON pa.permit_status_code = psc.status_code
+
         {{WHERE}};
+    `,
+
+    updatePermitAssignment: `
+        UPDATE permit_assignments
+        SET {{SET_CLAUSE}}
+        WHERE permit_id = ?;
     `,
 
     deletePermitAssignment: `
@@ -85,9 +144,17 @@ export const buildPermitAssignmentSearchQuery = (
             OR u.last_name LIKE ?
             OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?
             OR u.company_id LIKE ?
+            OR v.plate_number LIKE ?
+            OR CAST(v.year AS CHAR) LIKE ?
+            OR l.lot_code LIKE ?
+            OR l.lot_name LIKE ?
         )`);
 
         values.push(
+            searchTerm,
+            searchTerm,
+            searchTerm,
+            searchTerm,
             searchTerm,
             searchTerm,
             searchTerm,
@@ -179,16 +246,19 @@ export const buildUpdatePermitAssignmentQuery = (
         values.push(request.expiration_date);
     }
 
+    if (setClauses.length === 0) {
+        throw new Error(
+            "No permit assignment fields were provided for update."
+        );
+    }
+
     values.push(request.permit_id);
 
     return {
-        sql: `
-            UPDATE permit_assignments
-            SET ${setClauses.join(", ")}
-            WHERE permit_id = ?;
-        `,
+        sql: PermitAssignmentQueries.updatePermitAssignment.replace(
+            "{{SET_CLAUSE}}",
+            setClauses.join(", ")
+        ),
         values
     };
 };
-
-

@@ -16,6 +16,7 @@ export interface SearchInputProps
     size?: SearchInputSize;
     debounceMs?: number;
 
+    label?: string;
     placeholder?: string;
     ariaLabel?: string;
     showClearButton?: boolean;

@@ -1,0 +1,186 @@
+
+.poms-issue-permit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+}
+
+.poms-issue-permit-form__section-title {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+}
+
+.poms-issue-permit-form__section-description {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* Vehicle selection */
+
+.poms-issue-permit-form__vehicle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__vehicle-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+}
+
+.poms-issue-permit-form__vehicle-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__vehicle-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__vehicle-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    min-width: 0;
+}
+
+.poms-issue-permit-form__vehicle-details span {
+    color: var(--poms-color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.poms-issue-permit-form__vehicle-plate {
+    color: var(--poms-color-text);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.poms-issue-permit-form__vehicle-empty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+}
+
+.poms-issue-permit-form__vehicle-empty > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+}
+
+.poms-issue-permit-form__vehicle-empty strong {
+    color: var(--poms-color-text);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+}
+
+.poms-issue-permit-form__vehicle-empty p {
+    margin: 0;
+    color: var(--poms-color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.poms-issue-permit-form__holder {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: var(--spacing-3);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface-secondary);
+}
+
+.poms-issue-permit-form__holder strong {
+    color: var(--poms-color-text);
+    font-weight: 600;
+}
+
+.poms-issue-permit-form__holder span {
+    color: var(--poms-color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.poms-issue-permit-form__secondary {
+    font-style: italic;
+}
+
+/* Errors and alerts */
+
+.poms-issue-permit-form__error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+}
+
+.poms-issue-permit-form__alert {
+    padding: var(--spacing-3);
+    border: 1px solid var(--color-danger);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+}
+
+/* Form actions */
+
+.poms-issue-permit-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 600px) {
+    .poms-issue-permit-form__vehicle-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .poms-issue-permit-form__vehicle-empty {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .poms-issue-permit-form__actions {
+        flex-wrap: wrap;
+    }
+
+    .poms-issue-permit-form__actions button {
+        flex: 1;
+    }
+}

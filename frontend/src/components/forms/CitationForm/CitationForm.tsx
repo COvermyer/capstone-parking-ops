@@ -269,7 +269,7 @@ const CitationForm = ({
 
                                     <span>
                                         {selectedVehicle.color} /{' '}
-                                        {selectedVehicle.state}
+                                        {selectedVehicle.state_abbreviation}
                                     </span>
 
                                     {selectedVehicle.vin && (

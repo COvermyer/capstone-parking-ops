@@ -42,10 +42,14 @@
     min-width: 0;
 }
 
-.citation-search__field label {
+.citation-search__field > label {
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--color-text-secondary, #536071);
+}
+
+.citation-search__field--search {
+    min-width: 0;
 }
 
 /* Lookup error */

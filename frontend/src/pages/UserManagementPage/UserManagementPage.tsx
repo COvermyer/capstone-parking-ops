@@ -65,6 +65,7 @@ const UserManagementPage: React.FC = () => {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
 
     /**
      * Executes a server-side user search.
@@ -122,7 +123,7 @@ const UserManagementPage: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [page, pageSize, searchTerm, role, companyId]);
+    }, [page, pageSize, searchTerm, role, companyId, reloadKey]);
 
     /**
      * SearchInput calls onSearch after its configured debounce.
@@ -161,6 +162,13 @@ const UserManagementPage: React.FC = () => {
         setRole('');
         setCompanyId('');
         setPage(1);
+    };
+
+    /**
+     * Retries the current user search.
+     */
+    const handleRetry = () => {
+        setReloadKey((current) => current + 1);
     };
 
     /**
@@ -262,12 +270,13 @@ const UserManagementPage: React.FC = () => {
                 <FilterBar
                     search={
                         <SearchInput
+                            id="user-search"
+                            label="Search Users"
                             value={searchValue}
                             onChange={setSearchValue}
                             onSearch={handleSearch}
                             debounceMs={400}
                             placeholder="Search name, username, or email..."
-                            ariaLabel="Search users"
                             showClearButton
                             fullWidth
                         />
@@ -336,34 +345,22 @@ const UserManagementPage: React.FC = () => {
                     </div>
                 </div>
 
-                {error && (
-                    <div
-                        className="poms-user-management__error"
-                        role="alert"
-                    >
-                        <span>{error}</span>
+                <div className="poms-user-management__table-container">
+                    <DataTable<User>
+                        columns={columns}
+                        data={users}
+                        rowKey="user_id"
+                        loading={loading}
+                        error={Boolean(error)}
+                        errorMessage={error || undefined}
+                        onRetry={handleRetry}
+                        emptyMessage="No users found matching your search."
+                        onRowClick={handleRowClick}
+                        className="poms-user-management__table"
+                    />
+                </div>
 
-                        <button
-                            type="button"
-                            onClick={() => setPage((current) => current)}
-                        >
-                            Retry
-                        </button>
-                    </div>
-                )}
-
-                <DataTable<User>
-                    columns={columns}
-                    data={users}
-                    rowKey="user_id"
-                    loading={loading}
-                    error={Boolean(error)}
-                    emptyMessage="No users found matching your search."
-                    onRowClick={handleRowClick}
-                    className="poms-user-management__table"
-                />
-
-                {!error && (
+                {!loading && !error && users.length > 0 && (
                     <div className="poms-user-management__pagination">
                         <Pagination
                             page={page}

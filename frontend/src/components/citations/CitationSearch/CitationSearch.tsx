@@ -12,7 +12,7 @@ import {
 
 import {
     Button,
-    Input,
+    SearchInput,
     Select
 } from '../../common';
 
@@ -129,19 +129,15 @@ const CitationSearch = ({
 
                 {/* Search Input */}
                 <div className="citation-search__field citation-search__field--search">
-                    <label htmlFor="citation-search-input">
-                        Search
-                    </label>
-
-                    <Input
+                    <SearchInput
                         id="citation-search-input"
-                        type="text"
+                        label="Search"
                         placeholder="Citation ID, barcode, or keyword..."
                         value={search}
-                        onChange={(event) =>
-                            setSearch(event.target.value)
-                        }
+                        onChange={setSearch}
                         disabled={loading}
+                        showClearButton
+                        fullWidth
                     />
                 </div>
 

@@ -18,12 +18,14 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             onSearch,
             size = 'md',
             debounceMs = 300,
+            label,
             placeholder = 'Search...',
             ariaLabel = 'Search',
             showClearButton = true,
             fullWidth = false,
             className = '',
             disabled = false,
+            id,
             ...rest
         },
         forwardedRef,
@@ -101,48 +103,60 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             .join(' ');
 
         return (
-            <div className={classes}>
-                <span
-                    className="poms-search-input__icon"
-                    aria-hidden="true"
-                >
-                    <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
+            <div className="poms-search-input-wrapper">
+                {label && (
+                    <label
+                        htmlFor={id}
+                        className="poms-search-input__label"
                     >
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-4-4" />
-                    </svg>
-                </span>
+                        {label}
+                    </label>
+                )}
 
-                <input
-                    {...rest}
-                    ref={setInputRef}
-                    type="search"
-                    className="poms-search-input__field"
-                    value={currentValue}
-                    onChange={handleChange}
-                    placeholder={placeholder}
-                    aria-label={ariaLabel}
-                    disabled={disabled}
-                />
-
-                {showClearButton &&
-                    currentValue.length > 0 &&
-                    !disabled && (
-                        <button
-                            type="button"
-                            className="poms-search-input__clear"
-                            onClick={handleClear}
-                            aria-label="Clear search"
+                <div className={classes}>
+                    <span
+                        className="poms-search-input__icon"
+                        aria-hidden="true"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                         >
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    )}
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                    </span>
+
+                    <input
+                        {...rest}
+                        id={id}
+                        ref={setInputRef}
+                        type="search"
+                        className="poms-search-input__field"
+                        value={currentValue}
+                        onChange={handleChange}
+                        placeholder={placeholder}
+                        aria-label={label ? undefined : ariaLabel}
+                        disabled={disabled}
+                    />
+
+                    {showClearButton &&
+                        currentValue.length > 0 &&
+                        !disabled && (
+                            <button
+                                type="button"
+                                className="poms-search-input__clear"
+                                onClick={handleClear}
+                                aria-label="Clear search"
+                            >
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        )}
+                </div>
             </div>
         );
     },

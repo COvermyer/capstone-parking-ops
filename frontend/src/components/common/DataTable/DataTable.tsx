@@ -18,7 +18,9 @@ function DataTable<T>({
     rowKey,
     loading = false,
     error = false,
+    errorMessage = 'There was a problem retrieving the data.',
     emptyMessage = 'No records are available.',
+    onRetry,
     sort,
     onSortChange,
     onRowClick,
@@ -65,10 +67,12 @@ function DataTable<T>({
     if (loading) {
         return (
             <div className={tableClasses}>
-                <LoadingState
-                    message="Loading records..."
-                    fullHeight
-                />
+                <div className="poms-data-table__state">
+                    <LoadingState
+                        message="Loading records..."
+                        fullHeight
+                    />
+                </div>
             </div>
         );
     }
@@ -76,11 +80,24 @@ function DataTable<T>({
     if (error) {
         return (
             <div className={tableClasses}>
-                <ErrorState
-                    compact
-                    title="Unable to load records"
-                    message="There was a problem retrieving the data."
-                />
+                <div className="poms-data-table__state">
+                    <ErrorState
+                        compact
+                        title="Unable to load records"
+                        message={errorMessage}
+                        retryAction={
+                            onRetry ? (
+                                <button
+                                    type="button"
+                                    className="poms-data-table__retry-button"
+                                    onClick={onRetry}
+                                >
+                                    Try Again
+                                </button>
+                            ) : undefined
+                        }
+                    />
+                </div>
             </div>
         );
     }
@@ -88,11 +105,13 @@ function DataTable<T>({
     if (data.length === 0) {
         return (
             <div className={tableClasses}>
-                <EmptyState
-                    compact
-                    title="No records found"
-                    description={emptyMessage}
-                />
+                <div className="poms-data-table__state">
+                    <EmptyState
+                        compact
+                        title="No records found"
+                        description={emptyMessage}
+                    />
+                </div>
             </div>
         );
     }

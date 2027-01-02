@@ -14,10 +14,11 @@ export { default as MyCitationsPage } from './MyCitationsPage';
 export { default as CreateCitationPage } from './CreateCitationPage';
 
 // Vehicles
-// Vehicles
 export { default as VehicleManagementPage } from './VehicleManagementPage';
 export { default as CreateVehiclePage } from './CreateVehiclePage';
 
+// Permit Assignments
+export { default as PermitManagementPage } from './PermitManagementPage';
 
 
 // Privacy Policy

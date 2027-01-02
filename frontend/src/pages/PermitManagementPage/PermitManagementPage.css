@@ -1,0 +1,112 @@
+
+.poms-permit-management {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+    min-width: 0;
+}
+
+.poms-permit-management__button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.poms-permit-management__search,
+.poms-permit-management__content {
+    width: 100%;
+    min-width: 0;
+}
+
+.poms-permit-management__results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-3);
+}
+
+.poms-permit-management__results-header h3 {
+    margin: 0;
+    color: var(--poms-color-text);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+}
+
+.poms-permit-management__results-header p {
+    margin: var(--spacing-1) 0 0;
+    color: var(--poms-color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.poms-permit-management__success,
+.poms-permit-management__error {
+    padding: var(--spacing-3) var(--spacing-4);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm);
+}
+
+.poms-permit-management__success {
+    border: 1px solid var(--color-success);
+    color: var(--color-success);
+    background: var(--color-surface);
+}
+
+.poms-permit-management__error {
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    background: var(--color-surface);
+}
+
+/* Edit permit form */
+
+.poms-permit-management__edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+    min-width: 0;
+}
+
+.poms-permit-management__edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Selected permit summary */
+
+.poms-permit-management__summary {
+    width: 100%;
+    min-width: 0;
+    padding-top: 0.5rem;
+    animation: permit-summary-enter 0.2s ease-out;
+}
+
+@keyframes permit-summary-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    .poms-permit-management__edit-actions {
+        flex-wrap: wrap;
+    }
+
+    .poms-permit-management__edit-actions button {
+        flex: 1;
+    }
+}

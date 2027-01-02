@@ -1,0 +1,65 @@
+.permit-data-table {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface, #ffffff);
+    border: 1px solid var(--color-border, #dfe3e8);
+    border-radius: var(--border-radius-lg, 0.75rem);
+}
+
+.permit-data-table .poms-data-table {
+    border-radius: inherit;
+}
+
+.permit-data-table .poms-data-table tbody tr.is-selected {
+    background: var(--color-primary-light, #eaf3fc);
+    box-shadow: inset 3px 0 var(--color-primary, #2878c7);
+}
+
+/* Permit information */
+
+.permit-table__permit,
+.permit-table__vehicle,
+.permit-table__holder,
+.permit-table__lot {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.permit-table__barcode,
+.permit-table__plate,
+.permit-table__name,
+.permit-table__lot-code {
+    font-weight: 600;
+    color: var(--color-text-primary);
+}
+
+.permit-table__plate {
+    letter-spacing: 0.3px;
+}
+
+.permit-table__secondary {
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+/* Expiration */
+
+.permit-table__expiration {
+    color: var(--color-text-primary);
+    white-space: nowrap;
+}
+
+.permit-table__no-expiration {
+    color: var(--color-text-secondary);
+    font-style: italic;
+    white-space: nowrap;
+}
+
+/* Pagination */
+
+.permit-data-table__pagination {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-border, #e5e8ed);
+}

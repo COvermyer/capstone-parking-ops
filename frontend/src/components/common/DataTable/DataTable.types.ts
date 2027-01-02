@@ -25,7 +25,9 @@ export interface DataTableProps<T> {
 
     loading?: boolean;
     error?: boolean;
+    errorMessage?: string;
     emptyMessage?: string;
+    onRetry?: () => void;
 
     sort?: DataTableSort;
     onSortChange?: (sort: DataTableSort) => void;

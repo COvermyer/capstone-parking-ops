@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
@@ -17,6 +18,7 @@ import {
     VehicleManagementPage,
     CreateVehiclePage,
     ComponentTest,
+    PermitManagementPage
 } from '../pages';
 
 import ProtectedRoute from '../components/ProtectedRoute';
@@ -50,7 +52,7 @@ const App = () => (
                             path="/vehicles/create"
                             element={<CreateVehiclePage />}
                         />
-                        
+
                         <Route
                             path="/vehicles/:vehicleId/edit"
                             element={<CreateVehiclePage />}
@@ -109,6 +111,11 @@ const App = () => (
                             <Route
                                 path="/citations/create"
                                 element={<CreateCitationPage />}
+                            />
+
+                            <Route
+                                path="/permits"
+                                element={<PermitManagementPage />}
                             />
                         </Route>
                     </Route>

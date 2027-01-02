@@ -1,3 +1,4 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: permit-assignment.dao.ts
@@ -5,24 +6,34 @@
  */
 
 import { OkPacket, PoolConnection } from "mysql";
-import { executeWithExecutor, getExecutor } from "../../../services/mysql.connector";
+
+import {
+    executeWithExecutor,
+    getExecutor
+} from "../../../services/mysql.connector";
+
 import {
     PermitAssignment,
     CreatePermitAssignmentRequest,
     UpdatePermitAssignmentRequest,
     PermitAssignmentSearchFilters
 } from "./permit-assignment.model";
-import { buildUpdatePermitAssignmentQuery, PermitAssignmentQueries, buildPermitAssignmentSearchQuery } from "./permit-assignment.queries";
+
+import {
+    buildUpdatePermitAssignmentQuery,
+    PermitAssignmentQueries,
+    buildPermitAssignmentSearchQuery
+} from "./permit-assignment.queries";
 
 import {
     PermitAssignmentWithUser
 } from "./permit-assignment.mapper";
 
 
-
 // =============================
 //              CREATE
 // =============================
+
 export const createPermitAssignment = (
     permitAssignment: CreatePermitAssignmentRequest,
     connection?: PoolConnection
@@ -43,17 +54,47 @@ export const createPermitAssignment = (
     );
 };
 
+
 // =============================
 //              READ
 // =============================
-export const getAllPermitAssignments = (connection?: PoolConnection) => {
+
+export const getAllPermitAssignments = (
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<PermitAssignment[]>(executor, PermitAssignmentQueries.getAllPermitAssignments, []);
+
+    return executeWithExecutor<PermitAssignment[]>(
+        executor,
+        PermitAssignmentQueries.getAllPermitAssignments,
+        []
+    );
 };
 
-export const getPermitAssignmentsById = (permitId: number, connection?: PoolConnection) => {
+export const getPermitAssignmentsById = (
+    permitId: number,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor<PermitAssignment[]>(executor, PermitAssignmentQueries.getPermitAssignmentById, [permitId]);
+
+    return executeWithExecutor<PermitAssignment[]>(
+        executor,
+        PermitAssignmentQueries.getPermitAssignmentById,
+        [permitId]
+    );
+};
+
+export const getPermitAssignmentResponseById = (
+    permitId: number,
+    connection?: PoolConnection
+) => {
+    const executor = getExecutor(connection);
+
+    return executeWithExecutor<PermitAssignmentWithUser[]>(
+        executor,
+        PermitAssignmentQueries.getPermitAssignmentResponseById,
+        [permitId]
+    );
 };
 
 export const getPermitAssignmentByBarcode = (
@@ -82,6 +123,18 @@ export const getPermitAssignmentsByUserId = (
     );
 };
 
+export const getPermitAssignmentResponsesByUserId = (
+    userId: number,
+    connection?: PoolConnection
+) => {
+    const executor = getExecutor(connection);
+
+    return executeWithExecutor<PermitAssignmentWithUser[]>(
+        executor,
+        PermitAssignmentQueries.getPermitAssignmentResponsesByUserId,
+        [userId]
+    );
+};
 
 export const searchPermitAssignments = async (
     filters: PermitAssignmentSearchFilters,
@@ -128,16 +181,38 @@ export const searchPermitAssignments = async (
 // =============================
 //              UPDATE
 // =============================
-export const UpdatePermitAssignment = (updatePermitAssignment: UpdatePermitAssignmentRequest, connection?: PoolConnection) => {
-    const updateQuery = buildUpdatePermitAssignmentQuery(updatePermitAssignment);
+
+export const updatePermitAssignment = (
+    updatePermitAssignment: UpdatePermitAssignmentRequest,
+    connection?: PoolConnection
+) => {
+    const updateQuery = buildUpdatePermitAssignmentQuery(
+        updatePermitAssignment
+    );
+
     const executor = getExecutor(connection);
-    return executeWithExecutor<OkPacket>(executor, updateQuery.sql, updateQuery.values);
+
+    return executeWithExecutor<OkPacket>(
+        executor,
+        updateQuery.sql,
+        updateQuery.values
+    );
 };
+
 
 // =============================
 //              DELETE
 // =============================
-export const deletePermitAssignment = (permitId: number, connection?: PoolConnection) => {
+
+export const deletePermitAssignment = (
+    permitId: number,
+    connection?: PoolConnection
+) => {
     const executor = getExecutor(connection);
-    return executeWithExecutor(executor, PermitAssignmentQueries.deletePermitAssignment, [permitId]);
+
+    return executeWithExecutor(
+        executor,
+        PermitAssignmentQueries.deletePermitAssignment,
+        [permitId]
+    );
 };

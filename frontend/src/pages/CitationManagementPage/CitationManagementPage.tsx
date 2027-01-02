@@ -14,6 +14,8 @@ import type {
     CitationSummaryData
 } from '../../components/citations';
 
+import { Button } from '../../components/common';
+
 import { PageHeader } from '../../components/layout';
 
 import citationService, {
@@ -253,14 +255,19 @@ const CitationManagementPage = () => {
                 title="Citation Management"
                 description="Search, review, and manage parking citations."
                 actions={
-                    <button
+                    <Button
                         type="button"
-                        className="citation-management__create-button"
+                        variant="primary"
                         onClick={handleCreateCitation}
                     >
-                        <span aria-hidden="true">+</span>
+                        <span
+                            aria-hidden="true"
+                            className="citation-management__button-icon"
+                        >
+                            +
+                        </span>
                         Create Citation
-                    </button>
+                    </Button>
                 }
             />
 

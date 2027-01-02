@@ -1,3 +1,4 @@
+
 /**
  * Author: Caleb Overmyer
  * Filename: permit-assignment.model.ts
@@ -11,9 +12,9 @@ export interface PermitAssignment {
     user_id: number;
     lot_id: number;
     permit_status_code: number;
-    expiration_date?: string;
+    expiration_date: string | null;
     created?: string;
-};
+}
 
 export interface CreatePermitAssignmentRequest {
     barcode: string;
@@ -38,9 +39,8 @@ export interface UpdatePermitAssignmentRequest {
     user_id?: number;
     lot_id?: number;
     permit_status_code?: number;
-    expiration_date?: string;
-};
-
+    expiration_date?: string | null;
+}
 
 export interface PermitAssignmentUserSummary {
     user_id: number;
@@ -49,8 +49,27 @@ export interface PermitAssignmentUserSummary {
     company_id: string | null;
 }
 
+export interface PermitAssignmentVehicleSummary {
+    vehicle_id: number;
+    state_abbreviation: string;
+    plate_number: string;
+    year: number;
+    make: string;
+    color: string;
+    vin: string | null;
+}
+
+export interface PermitAssignmentLotSummary {
+    lot_id: number;
+    lot_code: string;
+    lot_name: string;
+}
+
 export interface PermitAssignmentResponse extends PermitAssignment {
     user: PermitAssignmentUserSummary;
+    vehicle: PermitAssignmentVehicleSummary;
+    lot: PermitAssignmentLotSummary;
+    permit_status: string;
 }
 
 export interface PermitAssignmentSearchFilters {

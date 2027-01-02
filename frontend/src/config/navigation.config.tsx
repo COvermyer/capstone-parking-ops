@@ -1,3 +1,4 @@
+
 import { Icon } from '../components/common';
 import { NavigationGroup } from '../components/layout/Sidebar/Sidebar.types';
 
@@ -30,6 +31,11 @@ export const APP_NAVIGATION: NavigationGroup[] = [
                 label: 'Citations',
                 path: '/citations',
                 icon: <Icon name="clipboard" />,
+            },
+            {
+                label: 'Permits',
+                path: '/permits',
+                icon: <Icon name="parking" />,
             },
         ],
     },

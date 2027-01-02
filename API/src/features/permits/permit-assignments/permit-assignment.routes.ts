@@ -1,4 +1,3 @@
-
 /**
  * Author: Caleb Overmyer
  * Filename: permit-assignment.routes.ts
@@ -19,7 +18,7 @@ router.post(
     permitAssignmentController.issuePermitAssignment
 );
 
-// Get all permit assignments (ADMIN / SYSADMIN only)
+// Search permit assignments (role restrictions enforced by service)
 router.get(
     "/",
     requireAuthentication,
@@ -45,6 +44,13 @@ router.get(
     "/:permit_id",
     requireAuthentication,
     permitAssignmentController.getPermitAssignmentById
+);
+
+// Update a permit assignment (ADMIN / SYSADMIN only)
+router.patch(
+    "/:permit_id",
+    requireAuthentication,
+    permitAssignmentController.updatePermitAssignment
 );
 
 export default router;

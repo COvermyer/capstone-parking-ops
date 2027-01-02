@@ -8,37 +8,10 @@
 
 /* Create Citation action */
 
-.citation-management__create-button {
+.citation-management__button-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--poms-color-primary, #172B4D);
-    border-radius: 6px;
-    background: var(--poms-color-primary, #172B4D);
-    color: #FFFFFF;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-        background 150ms ease,
-        border-color 150ms ease;
-}
-
-.citation-management__create-button:hover {
-    background: var(--poms-color-primary-hover, #243E65);
-    border-color: var(--poms-color-primary-hover, #243E65);
-}
-
-.citation-management__create-button:focus-visible {
-    outline: 3px solid rgba(37, 99, 166, 0.25);
-    outline-offset: 2px;
-}
-
-.citation-management__create-button span {
     font-size: 20px;
     font-weight: 400;
     line-height: 1;
@@ -121,12 +94,6 @@
 @media (max-width: 767px) {
     .citation-management-page {
         gap: 18px;
-    }
-
-    .citation-management__create-button {
-        min-height: 38px;
-        padding: 0 12px;
-        font-size: 13px;
     }
 
     .citation-management__section-header {

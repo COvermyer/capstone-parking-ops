@@ -1,13 +1,18 @@
+
 /**
 Author: Caleb Overmyer
 Filename: lookup.service.ts
 Created: 2024-07-10
-Last Modified: 2026-12-30
+Last Modified: 2027-01-01
 
 Description:
 Centralized in-memory registry for static lookup tables.
 Lookup data is initialized from the database and maintained
 through refresh methods whenever lookup records are modified.
+
+Lookup text is normalized to Title Case when loaded.
+Lookup comparisons are case-insensitive and ignore surrounding whitespace.
+Role names and state abbreviations retain their uppercase format.
 */
 
 import * as userRoleCodeService from "../users/user-role-codes/user-role-code.service";
@@ -23,12 +28,55 @@ import * as permitRequestStatusCodeService from "../permits/permit-request-statu
 import { CitationOffenseCode } from "../citations/citation-offense-codes/citation-offense-code.model";
 
 /**
+ * Normalize text for case-insensitive comparisons.
+ */
+const normalizeComparisonText = (value: string): string => {
+    return value.trim().toLowerCase();
+};
 
-Acts as a registry of all lookup tables to eliminate repeated
-database queries and excessive connection pool usage.
-*/
+/**
+ * Convert database text to Title Case while preserving spaces.
+ *
+ * Examples:
+ * "ACTIVE"       -> "Active"
+ * "active"       -> "Active"
+ * "NEW YORK"     -> "New York"
+ * "new York"     -> "New York"
+ * "DARK BLUE"    -> "Dark Blue"
+ */
+const toTitleCase = (value: string): string => {
+    return value
+        .trim()
+        .toLowerCase()
+        .replace(/\b\p{L}/gu, character => character.toUpperCase());
+};
+
+/**
+ * Find a lookup ID by comparing normalized text values.
+ */
+const findIdByMessage = (
+    lookup: Map<number, string>,
+    searchValue: string
+): number | undefined => {
+    const normalizedSearch = normalizeComparisonText(searchValue);
+
+    for (const [id, value] of lookup) {
+        if (
+            normalizeComparisonText(value) === normalizedSearch
+        ) {
+            return id;
+        }
+    }
+
+    return undefined;
+};
+
+/**
+ * Centralized in-memory registry for database lookup tables.
+ */
 class LookupService {
     // User role lookup table
+    // Role names remain uppercase because they are authorization identifiers.
     private userRoles = new Map<number, string>();
 
     // Permit lookup tables
@@ -48,13 +96,39 @@ class LookupService {
     private citationStatusCodes = new Map<number, string>();
 
     // =====================================================
+    // NORMALIZATION
+    // =====================================================
+
+    /**
+     * Normalize lookup text to Title Case.
+     */
+    private normalizeLookupText(value: string): string {
+        return toTitleCase(value);
+    }
+
+    /**
+     * Normalize status lookup records.
+     */
+    private normalizeStatusRecords<T>(
+        records: T[],
+        getId: (record: T) => number,
+        getMessage: (record: T) => string
+    ): Map<number, string> {
+        return new Map(
+            records.map(record => [
+                getId(record),
+                this.normalizeLookupText(getMessage(record))
+            ])
+        );
+    }
+
+    // =====================================================
     // INITIALIZATION AND REFRESH
     // =====================================================
 
     /**
-    
-    Initializes all in-memory lookup tables.
-    */
+     * Initializes all in-memory lookup tables.
+     */
     async initialize(): Promise<void> {
         try {
             await this.refreshAll();
@@ -70,14 +144,12 @@ class LookupService {
             );
 
             throw error;
-
         }
     }
 
     /**
-    
-    Refreshes every lookup table from the database.
-    */
+     * Refreshes every lookup table from the database.
+     */
     async refreshAll(): Promise<void> {
         await Promise.all([
             this.refreshUserRoles(),
@@ -93,115 +165,115 @@ class LookupService {
     }
 
     /**
-    
-    Refreshes user role lookup data.
-    */
+     * Refreshes user role lookup data.
+     *
+     * Role names intentionally remain uppercase.
+     */
     async refreshUserRoles(): Promise<void> {
         const roles = await userRoleCodeService.getUserRoles();
 
         this.userRoles = new Map(
             roles.map(role => [
                 role.role_id,
-                role.role_name
+                role.role_name.trim().toUpperCase()
             ])
         );
     }
 
     /**
-    
-    Refreshes permit assignment status lookup data.
-    */
+     * Refreshes permit assignment status lookup data.
+     */
     async refreshPermitStatusCodes(): Promise<void> {
-        const statuses = await permitStatusCodeService.getPermitStatusCodes();
+        const statuses =
+            await permitStatusCodeService.getPermitStatusCodes();
 
-        this.permitStatusCodes = new Map(
-            statuses.map(status => [
-                status.status_code,
-                status.status_message
-            ])
+        this.permitStatusCodes = this.normalizeStatusRecords(
+            statuses,
+            status => status.status_code,
+            status => status.status_message
         );
     }
 
     /**
-    
-    Refreshes permit request status lookup data.
-    */
+     * Refreshes permit request status lookup data.
+     */
     async refreshPermitRequestStatusCodes(): Promise<void> {
         const statuses =
             await permitRequestStatusCodeService.getPermitRequestStatusCodes();
 
-        this.permitRequestStatusCodes = new Map(
-            statuses.map(status => [
-                status.status_code,
-                status.status_message
-            ])
+        this.permitRequestStatusCodes = this.normalizeStatusRecords(
+            statuses,
+            status => status.status_code,
+            status => status.status_message
         );
     }
 
     /**
-    
-    Refreshes appeal status lookup data.
-    */
+     * Refreshes appeal status lookup data.
+     */
     async refreshAppealStatusCodes(): Promise<void> {
         const statuses = await appealStatusCodeService.getAppealStatusCodes();
 
-        this.appealStatusCodes = new Map(
-            statuses.map(status => [
-                status.appeal_status_code,
-                status.status_message
-            ])
+        this.appealStatusCodes = this.normalizeStatusRecords(
+            statuses,
+            status => status.appeal_status_code,
+            status => status.status_message
         );
     }
 
     /**
-    
-    Refreshes vehicle state lookup data.
-    */
+     * Refreshes vehicle state lookup data.
+     *
+     * State names use Title Case.
+     * State abbreviations remain uppercase.
+     */
     async refreshStateCodes(): Promise<void> {
         const states = await stateCodeService.getAllStateCodes();
 
         this.stateCodes = new Map(
             states.map(state => [
                 state.state_id,
-                [state.state_name, state.state_abbreviation]
+                [
+                    this.normalizeLookupText(state.state_name),
+                    state.state_abbreviation.trim().toUpperCase()
+                ]
             ])
         );
     }
 
     /**
-    
-    Refreshes vehicle color lookup data.
-    */
+     * Refreshes vehicle color lookup data.
+     */
     async refreshColorCodes(): Promise<void> {
         const colors = await colorCodeService.getColorCodes();
 
         this.colorCodes = new Map(
             colors.map(color => [
                 color.color_id,
-                color.color_name
+                this.normalizeLookupText(color.color_name)
             ])
         );
     }
 
     /**
-    
-    Refreshes vehicle make lookup data.
-    */
+     * Refreshes vehicle make lookup data.
+     */
     async refreshMakeCodes(): Promise<void> {
         const makes = await vehicleMakeCodeService.getVehicleMakeCodes();
 
         this.makeCodes = new Map(
             makes.map(make => [
                 make.vehicle_make_id,
-                make.make_name
+                this.normalizeLookupText(make.make_name)
             ])
         );
     }
 
     /**
-    
-    Refreshes citation offense lookup data.
-    */
+     * Refreshes citation offense lookup data.
+     *
+     * Offense records are retained in their original model format.
+     */
     async refreshCitationOffenseCodes(): Promise<void> {
         const offenses =
             await citationOffenseCodeService.getCitationOffenseCodes();
@@ -215,18 +287,16 @@ class LookupService {
     }
 
     /**
-    
-    Refreshes citation status lookup data.
-    */
+     * Refreshes citation status lookup data.
+     */
     async refreshCitationStatusCodes(): Promise<void> {
         const statuses =
             await citationStatusCodeService.getCitationStatusCodes();
 
-        this.citationStatusCodes = new Map(
-            statuses.map(status => [
-                status.status_code,
-                status.status_message
-            ])
+        this.citationStatusCodes = this.normalizeStatusRecords(
+            statuses,
+            status => status.status_code,
+            status => status.status_message
         );
     }
 
@@ -239,14 +309,18 @@ class LookupService {
     }
 
     getRoleId(searchValue: string): number {
-        for (const [id, value] of this.userRoles) {
-            if (value === searchValue) return id;
+        const id = findIdByMessage(
+            this.userRoles,
+            searchValue
+        );
+
+        if (id !== undefined) {
+            return id;
         }
 
         throw new Error(
             `[lookup.service][getRoleId][Error] Unknown role: ${searchValue}`
         );
-
     }
 
     getAllRoles(): Map<number, string> {
@@ -259,6 +333,7 @@ class LookupService {
 
     getStateCode(id: number): string[] | undefined {
         const state = this.stateCodes.get(id);
+
         return state ? [...state] : undefined;
     }
 
@@ -272,17 +347,19 @@ class LookupService {
     }
 
     getStateIdByCode(stateCode: string): number | undefined {
+        const normalizedSearch =
+            normalizeComparisonText(stateCode);
+
         for (const [id, value] of this.stateCodes) {
             if (
-                value[0].toLowerCase() === stateCode.toLowerCase() ||
-                value[1].toLowerCase() === stateCode.toLowerCase()
+                normalizeComparisonText(value[0]) === normalizedSearch ||
+                normalizeComparisonText(value[1]) === normalizedSearch
             ) {
                 return id;
             }
         }
 
         return undefined;
-
     }
 
     // =====================================================
@@ -294,14 +371,10 @@ class LookupService {
     }
 
     getColorIdByName(colorName: string): number | undefined {
-        for (const [id, value] of this.colorCodes) {
-            if (value.toLowerCase() === colorName.toLowerCase()) {
-                return id;
-            }
-        }
-
-        return undefined;
-
+        return findIdByMessage(
+            this.colorCodes,
+            colorName
+        );
     }
 
     getAllColorCodes(): Map<number, string> {
@@ -317,14 +390,10 @@ class LookupService {
     }
 
     getMakeIdByName(makeName: string): number | undefined {
-        for (const [id, value] of this.makeCodes) {
-            if (value.toLowerCase() === makeName.toLowerCase()) {
-                return id;
-            }
-        }
-
-        return undefined;
-
+        return findIdByMessage(
+            this.makeCodes,
+            makeName
+        );
     }
 
     getAllMakeCodes(): Map<number, string> {
@@ -347,7 +416,9 @@ class LookupService {
     // CITATION OFFENSE CODES
     // =====================================================
 
-    getCitationOffenseCode(id: number): CitationOffenseCode | undefined {
+    getCitationOffenseCode(
+        id: number
+    ): CitationOffenseCode | undefined {
         return this.citationOffenseCodes.get(id);
     }
 
@@ -379,15 +450,21 @@ class LookupService {
         return new Map(this.permitRequestStatusCodes);
     }
 
-    getPermitRequestStatusCodeIdByMessage(statusMessage: string): number {
-        for (const [id, value] of this.permitRequestStatusCodes) {
-            if (value === statusMessage) return id;
+    getPermitRequestStatusCodeIdByMessage(
+        statusMessage: string
+    ): number {
+        const id = findIdByMessage(
+            this.permitRequestStatusCodes,
+            statusMessage
+        );
+
+        if (id !== undefined) {
+            return id;
         }
 
         throw new Error(
             `[lookup.service][getPermitRequestStatusCodeIdByMessage][Error] Unknown permit request status: ${statusMessage}`
         );
-
     }
 
     // =====================================================
@@ -402,15 +479,21 @@ class LookupService {
         return new Map(this.permitStatusCodes);
     }
 
-    getPermitStatusCodeIdByMessage(statusMessage: string): number {
-        for (const [id, value] of this.permitStatusCodes) {
-            if (value === statusMessage) return id;
+    getPermitStatusCodeIdByMessage(
+        statusMessage: string
+    ): number {
+        const id = findIdByMessage(
+            this.permitStatusCodes,
+            statusMessage
+        );
+
+        if (id !== undefined) {
+            return id;
         }
 
         throw new Error(
             `[lookup.service][getPermitStatusCodeIdByMessage][Error] Unknown permit status: ${statusMessage}`
         );
-
     }
 }
 

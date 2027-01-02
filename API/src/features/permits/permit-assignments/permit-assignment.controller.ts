@@ -1,4 +1,3 @@
-
 /**
  * Author: Caleb Overmyer
  * Filename: permit-assignment.controller.ts
@@ -13,6 +12,7 @@ import { HTTP_STATUS } from "../../../common/errors/error-codes";
 import { AppError } from "../../../common/errors/app.error";
 import {
     IssuePermitAssignmentRequest,
+    UpdatePermitAssignmentRequest,
     PermitAssignmentPaginationRequest
 } from "./permit-assignment.model";
 
@@ -24,36 +24,13 @@ const getPermitId = (value: string): number => {
 
     if (!Number.isInteger(permitId) || permitId <= 0) {
         throw new AppError(
-            "Invalid permit ID",
+            "Invalid permit ID.",
             HTTP_STATUS.BAD_REQUEST
         );
     }
 
     return permitId;
 };
-
-/**
- * Directly issue a permit to a user.
- * ADMIN / SYSADMIN only.
- */
-export const issuePermitAssignment: RequestHandler = asyncHandler(
-    async (req: AuthenticatedRequest, res: Response) => {
-        const request = req.body as IssuePermitAssignmentRequest;
-
-        const permitAssignment =
-            await permitAssignmentService.issuePermitAssignment(
-                request,
-                req.user!
-            );
-
-        res.status(HTTP_STATUS.CREATED).json({
-            success: true,
-            message: "Permit issued successfully",
-            permitAssignment
-        });
-    }
-);
-
 
 /**
  * Parse an optional string query parameter.
@@ -111,6 +88,38 @@ const getQueryInteger = (
 
     return parsedValue;
 };
+
+
+// =============================
+//              CREATE
+// =============================
+
+/**
+ * Directly issue a permit to a user.
+ * ADMIN / SYSADMIN only.
+ */
+export const issuePermitAssignment: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const request = req.body as IssuePermitAssignmentRequest;
+
+        const permitAssignment =
+            await permitAssignmentService.issuePermitAssignment(
+                request,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.CREATED).json({
+            success: true,
+            message: "Permit issued successfully.",
+            permitAssignment
+        });
+    }
+);
+
+
+// =============================
+//              READ
+// =============================
 
 /**
  * Search permit assignments with pagination.
@@ -176,7 +185,6 @@ export const getAllPermitAssignments: RequestHandler = asyncHandler(
     }
 );
 
-
 /**
  * Get permit assignments belonging to the authenticated user.
  *
@@ -199,8 +207,6 @@ export const getMyPermitAssignments: RequestHandler = asyncHandler(
 /**
  * Get a permit assignment by ID.
  * ADMIN / SYSADMIN only.
- *
- * Returns 404 when the requested assignment does not exist.
  */
 export const getPermitAssignmentById: RequestHandler = asyncHandler(
     async (req: AuthenticatedRequest, res: Response) => {
@@ -247,6 +253,51 @@ export const getPermitAssignmentsByUserId: RequestHandler = asyncHandler(
         res.status(HTTP_STATUS.OK).json({
             success: true,
             permitAssignments
+        });
+    }
+);
+
+
+// =============================
+//              UPDATE
+// =============================
+
+/**
+ * Update a permit assignment.
+ * ADMIN / SYSADMIN only.
+ */
+export const updatePermitAssignment: RequestHandler = asyncHandler(
+    async (req: AuthenticatedRequest, res: Response) => {
+        const permitId = getPermitId(
+            req.params.permit_id as string
+        );
+
+        if (
+            req.body === null ||
+            typeof req.body !== "object" ||
+            Array.isArray(req.body)
+        ) {
+            throw new AppError(
+                "A valid update request body is required.",
+                HTTP_STATUS.BAD_REQUEST
+            );
+        }
+
+        const request: UpdatePermitAssignmentRequest = {
+            ...req.body,
+            permit_id: permitId
+        };
+
+        const permitAssignment =
+            await permitAssignmentService.updatePermitAssignment(
+                request,
+                req.user!
+            );
+
+        res.status(HTTP_STATUS.OK).json({
+            success: true,
+            message: "Permit assignment updated successfully.",
+            permitAssignment
         });
     }
 );

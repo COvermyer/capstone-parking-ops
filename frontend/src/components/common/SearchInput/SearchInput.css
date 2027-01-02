@@ -127,3 +127,19 @@
 .poms-search-input--disabled .poms-search-input__field {
     cursor: not-allowed;
 }
+
+
+.poms-search-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.poms-search-input__label {
+    color: var(--poms-color-text-secondary, #64748B);
+    font-size: 12px;
+    font-weight: 600;
+}
+

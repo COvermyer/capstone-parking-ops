@@ -73,7 +73,8 @@ export default function logger(
     // Log incoming request
     console.log(
         `[logger.middleware]${idText}${timeStampText}` +
-        `[IP:${ip}] ${method}:${originalUrl} START`
+        // `[IP:${ip}]` +
+        ` ${method}:${originalUrl} START`
     );
 
     // Log response once completed
@@ -87,7 +88,7 @@ export default function logger(
 
         // Log completed request
         console.log(
-            `[logger.middleware]${idText}${timeStampText}` +
+            `[logger.middleware]${idText}${timeStampText} ` +
             // `[USER:${userId}]` + 
             // `[IP:${ip}] ${method}:${originalUrl} ` +
             `${res.statusCode} END:${processingTime}`
